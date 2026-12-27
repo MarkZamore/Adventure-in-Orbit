@@ -1,0 +1,497 @@
+[
+  {
+    "path": "config/inventoryprofilesnext/inventoryprofiles.json",
+    "sizeBytes": 138,
+    "sha256": "20fac53472eedb689fee861ca234d8363f0a435422ca57b25f8e9aa05af2309e"
+  },
+  {
+    "path": "config/lanminecraft/experimental-world-confirmation.jar",
+    "sizeBytes": 385299,
+    "sha256": "6db006392ebcfa6ce3cb5d21da8c8772eacfa388052e6e97bd5dd925734dd8bc"
+  },
+  {
+    "path": "config/lanminecraft/orbit-compat.jar",
+    "sizeBytes": 5511,
+    "sha256": "eb4a46c9816b3e062f3b3d8dc7665360df2974e57555b7c7127726e50030560e"
+  },
+  {
+    "path": "config/log4j2.xml",
+    "sizeBytes": 4617,
+    "sha256": "9e7b9918b6ede54f7393ed3d307e51a2edb032b98c12f069f5df976bcf940b89"
+  },
+  {
+    "path": "config/moderncontentbackport-common.toml",
+    "sizeBytes": 6330,
+    "sha256": "bad52a65e054437a6e3f14a7774fe06153e21df120fccee797e31738d612bd99"
+  },
+  {
+    "path": "config/notenoughanimations.json",
+    "sizeBytes": 134,
+    "sha256": "974c9ba960395c60366805261fc246a4d8654726ed4dc407f032090710b39555"
+  },
+  {
+    "path": "launcher/controls-preset.txt",
+    "sizeBytes": 625,
+    "sha256": "228614ec119bf819d478b0bf6104250e47559894f1c4800be2f378c45a0a87a3"
+  },
+  {
+    "path": "launcher/jvm-args.txt",
+    "sizeBytes": 159,
+    "sha256": "7ec25b3ad6ab5339f52a8722106c57f2256c7e79b39a8547ae7b06da6c448641"
+  },
+  {
+    "path": "launcher/options-default.txt",
+    "sizeBytes": 681,
+    "sha256": "19e2f223404a50ad8338dfdb288a95a28eaee1eb70d3ba3a8ef3e1ec485f0ef5"
+  },
+  {
+    "path": "launcher/pack-owned.txt",
+    "sizeBytes": 152,
+    "sha256": "8f0fddf4ab700a76f4a68374c70637ebd689027d3412231c10180e8429b038d0"
+  },
+  {
+    "path": "launcher/resourcepacks-default.txt",
+    "sizeBytes": 101,
+    "sha256": "09db7b5ff7523c9b992391ba20371f09ffae259c7ef2f205969a498dc5ed6d1b"
+  },
+  {
+    "path": "mods/AdvancementPlaques-1.20.1-forge-1.6.9.jar",
+    "sizeBytes": 208850,
+    "sha256": "537f84f1153369d61878965846a8ead7c5eae3a6ad917b04c02521ad76182ad2"
+  },
+  {
+    "path": "mods/AmbientSounds_FORGE_v6.4.1_mc1.20.1.jar",
+    "sizeBytes": 54517503,
+    "sha256": "2a02e4d8995bce70b76f8b99b9a142765c3872f4be3c4ad94dc30754b4f65c8b"
+  },
+  {
+    "path": "mods/CreativeCore_FORGE_v2.12.44_mc1.20.1.jar",
+    "sizeBytes": 1145058,
+    "sha256": "56c7f51b93a235aa3c3c960ac524dd6a86f268a72f04d9bb56cd232e3aecf13c"
+  },
+  {
+    "path": "mods/FallingTree-1.20.1-4.3.6.jar",
+    "sizeBytes": 401913,
+    "sha256": "3ecc00200276cf5f57e991232292c23c242f3bf32186ef7c7aa5df89d81677a7"
+  },
+  {
+    "path": "mods/FarmersDelight-1.20.1-1.3.4.jar",
+    "sizeBytes": 3311051,
+    "sha256": "34f03eb671ea1ca579b00c98e4541404cb96d1a292014aed9cc5eb45ad8afbce"
+  },
+  {
+    "path": "mods/Iceberg-1.20.1-forge-1.1.25.jar",
+    "sizeBytes": 134551,
+    "sha256": "91ad6b459e0c7a16a9f3dc90230248a696600ceec6646aa23263559b8648dbc3"
+  },
+  {
+    "path": "mods/ImmediatelyFast-Forge-1.5.6+1.20.4.jar",
+    "sizeBytes": 532088,
+    "sha256": "fdf5728ac785c12e4dd7bf1c7b5be133ff6228674fe9ca56f5b445b775f75cc1"
+  },
+  {
+    "path": "mods/ImmersiveUI-FORGE-0.3.0.jar",
+    "sizeBytes": 401514,
+    "sha256": "7295ae6681b178ed633e951b1f4478d15b2ed7b13836038caf7d3c9427fff1ff"
+  },
+  {
+    "path": "mods/Incendium_1.20.x_v5.3.5.jar",
+    "sizeBytes": 4638945,
+    "sha256": "96068e4d66ea503efebb1e31d28c2d6ce85db749049463cab9f799c8c0ae1e75"
+  },
+  {
+    "path": "mods/InvMove-0.9.3+1.20.1-Forge.jar",
+    "sizeBytes": 270522,
+    "sha256": "fed951da0863669dea424fc7f9542e95f2bffe2fd53bef914e254fa9969d7885"
+  },
+  {
+    "path": "mods/InventoryProfilesNext-forge-1.20-1.10.20.jar",
+    "sizeBytes": 1457354,
+    "sha256": "2f664f23ed031f6cfacce01b0461c450e2248435936cb6b7e2e0463c6ec56343"
+  },
+  {
+    "path": "mods/ItemBorders-1.20.1-forge-1.2.2.jar",
+    "sizeBytes": 20832,
+    "sha256": "23710606b68c5367ef28d2efa55d8efc4a7d1df8ac1f232e4327977cd1a16b56"
+  },
+  {
+    "path": "mods/Jade-1.20.1-Forge-11.13.4.jar",
+    "sizeBytes": 553523,
+    "sha256": "4b9c7ca7794e728d003fb94b2e579a5bde6ec9cc3c2f965e1209876baab423d3"
+  },
+  {
+    "path": "mods/MCB-1.20.1-3.2.2.jar",
+    "sizeBytes": 46872049,
+    "sha256": "b5a480e1da3f89dbb98298a4e30e7c4549ae20ead08641d9d2d20cbf27195053"
+  },
+  {
+    "path": "mods/OctoLib-FORGE-0.5.0.2+1.20.1.jar",
+    "sizeBytes": 425388,
+    "sha256": "ba29d707cb19c718f39a035218bab3f72046f734943a9be5d30efff82345b259"
+  },
+  {
+    "path": "mods/Platform-forge-1.20.1-1.4.2.jar",
+    "sizeBytes": 1197800,
+    "sha256": "90a8dbe620614f4be677e43071cfaf01bbad382ad3354088d6caaf182fca7166"
+  },
+  {
+    "path": "mods/Prism-1.20.1-forge-1.0.5.jar",
+    "sizeBytes": 52205,
+    "sha256": "b1a576f920faeb2175f693e3ee7ba9e5ff0bcf0e404da29f1824ea3c66efd240"
+  },
+  {
+    "path": "mods/ShoulderSurfing-Forge-1.20.1-5.4.0.jar",
+    "sizeBytes": 454759,
+    "sha256": "6c46ff7a273c70e06959c16649477f760a986c30ccabf891e21f7e5a3c15a666"
+  },
+  {
+    "path": "mods/SubtleEffects-forge-1.20.1-1.15.3.jar",
+    "sizeBytes": 3684277,
+    "sha256": "f5c041ea55730f530c04ac2e079b6bbe105533babfd986e32a7abedae971a559"
+  },
+  {
+    "path": "mods/TerraBlender-forge-1.20.1-3.0.1.11.jar",
+    "sizeBytes": 107575,
+    "sha256": "63da472e55998162159ef3038ee9561bf5c23a4430e4155301cbecbf65d1e80a"
+  },
+  {
+    "path": "mods/Terralith_1.20.x_v2.5.4.jar",
+    "sizeBytes": 3156901,
+    "sha256": "8f65f309d8f2723754bf4b60c7b5763d3ab6ed04b01c172109ba6564e981b95f"
+  },
+  {
+    "path": "mods/VanillaBackport-forge-1.20.1-1.2.2.jar",
+    "sizeBytes": 65155299,
+    "sha256": "d009a371a86a2d0cd48a64739035213ab24e35ad67e0fa0b7b46550b930bffb5"
+  },
+  {
+    "path": "mods/advancednetherite-forge-2.1.3-1.20.1.jar",
+    "sizeBytes": 522473,
+    "sha256": "ed5098d62b7af9205b2b326a96fd8c02c99a77c6a35dad641a7ecfaaccaa66ff"
+  },
+  {
+    "path": "mods/appleskin-forge-mc1.20.1-2.5.1.jar",
+    "sizeBytes": 47428,
+    "sha256": "e12419e43e3babc810af289403c5cd96bd7f09809b389acc6bb2f122b4b2a426"
+  },
+  {
+    "path": "mods/architectury-9.2.14-forge.jar",
+    "sizeBytes": 580602,
+    "sha256": "218b471d0b8a1f6cda14cfc1beb9eeb0df54304500acc6c5613d9b88ec65d9af"
+  },
+  {
+    "path": "mods/baguettelib-1.20.1-Forge-2.0.9.jar",
+    "sizeBytes": 62308,
+    "sha256": "5054c238507bbae87ba449454cb4648ad5f2032044610f7064f3b02ff1191d23"
+  },
+  {
+    "path": "mods/canary-mc1.20.1-0.3.3.jar",
+    "sizeBytes": 594191,
+    "sha256": "51f6d78dd6c7874657e5757fd2f5d780aa3cd415052ad071077b8894c6430942"
+  },
+  {
+    "path": "mods/carryon-forge-1.20.1-2.1.6.jar",
+    "sizeBytes": 554941,
+    "sha256": "ab3a34cd004a79315022228c76b9fa748b3de71658243d39599724f580f3443d"
+  },
+  {
+    "path": "mods/chatanimation-forge-1.3.6+mc1.20.1.jar",
+    "sizeBytes": 1060292,
+    "sha256": "e2b5bd0a9eacd3e982d6bde3f6a48af8d0e129bcd53f04f90f9f9a510fd68c1f"
+  },
+  {
+    "path": "mods/cloth-config-11.1.165-forge.jar",
+    "sizeBytes": 1182234,
+    "sha256": "fa3ffb5129951f8ad5066fe3f2a9003b491e2f82c5aae2094045f4b65421c4fc"
+  },
+  {
+    "path": "mods/cosycritters-0.3.3+1.20.1-forge.jar",
+    "sizeBytes": 733891,
+    "sha256": "cc7aeab77f7217e97fcbb354e3939ee73c3fbf002593bcd410a19b882e8624a8"
+  },
+  {
+    "path": "mods/culturaldelights-0.16.7.jar",
+    "sizeBytes": 267386,
+    "sha256": "b4c587bf5ce53ff6381b7e36b653fab91380b3eb3bcf7bec9c295755433362a3"
+  },
+  {
+    "path": "mods/curios-forge-5.14.1+1.20.1.jar",
+    "sizeBytes": 398066,
+    "sha256": "1e817919a35b37cf30524aaec73f0ca5130452f23f168f844854df282eb8e51f"
+  },
+  {
+    "path": "mods/delightlib-26.05.18-1.20-forge.jar",
+    "sizeBytes": 59764,
+    "sha256": "f968f47a0e60f0e6a60d2f4eba34bc3cd9c469516139ce93d36661a0acee8996"
+  },
+  {
+    "path": "mods/displaydelight-1.7.0.jar",
+    "sizeBytes": 1163304,
+    "sha256": "56d3f0dad434982895963f3eaa8b65f1c21c7f1b1ef8ed8ab1b42458a01464d6"
+  },
+  {
+    "path": "mods/do_a_barrel_roll-forge-3.5.6+1.20.1.jar",
+    "sizeBytes": 625488,
+    "sha256": "71ffc54d3f1fbe9497cf7b398c79a2724c60f7b06809941e9ded0888587347af"
+  },
+  {
+    "path": "mods/dynamiclights-v1.9-mc1.17-1.21.9-mod.jar",
+    "sizeBytes": 406570,
+    "sha256": "f02d2bcb995ee5531555995d6625571bc7f3518fa3f5e45bba230d08cd89a608"
+  },
+  {
+    "path": "mods/easegui-forge-1.0.0+1.20.1.jar",
+    "sizeBytes": 465292,
+    "sha256": "53f8e6f5ebb602ceb489aa67f4dcd70ab575dd5472fd8b98b38e954bcaa158a7"
+  },
+  {
+    "path": "mods/ecologics-forge-1.20.1-2.2.7.jar",
+    "sizeBytes": 1865435,
+    "sha256": "1d9f7d1f460c1550fc67687c71881f567e6e0f66bb852156e44580e880fe97f6"
+  },
+  {
+    "path": "mods/embeddium-0.3.31+mc1.20.1.jar",
+    "sizeBytes": 1320675,
+    "sha256": "eed3d1325f2acc2fd4e69bb495e5ccb91d962126ac5330f0582ebc2a3daf47fb"
+  },
+  {
+    "path": "mods/emf_compat_core_forge_1.20.1_2.4.0.jar",
+    "sizeBytes": 184060,
+    "sha256": "350bad85337a64335fd1f1180a24ddbf8e94627d2be96acd881216221b46fef0"
+  },
+  {
+    "path": "mods/emf_compat_not_enough_animations_forge_1.20.1_1.2.1.jar",
+    "sizeBytes": 112358,
+    "sha256": "64d58a57ccc5b5ab3d6eab6427a106818cf83ec0f20536c54bf1c72a843517fe"
+  },
+  {
+    "path": "mods/entity_model_features-3.3.17-1.20.1-forge.jar",
+    "sizeBytes": 865006,
+    "sha256": "fbd8bd6035b1773d03d284f183c53c3342fc3a8e18603c455fc15c62d93dafe3"
+  },
+  {
+    "path": "mods/entity_texture_features-7.2.11-1.20.1-forge.jar",
+    "sizeBytes": 1029759,
+    "sha256": "74e3da10e7ebbbad646c69e74d97767e7216f6d4d21379eaa5313fc184342538"
+  },
+  {
+    "path": "mods/entityculling-forge-1.12.3-mc1.20.1.jar",
+    "sizeBytes": 1532642,
+    "sha256": "6e2e5bee12bca8295cfbe944dded983ce8f328125f28714b116c51ad309f428d"
+  },
+  {
+    "path": "mods/ferritecore-6.0.1-forge.jar",
+    "sizeBytes": 123034,
+    "sha256": "9c2c9396a49e796d88497758caa4637d2bcbb433c318e2dd9cebcffbaf0f6c54"
+  },
+  {
+    "path": "mods/fwa+1.20.1-forge-1.3.15-patch.3.jar",
+    "sizeBytes": 421334,
+    "sha256": "ea5136a459324ad937dec558a82973a5b04ad1a97a4335ed88b589222eb41c0d"
+  },
+  {
+    "path": "mods/fzzy_config-0.7.7+1.20.1+forge.jar",
+    "sizeBytes": 2397175,
+    "sha256": "c4acf6fd3ce66ff28050dd9fdbff25c407f98a4911311ff3f59d651acccc9575"
+  },
+  {
+    "path": "mods/geckolib-forge-1.20.1-4.8.4.jar",
+    "sizeBytes": 1038209,
+    "sha256": "c04abba4fd354dd8c0e8a732f1f05f4dca893d2e1d962b2ab128bbd411478747"
+  },
+  {
+    "path": "mods/jamlib-forge-1.3.6+1.20.1-patch.1.jar",
+    "sizeBytes": 191607,
+    "sha256": "ad71c5ad93d305fd9c1f1dcecea2b7431886452baca5b324e80ba3c1241a3e3b"
+  },
+  {
+    "path": "mods/jei-1.20.1-forge-15.75.0.244.jar",
+    "sizeBytes": 6629966,
+    "sha256": "55bcbee33cae77741b98f5a62a9e2085bf12a76565f0b4d035cab635fd01445c"
+  },
+  {
+    "path": "mods/justzoom_forge_3.1.0_MC_1.20.1.jar",
+    "sizeBytes": 355850,
+    "sha256": "2ff10338b7d706c379b40040265b15c7c5a530a42df4fadc5e7e5d28ffabca26"
+  },
+  {
+    "path": "mods/konkrete_forge_1.8.0_MC_1.20-1.20.1.jar",
+    "sizeBytes": 625185,
+    "sha256": "e78686b92c3761ec26eb9d3c53efdd3d6ca77981cbd3723995e1163b7103ae0b"
+  },
+  {
+    "path": "mods/kotlinforforge-4.13.0-all.jar",
+    "sizeBytes": 8131545,
+    "sha256": "519df112f1341b6d715c53a86700ce9ae448b6ce48ca9f5b67c470344d9d3e5e"
+  },
+  {
+    "path": "mods/libIPN-forge-1.20-4.0.2.jar",
+    "sizeBytes": 693301,
+    "sha256": "cb96fa15eddc74c243677f7f5b6e3ecaa87bb33f4854ae0353646f304058add6"
+  },
+  {
+    "path": "mods/lithostitched-forge-1.20.1-1.4.12.jar",
+    "sizeBytes": 480788,
+    "sha256": "9a35a29c05b4318f90ee71b084c8c3a55c9a755b8643262c54288257f7b62adc"
+  },
+  {
+    "path": "mods/mcw-furniture-3.4.1-mc1.20.1forge.jar",
+    "sizeBytes": 2174615,
+    "sha256": "9f068315ac5ae7c4b76a6ac0679cde9be59d5cbf37488a477f13b95fe1cbc37d"
+  },
+  {
+    "path": "mods/mezz_config-1.20.1-forge-0.7.6.jar",
+    "sizeBytes": 386918,
+    "sha256": "672d61c88330b11a1372061cec947bd2a28237e0a6acab1255d44659bc3f79c1"
+  },
+  {
+    "path": "mods/modernfix-forge-5.29.1+mc1.20.1.jar",
+    "sizeBytes": 1047385,
+    "sha256": "947e22f5012cdf8c94b0793f1fdaaac5e86ad8585611a6f114699536d7bee306"
+  },
+  {
+    "path": "mods/moredelight-26.05.20-1.20-forge.jar",
+    "sizeBytes": 144021,
+    "sha256": "f3110c724a06b1a0537d87dd94ea4597ad89c75a3d3dadc9087d421f6624993f"
+  },
+  {
+    "path": "mods/moremcmeta-1.20.1-4.5.2-forge.jar",
+    "sizeBytes": 554659,
+    "sha256": "46fa55ed195aee19954a44d6ec780a7e0eea979862a33125f4481ad51b4a4260"
+  },
+  {
+    "path": "mods/naturalist-5.0pre2+forge-1.20.1.jar",
+    "sizeBytes": 3793857,
+    "sha256": "2bdf7df54d5d0287016aa0f4228e426be74ce83a4ef30c7107d3010056a1d4d2"
+  },
+  {
+    "path": "mods/notenoughanimations-forge-1.12.8-mc1.20.1.jar",
+    "sizeBytes": 1877968,
+    "sha256": "3e0f1c56608dee1743a6bcf13c4a1f17a86e236d7b125e3e84fd271da4581faf"
+  },
+  {
+    "path": "mods/oculus-mc1.20.1-1.8.0.jar",
+    "sizeBytes": 2851119,
+    "sha256": "0945df0cba0f62b3901dd80c3268e5311b770ece78c78037a45db12ac0425fef"
+  },
+  {
+    "path": "mods/orbitintro-1.0.0.jar",
+    "sizeBytes": 401137,
+    "sha256": "810c48e78cf839356d5917aa603742c5332bfd3b12d8a5d5f04d8c31336a358b"
+  },
+  {
+    "path": "mods/particlerain-4.0.5+1.20.1-forge.jar",
+    "sizeBytes": 1261620,
+    "sha256": "d58b7a73e1fa764fec7aa900c9e6f0373ba505ad1867488dddfe4392e00b781c"
+  },
+  {
+    "path": "mods/particular-1.20.1-Forge-1.6.3.jar",
+    "sizeBytes": 578087,
+    "sha256": "0f18bd51c0ccbce9d2166197b5fc678ce8d2560e5b5eac05e091ccf540123554"
+  },
+  {
+    "path": "mods/resourcefullib-forge-1.20.1-2.1.29.jar",
+    "sizeBytes": 432753,
+    "sha256": "b13afb95231d88e1caea5a045967e0fc291b29020b0d26ad39e6f9e9a551fee8"
+  },
+  {
+    "path": "mods/rightclickharvest-forge-4.7.2-1.20.1.jar",
+    "sizeBytes": 288846,
+    "sha256": "a84589c918fe3800320b3ef12663b7158711947743194e629e783a8d86a6259b"
+  },
+  {
+    "path": "mods/rubidium-extra-0.5.4.4+mc1.20.1-build.131.jar",
+    "sizeBytes": 568608,
+    "sha256": "32c28582040dfab4e167542bf319107296e9eff3cb17f4f576eba036f2d256da"
+  },
+  {
+    "path": "mods/shulkerboxtooltip-forge-4.0.4+1.20.1.jar",
+    "sizeBytes": 221121,
+    "sha256": "2bf211c1cd627cab26ddaf54624b4968c360ec00c127040f112aac644089e96f"
+  },
+  {
+    "path": "mods/skinlayers3d-forge-1.12.0-mc1.20.1.jar",
+    "sizeBytes": 2097005,
+    "sha256": "14649fd7be67f037227251b72cffa2b2e2c09f8a87b27e090615d7fa5f12c790"
+  },
+  {
+    "path": "mods/sound-physics-remastered-forge-1.20.1-1.5.1.jar",
+    "sizeBytes": 206984,
+    "sha256": "1d7a0d4cdbdee61532dd23ddbc2833292e945d8ec2d20f3271af86b02b0fc108"
+  },
+  {
+    "path": "mods/tectonic-3.0.17-forge-1.20.1.jar",
+    "sizeBytes": 322575,
+    "sha256": "c6de479b27cf090510de3f029918afc9fe17226981bd703e0002f7a25f4d8969"
+  },
+  {
+    "path": "mods/travelersbackpack-forge-1.20.1-9.1.61.jar",
+    "sizeBytes": 1490708,
+    "sha256": "7b06c822b39ca0f7ef2a202d6df52a86dcd4c7b41a9400dcfe9aa767c4a99c37"
+  },
+  {
+    "path": "mods/variantsandventures-forge-1.0.31+mc1.20.1.jar",
+    "sizeBytes": 1308939,
+    "sha256": "7e0642de5c5d0d9d0e47571be793b114bc300f115ed7cea3255df2bdd1cb0695"
+  },
+  {
+    "path": "mods/wakes-1.20.1-Forge-1.4.2.jar",
+    "sizeBytes": 231682,
+    "sha256": "1428a04c548e108257881b731f4ed03644d11ecf8a4f0ad5ca1d294508f64a6b"
+  },
+  {
+    "path": "mods/waveycapes-forge-1.11.4-mc1.20.1.jar",
+    "sizeBytes": 1779124,
+    "sha256": "85b648368be9e93ee9d75dcadd9e89b71c82376ce83e9b18b8ac60011f42de90"
+  },
+  {
+    "path": "mods/xaerominimap-forge-1.20.1-26.6.0.jar",
+    "sizeBytes": 2196194,
+    "sha256": "9b39cd06094d7631c8614d172d0ba8399c71c981530af417f12a7909fcb855bd"
+  },
+  {
+    "path": "mods/xaeroworldmap-forge-1.20.1-1.47.0.jar",
+    "sizeBytes": 1429424,
+    "sha256": "88c6d844163c95a94d92bc6d87d9011cc840bd6207c3099a81b113d4450a3f6b"
+  },
+  {
+    "path": "mods/yet_another_config_lib_v3-3.6.6+1.20.1-forge.jar",
+    "sizeBytes": 1105891,
+    "sha256": "bd05da3d9df29b914165583f1c6dfd918a138996447ff32c0418329824027a8f"
+  },
+  {
+    "path": "portable-pack.json",
+    "sizeBytes": 122,
+    "sha256": "31d7615279661108826af3b90334c3f0f217f6f43c53cefb5df589f7cf47040f"
+  },
+  {
+    "path": "resourcepacks/FA+All_Extensions-v1.10.3.zip",
+    "sizeBytes": 554384,
+    "sha256": "4e55d91383dfefac6913496fb7cdb3a218b7f44b6ebe35266d422a4af2d5eadf"
+  },
+  {
+    "path": "resourcepacks/FA+Player-v1.1.zip",
+    "sizeBytes": 110203,
+    "sha256": "9ee3ae5b2fe5cd980e4041429dc66d88243f5f2420e2814e5361c746ad937f33"
+  },
+  {
+    "path": "resourcepacks/FreshAnimations_v1.11.3_1.20+.zip",
+    "sizeBytes": 743111,
+    "sha256": "8a132df2cebb5c49cc5156c2f2f3342aa90fe13fd8ea513d319e2b850af90cb8"
+  },
+  {
+    "path": "shaderpacks/Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip",
+    "sizeBytes": 1791406,
+    "sha256": "f41db92acc585fe9ffe0cc124d6ecaea27cef9ded91129ebc2a8e60226947b2c"
+  },
+  {
+    "path": "shaderpacks/ComplementaryReimagined_r5.9.3.zip",
+    "sizeBytes": 553397,
+    "sha256": "fed6c879e732cf7fc7bc6570ebb1def43235aa7e96f62859fbdbdbfa0b484b38"
+  },
+  {
+    "path": "shaderpacks/MakeUp-UltraFast-9.6.zip",
+    "sizeBytes": 406830,
+    "sha256": "71319ea5d0ad114143ef1c334890e315dbf1eeb2318d6bc35f3e5021fb3c8ba8"
+  }
+]

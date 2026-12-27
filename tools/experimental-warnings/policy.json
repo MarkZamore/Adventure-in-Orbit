@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "policy": "skip-experimental-world-confirmation-v1",
+  "platform": {
+    "minecraftVersion": "1.20.1",
+    "loader": {
+      "type": "forge",
+      "version": "47.4.29"
+    }
+  },
+  "files": {
+    "config/lanminecraft/experimental-world-confirmation.jar": {
+      "sizeBytes": 385299,
+      "sha256": "6db006392ebcfa6ce3cb5d21da8c8772eacfa388052e6e97bd5dd925734dd8bc"
+    },
+    "launcher/jvm-args.txt": {
+      "sizeBytes": 159,
+      "sha256": "7ec25b3ad6ab5339f52a8722106c57f2256c7e79b39a8547ae7b06da6c448641"
+    },
+    "launcher/pack-owned.txt": {
+      "sizeBytes": 152,
+      "sha256": "8f0fddf4ab700a76f4a68374c70637ebd689027d3412231c10180e8429b038d0"
+    }
+  },
+  "sources": {},
+  "nativeProof": "Mojang client bytecode 1.16.5, 1.18.2, 1.19.2, 1.20.1, 1.21.1, 26.3 analyzed with ASM BasicVerifier.",
+  "jvmProof": "Java 8, 21 and 25 -Xverify:all callback/lifecycle branch probes. Full modded clients and visual UI NOT RUN."
+}

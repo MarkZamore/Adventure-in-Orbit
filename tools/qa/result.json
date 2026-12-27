@@ -1,0 +1,49 @@
+{
+  "version": "1.20.1",
+  "forge": "47.4.29",
+  "java": "17.0.20.1",
+  "payload": 99,
+  "loaded": 92,
+  "distributionSHA256": "d18efd854cde77a455e2e268b07d0b757a82f4e0486e71891112979bceb996a2",
+  "levelBeforeReentry": "972696e16d73c03c765f54ed8b5561dc9c2362d38c154351a9b30ca94f264ecf",
+  "levelAfterReentry": "0e1ccacc46ce5cbfbd85e684793150ff137ffd7575c8f1537bddab91eb60c8cf",
+  "lifecycle": {
+    "gen7": {
+      "status": "PASS",
+      "joined": true,
+      "exitCode": 0,
+      "biomes": {
+        "minecraft:ice_caves": "(BlockPos{x=0, y=-16, z=0}",
+        "minecraft:dappled_forest": "(BlockPos{x=0, y=80, z=64}",
+        "minecraft:pale_garden": "(BlockPos{x=-1792, y=152, z=256}",
+        "minecraft:sulfur_caves": "(BlockPos{x=0, y=8, z=384}"
+      },
+      "logSHA256": "f7cc8ff97eb9b9c3e5e09a825cc61f62750f08134738d9c8e4fb25662484bb05",
+      "errors": 6
+    },
+    "final": {
+      "status": "PASS",
+      "joined": true,
+      "exitCode": 0,
+      "biomes": {
+        "minecraft:ice_caves": "(BlockPos{x=0, y=-16, z=0}",
+        "minecraft:dappled_forest": "(BlockPos{x=0, y=80, z=64}",
+        "minecraft:pale_garden": "(BlockPos{x=-1792, y=152, z=256}",
+        "minecraft:sulfur_caves": "(BlockPos{x=0, y=8, z=384}"
+      },
+      "logSHA256": "c44b7457955f5a6b1a2c19e266114145e73bfbf12b41d6499a9edcbcd0ba864c",
+      "errors": 6
+    }
+  },
+  "chunksWithIdentifier": {
+    "minecraft:ice_caves": 1225,
+    "minecraft:icicle": 490,
+    "minecraft:brittle_ice": 130,
+    "minecraft:dappled_forest": 280,
+    "minecraft:poplar_log": 234
+  },
+  "skinAndSteamGuest": "NOT RUN",
+  "steamApiInit": "FAIL: Steam client unavailable",
+  "visualReview": "NOT RUN",
+  "gameplayChecks": "Biome search and region data. No manual combat, harvest or flight test."
+}

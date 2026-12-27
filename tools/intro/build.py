@@ -1,0 +1,101 @@
+"""Build the Forge 47.4.29 intro against local installed SRG libraries."""
+from pathlib import Path
+import argparse, os, subprocess, zipfile, json, hashlib
+p = argparse.ArgumentParser()
+p.add_argument('libraries',type=Path)
+p.add_argument('work',type=Path)
+p.add_argument('jar',type=Path)
+args=p.parse_args()
+cp=sorted(f for f in args.libraries.rglob('*.jar') if
+          ('1.20.1-47.4.29' in f.name or f.name in ('eventbus-6.0.5.jar','mergetool-1.1.5-api.jar',
+          'brigadier-1.1.8.jar','guava-31.1-jre.jar','joml-1.10.5.jar','annotations-24.0.1.jar','fastutil-8.5.9.jar')))
+args.work.mkdir(exist_ok=True,parents=True)
+cp.append(next(args.libraries.rglob('client-1.20.1-*-srg.jar')))
+subprocess.run([Path(os.environ['JAVA_HOME'])/'bin/javac.exe','--release','17','-encoding','UTF-8',
+                '-proc:none','-cp',os.pathsep.join(map(str,cp)),'-d',args.work,Path(__file__).with_name('OrbitIntro.java')], check=True)
+entries={'META-INF/mods.toml':b'''modLoader="javafml"
+loaderVersion="[47,48)"
+license="MIT"
+[[mods]]
+modId="orbitintro"
+version="1.0.0"
+displayName="Adventure in Orbit Intro"
+displayTest="IGNORE_ALL_VERSION"
+authors="Adventure in Orbit"
+description="Orbital sunrise and Forge 1.20.1 pack compatibility."
+[[dependencies.orbitintro]]
+modId="naturalist"
+mandatory=true
+versionRange="[0,)"
+ordering="AFTER"
+side="BOTH"
+[[dependencies.orbitintro]]
+modId="culturaldelights"
+mandatory=true
+versionRange="[0,)"
+ordering="AFTER"
+side="BOTH"
+[[dependencies.orbitintro]]
+modId="terralith"
+mandatory=true
+versionRange="[0,)"
+ordering="AFTER"
+side="BOTH"
+''','pack.mcmeta':b'{"pack":{"pack_format":15,"description":"Adventure in Orbit"}}',
+'orbit/OrbitIntro.class':(args.work/'orbit/OrbitIntro.class').read_bytes()}
+# Provide valid 1.20.1 data above the unchanged upstream archives.
+pins=json.loads((Path(__file__).resolve().parents[2]/'upstream-lock.json').read_bytes())
+for row in pins:
+    if row['slug'] not in ('naturalist','cultural-delights','terralith'):
+        continue
+    path=args.jar.parent/Path(row['path']).name
+    if hashlib.sha256(path.read_bytes()).hexdigest()!=row['sha256']:
+        raise ValueError(path.name)
+    with zipfile.ZipFile(path) as author:
+        for key in author.namelist():
+            if key=='data/minecraft/dimension/overworld.json' and row['slug']=='terralith':
+                dimension=json.loads(author.read(key))
+                biomes=dimension['generator']['biome_source']['biomes']
+                if len(biomes)!=1705 or any(b['biome'] in ('minecraft:ice_caves','minecraft:pale_garden','minecraft:dappled_forest') for b in biomes):
+                    raise ValueError('Review new Terralith climate table')
+                # Split existing forest ranges. Retain all of Terralith's biome IDs.
+                for entry in list(biomes):
+                    target={'minecraft:dark_forest':'minecraft:pale_garden',
+                            'minecraft:old_growth_birch_forest':'minecraft:dappled_forest'}.get(entry['biome'])
+                    if not target:continue
+                    span=entry['parameters']['humidity']
+                    if not isinstance(span,list) or span[1]-span[0]<0.05:continue
+                    cut=round(span[0]+0.68*(span[1]-span[0]),5)
+                    entry['parameters']['humidity']=[span[0],cut]
+                    biomes.append(dict(biome=target,parameters={**entry['parameters'],'humidity':[cut,span[1]]}))
+                # MCB adds this point via OverworldBiomeBuilder. Terralith bypasses that builder.
+                for temperature,continentalness,weirdness in [
+                    ([-1,-0.8],[-1.05,-0.19],[0.5,1.1]),
+                    ([-1,-0.45],[-0.19,0.65],[-1,1])]:
+                    biomes.append(dict(biome='minecraft:ice_caves',parameters=dict(
+                        temperature=temperature,humidity=[-1,0.7],continentalness=continentalness,
+                        erosion=[-1,1],depth=[0.2,0.9],weirdness=weirdness,offset=0)))
+                entries[key]=json.dumps(dimension,separators=(',',':')).encode()
+            elif key=='data/naturalist/loot_tables/entities/tortoise.json':
+                entries[key]=author.read(key).replace(b'minecraft:turtle_scute',b'minecraft:scute')
+            elif key.startswith('data/minecraft/recipes/') and author.getinfo(key).file_size==0 and key.endswith('.json'):
+                # The author deliberately removes the four vanilla soup recipes.
+                entries[key]=b'{"conditions":[{"type":"forge:false"}],"type":"minecraft:crafting_shapeless"}'
+            elif key=='data/culturaldelights/recipes/fermenting/pickle.json':
+                recipe=json.loads(author.read(key))
+                recipe['conditions']=[{'type':'forge:mod_loaded','modid':'brewinandchewin'}]
+                entries[key]=json.dumps(recipe).encode()
+            elif key.startswith('data/culturaldelights/loot_tables/blocks/'):
+                item=Path(key).stem
+                if item in ('avocado_leaf_carpet','avocado_bundle'):
+                    entries[key]=b'{"type":"minecraft:block","pools":[]}'
+                elif item=='exotic_roll_medley_block':
+                    entries[key]=b'{"type":"minecraft:block","pools":[]}'
+                    entries[key.replace('_block.json','.json')]=author.read(key).replace(b'exotic_roll_medley_block',b'exotic_roll_medley')
+                elif item in ('avocado_leaves','fruiting_avocado_leaves'):
+                    entries[key]=author.read(key).replace(b'"minecraft:alternative"',b'"minecraft:any_of"')
+with zipfile.ZipFile(args.jar,'w') as z:
+    for n,b in entries.items():
+        info=zipfile.ZipInfo(n,(2026,1,1,0,0,0))
+        info.create_system=3
+        z.writestr(info,b)

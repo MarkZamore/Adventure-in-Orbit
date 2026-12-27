@@ -1,0 +1,12 @@
+key_key.do_a_barrel_roll.toggle_enabled:key.keyboard.i
+key_iris.keybind.shaderPackSelection:key.keyboard.j
+key_gui.xaero_new_waypoint:key.keyboard.b
+key_gui.xaero_waypoints_key:key.keyboard.n
+key_gui.xaero_enlarge_map:key.keyboard.z
+key_key.travelersbackpack.inventory:key.keyboard.v
+key_key.travelersbackpack.cycle_tool:key.keyboard.h
+key_key.shouldersurfing.swap_shoulder:key.keyboard.comma
+key_justzoom.keybinds.keybind.zoom:key.keyboard.period
+key_justzoom.keybinds.keybind.open_options:key.keyboard.o
+key_key.shouldersurfing.adjust_camera_up:key.keyboard.home
+key_key.shouldersurfing.adjust_camera_down:key.keyboard.end

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "pack": {
+    "relativePath": "Adventure in Orbit",
+    "source": null
+  },
+  "runtime": {
+    "minecraftVersion": "1.20.1",
+    "loader": {
+      "type": "forge",
+      "version": "47.4.29"
+    }
+  },
+  "qa": {
+    "heapMiB": 6144,
+    "playerName": "OrbitQa",
+    "worldPrefix": "OrbitQa"
+  },
+  "retiredHelpers": []
+}

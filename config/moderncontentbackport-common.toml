@@ -1,0 +1,110 @@
+
+[features]
+	#Set to false to stop new Breezes from spawning (natural, spawners, structures).
+	#Spawn eggs and /summon still work.
+	#With Modern Trials Integration: Trial Chamber Breeze spawners then never spawn one and cannot be completed.
+	enableBreeze = true
+	#Set to false to stop new Parched from spawning (natural, spawners, structures).
+	#Spawn eggs and /summon still work.
+	#With Modern Trials Integration's Additional Rooms on: new Trial Chambers no longer get Parched spawners; chambers that already have them cannot complete those waves.
+	enableParched = false
+	#Set to false to stop new Bogged from spawning (natural, spawners, structures).
+	#Spawn eggs and /summon still work.
+	#With Modern Trials Integration: new Trial Chambers no longer get Bogged spawners; chambers that already have them cannot complete those waves.
+	enableBogged = true
+	#Set to false to stop new Nautilus from spawning (natural, spawners).
+	#Spawn eggs and /summon still work.
+	enableNautilus = false
+	#Chance that a natural Nautilus spawn attempt succeeds: 1.0 = normal, 0.5 = about half as many, 0 = none.
+	#Does not affect spawn eggs, /summon or spawners.
+	#Range: 0.0 ~ 1.0
+	nautilusSpawnRate = 1.0
+	#Set to false to stop new baby Squid and baby Glow Squid from spawning (1.21: 5% of a spawning group,
+	#never the first). Babies that already exist still grow up.
+	enableBabySquid = true
+	#Set to false to stop trident-holding Drowned from spawning on Zombie Nautilus (Drowned jockeys).
+	#Spawn eggs and /summon still work. On first upgrade, defaults to your existing enableNautilus value.
+	enableZombieNautilus = false
+	#Set to false to stop new Camel Husks from spawning, including Husk caravans.
+	#Spawn eggs and /summon still work.
+	enableCamelHusk = false
+	#Set to false to stop naturally spawning Zombie Horses from getting a Zombie rider.
+	enableZombieHorseJockey = false
+	#Set to false to stop naturally spawning Husks from forming Camel Husk caravans, including the Parched rider.
+	#The rider also needs enableParched. Independent of enableCamelHusk.
+	enableCamelHuskJockey = false
+	#Set to false to make ridden mounts sink like vanilla instead of floating.
+	enableRiddenMountFloat = false
+	#MC-219981: set to true to spawn leader zombies at their full boosted health
+	#instead of vanilla's reduced health.
+	enableModernLeaderZombieHealthFix = false
+	#Set to false to disable the Lead, Saddle, Mace, and Wind Charge recipes.
+	enableModernRecipes = true
+	#Wandering Trader offers as in 1.21.11: 2 buying trades (water, milk, potatoes, ...), 2 uncommon and
+	#5 common. Items this game does not have are skipped. Set to false for the 1.20.1 offers.
+	#Applies to newly spawned traders.
+	enableModernWanderingTrades = false
+	#Set to false to remove Nautilus Armor from ocean chest loot.
+	enableNautilusArmorLoot = false
+	#Set to true to let librarians offer Density and Breach books in newly generated trades.
+	#Wind Burst never appears in trades. Off by default.
+	#With Modern Trials Integration (MTI) installed: while MTI's maceEnchantmentTrades is on (its default,
+	#as in vanilla 1.21) these trades are always on and this setting has no effect; when MTI's setting is off,
+	#this setting decides.
+	enableMaceEnchantmentTrades = false
+	#Set to false to disable storing one item stack in placed Decorated Pots (right-click, hoppers, loot).
+	#Pots still stack to 64. Yields to Vanilla Backport's pot storage if installed.
+	enableDecoratedPotStorage = false
+	#Client only: use the 26.4 main menu panorama instead of the 1.20.1 one.
+	modernPanorama = false
+
+[recipes]
+	#Set to false to craft Lodestones with a Netherite Ingot instead of an Iron Ingot.
+	#Restart the world/server after changing this.
+	modernLodestoneRecipe = false
+	#Allows crafting Name Tags (Paper + any metal Nugget) and makes new master librarians
+	#trade Candles instead of Name Tags. Existing villagers keep their trades.
+	#Restart the world/server after changing this.
+	craftableNameTagsAndCandleTrades = true
+	#Set to true to stop librarians from offering Lunge enchanted books in newly generated trades.
+	#Lunge itself, existing books and trades, loot and commands are unaffected.
+	disableLungeVillagerTrades = false
+
+[combat]
+	#How hard a Mace smash pushes nearby entities: 0 = no push, 1 = full strength.
+	#Does not affect the target's own damage/knockback or Wind Burst.
+	#Range: 0.0 ~ 1.0
+	maceSplashKnockbackScale = 0.35
+	#Only matters with Better Combat installed. By default Better Combat handles the Spear's left-click attack
+	#(Charge and Lunge still work). Set to true to keep MCB's original Spear jab instead. The server's value is used.
+	forceOriginalSpearCombat = false
+
+[vanillaBugFixes]
+	#MC-158245: a fully blocked Fire Aspect hit no longer sets you on fire.
+	#Set to false for vanilla behavior.
+	fixMC158245FireAspectShieldOrder = true
+
+[worldgen]
+	#Set to false to stop the Ice Caves biome from being placed in NEWLY generated Overworld terrain
+	#(and with it its Ice Caves-only terrain bands, ores, icicles, ice crystals and spawns).
+	#Read by the server when a world/server starts: restart the world or server after changing it.
+	#Already generated chunks are never changed. Icicle, Ice Crystal, Frostbite, Ice Ball, Freezing and
+	#everything else stay registered and work. Adventuring Time then keeps vanilla's biome list.
+	enableIceCavesBiome = true
+	#Set to false to stop Frostbites from appearing on their own: no natural or world-generation spawns
+	#(Ice Caves and the cold biomes) and zombies no longer turn into Frostbites in powder snow. Takes effect immediately.
+	#Spawn eggs, spawners and /summon still work; existing Frostbites are kept.
+	enableFrostbiteSpawning = true
+
+[compatibility]
+	#Keep true. Set to false ONLY if the game crashes at startup with
+	#"Mixin apply failed ... PlayerAttackMixin/PlayerAttackSmashBonusMixin ... Specified index 1 for @ModifyArg is invalid"
+	#(another combat mod changes the same attack code). Then the Mace smash bonus is added a step later; damage,
+	#Density, crits, Breach and Wind Burst are unchanged, but a smash landing inside the target's hurt-immunity
+	#window is blocked. Read at game start: restart the game after changing it.
+	maceSmashAttackHook = true
+
+[advanced]
+	#Set to true to add the 7 joke paintings from the 24w14potato April Fools snapshot.
+	enableAprilFoolsPaintings = false
+
