@@ -1,49 +1,77 @@
 {
+  "boryaOwners": 1,
+  "boryaLanguage": "ru",
   "version": "1.20.1",
   "forge": "47.4.29",
   "java": "17.0.20.1",
-  "payload": 99,
-  "loaded": 92,
-  "distributionSHA256": "d18efd854cde77a455e2e268b07d0b757a82f4e0486e71891112979bceb996a2",
-  "levelBeforeReentry": "972696e16d73c03c765f54ed8b5561dc9c2362d38c154351a9b30ca94f264ecf",
-  "levelAfterReentry": "0e1ccacc46ce5cbfbd85e684793150ff137ffd7575c8f1537bddab91eb60c8cf",
+  "payload": 116,
+  "loaded": 128,
+  "distributionSHA256": "a6e95d985994a2dbd431419c146e0be01cbc7ae489aae3e65fad25431e4dac43",
+  "levelBeforeReentry": "7df7ba94ff193f07684cd6d1becd3ab7b45295cf7740322f411098507a355997",
+  "levelAfterReentry": "4033c9958b75ab7416b05078d12d385822cf2edef802edc98ec45b7cf6d66832",
   "lifecycle": {
-    "gen7": {
+    "readyru": {
+      "portraitFrames": 240,
+      "portraitDelta": 0.0,
+      "boryaShared": true,
+      "auraMeshVertices": 3600,
+      "guideCount": 0,
+      "locale": "ru_ru",
+      "genes": "SUB3",
+      "tone": 2,
+      "hair": 3,
+      "trialDistance": 418,
+      "heavyCoreDrop": true,
+      "crafterPlanks": 4,
+      "directMenu": true,
       "status": "PASS",
       "joined": true,
       "exitCode": 0,
       "biomes": {
-        "minecraft:ice_caves": "(BlockPos{x=0, y=-16, z=0}",
-        "minecraft:dappled_forest": "(BlockPos{x=0, y=80, z=64}",
-        "minecraft:pale_garden": "(BlockPos{x=-1792, y=152, z=256}",
-        "minecraft:sulfur_caves": "(BlockPos{x=0, y=8, z=384}"
+        "minecraft:ice_caves": "(BlockPos{x=48, y=0, z=0}",
+        "minecraft:dappled_forest": "(BlockPos{x=1152, y=48, z=-1104}",
+        "minecraft:pale_garden": "(BlockPos{x=1296, y=64, z=-1152}",
+        "minecraft:sulfur_caves": "(BlockPos{x=-1392, y=0, z=672}"
       },
-      "logSHA256": "f7cc8ff97eb9b9c3e5e09a825cc61f62750f08134738d9c8e4fb25662484bb05",
+      "logSHA256": "c59f9b87d5582eb3db14b8e17add90a569f0f0ce87badec2b7aff010212a88b7",
       "errors": 6
     },
-    "final": {
+    "readyen": {
+      "portraitFrames": 240,
+      "portraitDelta": 0.0,
+      "boryaShared": true,
+      "auraMeshVertices": 3600,
+      "guideCount": 0,
+      "locale": "en_us",
+      "genes": "SUB3",
+      "tone": 2,
+      "hair": 3,
+      "trialDistance": 418,
+      "heavyCoreDrop": true,
+      "crafterPlanks": 4,
+      "directMenu": true,
       "status": "PASS",
       "joined": true,
       "exitCode": 0,
       "biomes": {
-        "minecraft:ice_caves": "(BlockPos{x=0, y=-16, z=0}",
-        "minecraft:dappled_forest": "(BlockPos{x=0, y=80, z=64}",
-        "minecraft:pale_garden": "(BlockPos{x=-1792, y=152, z=256}",
-        "minecraft:sulfur_caves": "(BlockPos{x=0, y=8, z=384}"
+        "minecraft:ice_caves": "(BlockPos{x=48, y=0, z=0}",
+        "minecraft:dappled_forest": "(BlockPos{x=1152, y=48, z=-1104}",
+        "minecraft:pale_garden": "(BlockPos{x=1296, y=64, z=-1152}",
+        "minecraft:sulfur_caves": "(BlockPos{x=-1392, y=0, z=672}"
       },
-      "logSHA256": "c44b7457955f5a6b1a2c19e266114145e73bfbf12b41d6499a9edcbcd0ba864c",
+      "logSHA256": "473d18108d1b3b5e614aea45e31b925dd7e4d7b1b52479da18ed40aa20c75622",
       "errors": 6
     }
   },
   "chunksWithIdentifier": {
-    "minecraft:ice_caves": 1225,
-    "minecraft:icicle": 490,
-    "minecraft:brittle_ice": 130,
-    "minecraft:dappled_forest": 280,
-    "minecraft:poplar_log": 234
+    "minecraft:ice_caves": 631,
+    "minecraft:icicle": 163,
+    "minecraft:brittle_ice": 46,
+    "minecraft:dappled_forest": 114,
+    "minecraft:poplar_log": 41
   },
   "skinAndSteamGuest": "NOT RUN",
   "steamApiInit": "FAIL: Steam client unavailable",
   "visualReview": "NOT RUN",
-  "gameplayChecks": "Biome search and region data. No manual combat, harvest or flight test."
+  "gameplayChecks": "Located Trial Chambers, sampled ominous unique loot, automated oak log crafting with redstone and checked biomes and region data. No manual combat, harvest or flight test."
 }

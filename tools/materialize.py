@@ -44,6 +44,7 @@ if __name__=='__main__':
     parser.add_argument('inputs',type=Path)
     parser.add_argument('libraries',type=Path)
     parser.add_argument('work',type=Path)
+    parser.add_argument('--ffmpeg',type=Path,default=Path('ffmpeg'))
     args=parser.parse_args()
     work=args.work.resolve()
     out=work/'source'
@@ -54,7 +55,10 @@ if __name__=='__main__':
         shutil.copytree(ROOT/name,out/name,dirs_exist_ok=True)
     shutil.copyfile(ROOT/'portable-pack.json',out/'portable-pack.json')
     subprocess.run([sys.executable,'-B',ROOT/'tools/intro/build.py',args.libraries,
-                    work/'intro',out/'mods/orbitintro-1.0.0.jar'],check=True)
+                    work/'intro',out/'mods/orbit-data-1.1.0.jar',args.inputs/'reimagined-intro-fabric-26.3-3.0.0-better-vanilla-logo.jar',args.ffmpeg],check=True)
+    subprocess.run([sys.executable,'-B',ROOT/'tools/intro/video.py',args.inputs/'videointro-forge-1.20.1-1.0.1.jar',
+                    args.inputs/'reimagined-intro-fabric-26.3-3.0.0-better-vanilla-logo.jar',args.ffmpeg,
+                    work/'frames',out/'mods/videointro-forge-1.20.1-1.0.1-orbit.jar'],check=True)
     expected=load('tools/distribution-lock.json')
     if sorted([dict(path=p.relative_to(out).as_posix(),**pin(p)) for p in out.rglob('*') if p.is_file()],key=lambda r:r['path'])!=expected:
         raise ValueError('Unexpected, missing or changed distribution files')

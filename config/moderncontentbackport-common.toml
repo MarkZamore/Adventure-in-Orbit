@@ -21,7 +21,7 @@
 	nautilusSpawnRate = 1.0
 	#Set to false to stop new baby Squid and baby Glow Squid from spawning (1.21: 5% of a spawning group,
 	#never the first). Babies that already exist still grow up.
-	enableBabySquid = true
+	enableBabySquid = false
 	#Set to false to stop trident-holding Drowned from spawning on Zombie Nautilus (Drowned jockeys).
 	#Spawn eggs and /summon still work. On first upgrade, defaults to your existing enableNautilus value.
 	enableZombieNautilus = false

@@ -89,7 +89,10 @@ public final class ExperimentalWarningAgent implements ClassFileTransformer {
             if (!call.owner.equals("com/mojang/serialization/Lifecycle") || !call.name.equals("stable")) continue;
             AbstractInsnNode next = call.getNext();
             while (next != null && next.getOpcode() < 0) next = next.getNext();
-            if (!(next instanceof JumpInsnNode) || next.getOpcode() != Opcodes.IF_ACMPNE) continue;
+            if (!(next instanceof JumpInsnNode)) continue;
+            // Forge 47.4.29 branches to the stable continuation on equality.
+            boolean forge = next.getOpcode() == Opcodes.IF_ACMPEQ && method.name.equals("m_269260_");
+            if (!forge && next.getOpcode() != Opcodes.IF_ACMPNE) continue;
             JumpInsnNode branch = (JumpInsnNode) next;
             InsnList approved = new InsnList();
             // Preserve the existing stable continuation and every deprecated/error path.
@@ -102,7 +105,7 @@ public final class ExperimentalWarningAgent implements ClassFileTransformer {
             approved.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/util/Objects", "equals",
                 "(Ljava/lang/Object;Ljava/lang/Object;)Z", false));
             approved.add(new InsnNode(Opcodes.IOR));
-            approved.add(new JumpInsnNode(Opcodes.IFEQ, branch.label));
+            approved.add(new JumpInsnNode(forge ? Opcodes.IFNE : Opcodes.IFEQ, branch.label));
             method.instructions.insertBefore(branch, approved);
             method.instructions.remove(branch);
             changed++;

@@ -1,0 +1,8 @@
+{
+  "block.crafter.crafter": "Сборщик",
+  "block.minecraft.crafter": "Сборщик",
+  "container.crafter": "Сборщик",
+  "subtitles.block.minecraft.crafter.craft": "Сборщик создаёт предмет",
+  "subtitles.block.minecraft.crafter.fail": "Сборщик не сработал",
+  "crafter.gui.toggleable_slot": "Нажмите, чтобы отключить ячейку"
+}

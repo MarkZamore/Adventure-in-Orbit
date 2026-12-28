@@ -6,7 +6,7 @@ root=Path(__file__).resolve().parents[2]
 work=Path(sys.argv[1]).resolve()
 fixture=work/'fixture'
 game=fixture/'Minecraft/Personal/Instances/Adventure in Orbit'
-world=game/'saves/OrbitQagen7'
+world=game/'saves/OrbitQaReady'
 def read(path):
     return json.loads(path.read_bytes())
 def sha(path):
@@ -29,26 +29,63 @@ for path,h in files.items():
         with zipfile.ZipFile(game/path) as z:
             check(z.testzip() is None,'CRC '+path)
 check(len(files)==len(distribution),'Duplicate payload')
+with zipfile.ZipFile(game/'mods/orbit-data-1.1.0.jar') as data:
+    with zipfile.ZipFile(game/'mods/NeoJenny-forge-1.20.1.jar') as neo:
+        en=json.loads(neo.read('assets/sexmod/lang/en_us.json'))
+        ru=json.loads(data.read('assets/sexmod/lang/ru_ru.json'))
+        check(en.keys()==ru.keys() and all(ru.values()),'NeoJenny locale')
+        for key,value in en.items():
+            check(re.findall(r'%[0-9$]*s',value)==re.findall(r'%[0-9$]*s',ru[key]),key)
+        chat={entry['chat'] for file in neo.namelist() if '/keyframe_events/' in file and file.endswith('.json')
+              for entry in json.loads(neo.read(file)).values() if 'chat' in entry}
+        check(chat<=ru.keys(),'missing dialogue')
+    hello=json.loads(data.read('data/grotesque_steve/advancements/grotesque_hello.json'))
+    check('function' not in hello['rewards'],'start book')
+    check(not any(f.endswith('/lang/en_us.json') for f in data.namelist()),'English overwritten')
+    check('orbit/SceneBody.class' in data.namelist(),'missing model')
 reports={}
-for label in ['gen7','final']:
+for label in ['readyru','readyen']:
     evidence=fixture/'evidence'/label
     log=(evidence/'latest.log').read_text(encoding='utf8',errors='replace')
     rows=[json.loads(line) for line in (evidence/'observations.jsonl').read_text().splitlines()]
     check(any(row.get('playerPresent') and row['levelPresent'] and row['integratedServerPresent'] and row['screenClass']==None for row in rows),label)
     check(read(evidence/'exit.json')['exitCode']==0,'exit')
     check('Mob equipment delegated' in log and '/FATAL]' not in log and 'Parsing error loading recipe' not in log and "Couldn't parse element" not in log and "Couldn't parse data file" not in log,'lifecycle')
-    if label=='gen7':
-        check('Intro started after loading' in log and 'Intro finished' in log,'intro')
+    if label=='readyru':
+        check('Opening intro screen' in log and 'Intro finished, opening title screen' in log and 'Intro audio started' in log,'intro')
     check(all(Path(k).name in log for k in files if k.startswith('resourcepacks/')),'animation resources')
-    check((evidence/'native-mods.tsv').read_bytes()==(fixture/'evidence/gen7/native-mods.tsv').read_bytes(),'actual mods changed')
+    check((evidence/'native-mods.tsv').read_bytes()==(fixture/'evidence/readyru/native-mods.tsv').read_bytes(),'actual mods changed')
     keys=(evidence/'bindings.txt').read_text().splitlines()
     for key in (root/'launcher/controls-preset.txt').read_text().splitlines():
         check(key in keys,key)
     probes={r['biome']:r['result'].split('}')[0]+'}' for r in rows if r['kind']=='biome_probe' and r['result']!='null'}
     check('minecraft:ice_caves' in probes and len(probes)==4,probes)
-    reports[label]=dict(status='PASS',joined=True,exitCode=0,biomes=probes,
+    check("Direct title menu" in log and "AgeGateScreen" not in str(rows), "title menu")
+    check("Could not inspect net/minecraft/client/gui/screens/worldselection/WorldOpenFlows" not in log, "experimental prompts")
+    appearance=next(r for r in rows if r['kind']=='server_appearance')
+    check((appearance['genes'],appearance['tone'],appearance['hair'])==('SUB3','2','3'),appearance)
+    check("Camera at login FIRST_PERSON" in log and "Static Aura Farm portrait pose" in log,"camera/portrait")
+    check("Failed to load function" not in log and "Invalid mouse button" not in log,"startup")
+    reward=next(r for r in rows if r['kind']=='trial_rewards')
+    check(reward['distance']>0 and reward['cores']>0, reward)
+    check(any(r['kind']=='crafter_output' and r['success']>0 for r in rows), "crafting")
+    check(any(row['kind']=='manualbooks' and row['count']==0 for row in rows),'guide')
+    check('GrotesqueMessageProcedure hooks=4' in log and 'CompanionRenderer hooks=2' in log,'mod hooks')
+    check('HUD spacing com/aurafarm/mod/client/HudLayout$Frame' in log,'HUD')
+    phrase='Пойдём в другое место / §4УБИРАЙСЯ.' if label=='readyru' else 'Lets go somewhere else / §4GET OUT.'
+    check('[OrbitQA] localized '+phrase in log,phrase)
+    mesh=re.search(r'\[OrbitQA\] mesh vertices=(\d+) head=true',log)
+    check(mesh and int(mesh[1])>0,'Aura mesh')
+    check('Empty or non-existent pool: mti:trials/spawner/' not in log,'trial pool')
+    for flag in ['enabled=true','selected=shared','hasShared=true']:
+        check('[OrbitQA] Borya '+flag in log,'Borya '+flag)
+    check('world.borya.client.CompanionMenu' not in str(rows),'Borya startup prompt')
+    positions=[float(n) for n in re.findall(r'\[OrbitQA\] portrait ([0-9.]+)',log)]
+    check(len(positions)>=30 and max(positions)-min(positions)<0.01,'portrait '+str(positions[:4]))
+    reports[label]=dict(portraitFrames=len(positions),portraitDelta=max(positions)-min(positions),
+                        boryaShared=True,auraMeshVertices=int(mesh[1]),guideCount=0,locale='ru_ru' if label=='readyru' else 'en_us',genes='SUB3',tone=2,hair=3,trialDistance=reward['distance'],heavyCoreDrop=True,crafterPlanks=4,directMenu=True,status='PASS',joined=True,exitCode=0,biomes=probes,
                         logSHA256=sha(evidence/'latest.log'),errors=sum('/ERROR]' in line for line in log.splitlines()))
-check(read(fixture/'evidence/final/launch-evidence.json')['world']=='OrbitQagen7','world')
+check(read(fixture/'evidence/readyen/launch-evidence.json')['world']=='OrbitQaReady','world')
 check((world/'level.dat').is_file() and list((world/'playerdata').glob('*.dat')),'player')
 check(b'minecraft:ice_caves' in gzip.decompress((world/'level.dat').read_bytes()),'climate')
 palette=[b'minecraft:ice_caves',b'minecraft:icicle',b'minecraft:brittle_ice',b'minecraft:dappled_forest',b'minecraft:poplar_log']
@@ -62,9 +99,12 @@ for region in (world/'region').glob('*.mca'):
             for s in palette:
                 counts[s.decode()]+=int(s in chunk)
 check(all(counts.values()),counts)
-result=dict(version='1.20.1',forge='47.4.29',java='17.0.20.1',payload=len(files),
+cats=read(world/'borya-world/companions.json')['companions']
+check(len(cats)==1 and cats[0]['memory']['ui.lang']=='ru','Borya language')
+check(any(read(f).get('grotesque_steve:grotesque_hello',{}).get('done') for f in (world/'advancements').glob('*.json')),'hello')
+result=dict(boryaOwners=len({cat['owner'] for cat in cats}),boryaLanguage='ru',version='1.20.1',forge='47.4.29',java='17.0.20.1',payload=len(files),
     loaded=len(read(root/'library/loaded-mods.json')['mods']),distributionSHA256=sha(root/'tools/distribution-lock.json'),
     levelBeforeReentry=(work/'level-hash.txt').read_text().strip().lower(),levelAfterReentry=sha(world/'level.dat'),
     lifecycle=reports,chunksWithIdentifier=counts,skinAndSteamGuest='NOT RUN',steamApiInit='FAIL: Steam client unavailable',
-    visualReview='NOT RUN',gameplayChecks='Biome search and region data. No manual combat, harvest or flight test.')
+    visualReview='NOT RUN',gameplayChecks='Located Trial Chambers, sampled ominous unique loot, automated oak log crafting with redstone and checked biomes and region data. No manual combat, harvest or flight test.')
 print(json.dumps(result,indent=2))

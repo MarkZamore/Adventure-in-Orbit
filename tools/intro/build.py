@@ -1,48 +1,101 @@
-"""Build the Forge 47.4.29 intro against local installed SRG libraries."""
+"""Build the Forge 47.4.29 data overlay against local installed SRG libraries."""
 from pathlib import Path
 import argparse, os, subprocess, zipfile, json, hashlib
 p = argparse.ArgumentParser()
 p.add_argument('libraries',type=Path)
 p.add_argument('work',type=Path)
 p.add_argument('jar',type=Path)
+p.add_argument('intro',type=Path)
+p.add_argument('ffmpeg',type=Path)
 args=p.parse_args()
 cp=sorted(f for f in args.libraries.rglob('*.jar') if
           ('1.20.1-47.4.29' in f.name or f.name in ('eventbus-6.0.5.jar','mergetool-1.1.5-api.jar',
-          'brigadier-1.1.8.jar','guava-31.1-jre.jar','joml-1.10.5.jar','annotations-24.0.1.jar','fastutil-8.5.9.jar')))
+          'brigadier-1.1.8.jar','guava-31.1-jre.jar','gson-2.10.jar','joml-1.10.5.jar','annotations-24.0.1.jar','fastutil-8.5.9.jar')))
 args.work.mkdir(exist_ok=True,parents=True)
+for pattern in ('NeoJenny*jar','AuraFarm*jar','geckolib*jar','borya-forge*jar'):
+    cp.append(next(args.jar.parent.glob(pattern)))
 cp.append(next(args.libraries.rglob('client-1.20.1-*-srg.jar')))
 subprocess.run([Path(os.environ['JAVA_HOME'])/'bin/javac.exe','--release','17','-encoding','UTF-8',
-                '-proc:none','-cp',os.pathsep.join(map(str,cp)),'-d',args.work,Path(__file__).with_name('OrbitIntro.java')], check=True)
+                '-proc:none','-cp',os.pathsep.join(map(str,cp)),'-d',args.work,Path(__file__).with_name('OrbitData.java'),Path(__file__).with_name('SceneBody.java'),Path(__file__).with_name('BoryaDefaults.java')], check=True)
 entries={'META-INF/mods.toml':b'''modLoader="javafml"
 loaderVersion="[47,48)"
 license="MIT"
 [[mods]]
-modId="orbitintro"
+modId="orbitdata"
 version="1.0.0"
-displayName="Adventure in Orbit Intro"
+displayName="Adventure in Orbit Data"
 displayTest="IGNORE_ALL_VERSION"
 authors="Adventure in Orbit"
-description="Orbital sunrise and Forge 1.20.1 pack compatibility."
-[[dependencies.orbitintro]]
+description="Forge compatibility and Russian translations."
+[[dependencies.orbitdata]]
+modId="borya_world"
+mandatory=true
+versionRange="[2.1.0]"
+ordering="AFTER"
+side="BOTH"
+[[dependencies.orbitdata]]
+modId="sexmod"
+mandatory=true
+versionRange="[0,)"
+ordering="AFTER"
+side="BOTH"
+[[dependencies.orbitdata]]
+modId="grotesque_steve"
+mandatory=true
+versionRange="[0,)"
+ordering="AFTER"
+side="BOTH"
+[[dependencies.orbitdata]]
 modId="naturalist"
 mandatory=true
 versionRange="[0,)"
 ordering="AFTER"
 side="BOTH"
-[[dependencies.orbitintro]]
+[[dependencies.orbitdata]]
 modId="culturaldelights"
 mandatory=true
 versionRange="[0,)"
 ordering="AFTER"
 side="BOTH"
-[[dependencies.orbitintro]]
+[[dependencies.orbitdata]]
 modId="terralith"
 mandatory=true
 versionRange="[0,)"
 ordering="AFTER"
 side="BOTH"
 ''','pack.mcmeta':b'{"pack":{"pack_format":15,"description":"Adventure in Orbit"}}',
-'orbit/OrbitIntro.class':(args.work/'orbit/OrbitIntro.class').read_bytes()}
+'orbit/BoryaDefaults.class':(args.work/'orbit/BoryaDefaults.class').read_bytes(),
+'orbit/SceneBody.class':(args.work/'orbit/SceneBody.class').read_bytes(),
+'orbit/OrbitData.class':(args.work/'orbit/OrbitData.class').read_bytes()}
+entries['data/terralith/functions/toast.mcfunction']=b'# Welcome message disabled\n'
+# Some parallel worldgen calls run outside MTI's thread-local pool alias context.
+# A resolved alias still selects MTI's original single-mob templates.
+with zipfile.ZipFile(next(args.jar.parent.glob('mti-*.jar'))) as trials:
+    root='data/mti/worldgen/template_pool/trials/spawner/'
+    for group in ('melee','small_melee','ranged','slow_ranged'):
+        options=[]
+        for key in sorted(trials.namelist()):
+            if key.startswith(root+group+'/') and key.endswith('.json'):
+                for item in json.loads(trials.read(key))['elements']:
+                    loc=item['element']['location'].replace('mti:','data/mti/structures/')+'.nbt'
+                    if loc not in trials.namelist():raise ValueError(loc)
+                    options.append(item)
+        if len(options)!=(4 if group=='small_melee' else 3):raise ValueError(group)
+        entries[root+'contents/'+group+'.json']=json.dumps(dict(fallback='minecraft:empty',elements=options)).encode()
+with zipfile.ZipFile(next(args.jar.parent.glob('grotesque_steve*.jar'))) as steve:
+    hello='data/grotesque_steve/advancements/grotesque_hello.json'
+    achievement=json.loads(steve.read(hello))
+    assert achievement['rewards'].pop('function')=='grotesque_steve:give'
+    entries[hello]=json.dumps(achievement).encode()
+entries['data/minecraft/functions/manualgiver.mcfunction']=b'give @p grotesque_steve:manualbook\n'
+# Keep the last frame under the buttons when Cinematic Intro closes.
+if hashlib.sha256(args.intro.read_bytes()).hexdigest()!='cf366522f2ca630408af886e949032c4aaa89d795b64b39848bdbc3f91f51cec':
+    raise ValueError('Review updated background')
+with zipfile.ZipFile(args.intro) as src:
+    frame=src.read('assets/reimagined-intro/textures/intro/frame_0161.jpg')
+entries['assets/minecraft/textures/gui/title/background/panorama_overlay.png']=subprocess.run(
+    [args.ffmpeg,'-loglevel','error','-i','pipe:0','-frames:v','1','-threads','1','-f','image2pipe','-vcodec','png','pipe:1'],
+    input=frame,stdout=subprocess.PIPE,check=True).stdout
 # Provide valid 1.20.1 data above the unchanged upstream archives.
 pins=json.loads((Path(__file__).resolve().parents[2]/'upstream-lock.json').read_bytes())
 for row in pins:
@@ -94,6 +147,17 @@ for row in pins:
                     entries[key.replace('_block.json','.json')]=author.read(key).replace(b'exotic_roll_medley_block',b'exotic_roll_medley')
                 elif item in ('avocado_leaves','fruiting_avocado_leaves'):
                     entries[key]=author.read(key).replace(b'"minecraft:alternative"',b'"minecraft:any_of"')
+for f in sorted(Path(__file__).with_name('lang').glob('*.json')):
+    entries['assets/'+f.stem+'/lang/ru_ru.json']=f.read_bytes()
+translations={'orbit.appearance.'+k:v for k,v in dict(title='Внешность',subtitle='Выберите оттенок кожи и цвет волос',random='Готово',hair='Волосы',tone='Кожа').items()}
+phrases=[]
+for raw,translated in json.loads(Path(__file__).with_name('phrases.json').read_bytes()).items():
+    key='orbit.dialog.'+hashlib.sha256(raw.encode()).hexdigest()[:16]
+    assert raw.count(chr(1))==translated.count(chr(1))
+    translations[key]=translated.replace(chr(1),'%s')
+    phrases.append(raw+'\t'+key)
+entries['assets/orbitdata/lang/ru_ru.json']=json.dumps(translations,ensure_ascii=False).encode()
+entries['orbit/phrases.tsv']='\n'.join(phrases).encode()
 with zipfile.ZipFile(args.jar,'w') as z:
     for n,b in entries.items():
         info=zipfile.ZipInfo(n,(2026,1,1,0,0,0))

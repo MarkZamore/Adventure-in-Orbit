@@ -20,6 +20,9 @@ for row in rows:
     file=pack/row['path']
     if hashlib.sha256(file.read_bytes()).hexdigest()!=row['upstreamSha256']:raise ValueError(file.name)
     with zipfile.ZipFile(file) as z:collect(z,row['slug'])
+with zipfile.ZipFile(pack/'mods/videointro-forge-1.20.1-1.0.1-orbit.jar') as intro:
+    collect(intro,'cinematic-intro',0)
+entries['video.py']=(root/'tools/intro/video.py').read_bytes()
 out.mkdir(exist_ok=True,parents=True)
 pending=out/'notices.tmp'
 with zipfile.ZipFile(pending,'w') as z:

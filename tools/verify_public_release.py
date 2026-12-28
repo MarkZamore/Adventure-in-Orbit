@@ -38,6 +38,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--staged', required=True, type=Path)
     parser.add_argument('--out', required=True, type=Path)
+    parser.add_argument('--notices', type=Path, help='Exact notice archive when earlier releases are retained')
     args = parser.parse_args()
     args.out.mkdir()
     assets = args.out / 'assets'
@@ -53,6 +54,10 @@ def main():
     release = json.loads(subprocess.check_output(
         ['gh', 'release', 'view', 'pack-latest', '-R', 'MarkZamore/Adventure-in-Orbit', '--json', 'assets']))
     notices = [r for r in release['assets'] if r['name'].startswith('mod-licenses-')]
+    if args.notices:
+        notices = [r for r in notices if r['name']==args.notices.name]
+        if hashlib.sha256(args.notices.read_bytes()).hexdigest() != args.notices.stem.removeprefix('mod-licenses-'):
+            raise ValueError('Local notices mismatch')
     if len(notices) != 1:
         raise ValueError('Expected one current license archive')
     notice = notices[0]
