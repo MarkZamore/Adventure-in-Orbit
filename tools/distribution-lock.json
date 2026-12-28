@@ -16,8 +16,8 @@
   },
   {
     "path": "config/lanminecraft/orbit-compat.jar",
-    "sizeBytes": 17370,
-    "sha256": "fc2985190fe6d333112ecadc3f7acde9375087354622818f508f7845a50d63c1"
+    "sizeBytes": 25792,
+    "sha256": "a8ce78ac3bbe5c30016ed361f19c3674e83e5ab4a70681103a6ad0140182ae3a"
   },
   {
     "path": "config/log4j2.xml",
@@ -446,8 +446,8 @@
   },
   {
     "path": "mods/orbit-data-1.1.0.jar",
-    "sizeBytes": 1982207,
-    "sha256": "f74a30a1552d326089a32230f003303e980d41baa8ada34821831b7dcb666339"
+    "sizeBytes": 81285873,
+    "sha256": "9cc9d0bdf60bf64f73fc38c9cd20fa3c3bdd0be90bde5dbb2882a97b8fe52dc2"
   },
   {
     "path": "mods/particlerain-4.0.5+1.20.1-forge.jar",

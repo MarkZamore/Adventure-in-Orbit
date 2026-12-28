@@ -1,4 +1,6 @@
 {
+  "menuMixerVolume": 0.4,
+  "defaultPresetBindings": 14,
   "boryaOwners": 1,
   "boryaLanguage": "ru",
   "version": "1.20.1",
@@ -6,11 +8,22 @@
   "java": "17.0.20.1",
   "payload": 116,
   "loaded": 128,
-  "distributionSHA256": "a6e95d985994a2dbd431419c146e0be01cbc7ae489aae3e65fad25431e4dac43",
-  "levelBeforeReentry": "7df7ba94ff193f07684cd6d1becd3ab7b45295cf7740322f411098507a355997",
-  "levelAfterReentry": "4033c9958b75ab7416b05078d12d385822cf2edef802edc98ec45b7cf6d66832",
+  "distributionSHA256": "36c9ef74f054a22739e7ba5ed382d9cf907a264827ca5166d6a82d43459cbfb0",
+  "levelBeforeReentry": "599e8420aaa15773bb2e5172c7f26b09f97be066b310734384ff9484705d53ac",
+  "levelAfterReentry": "410a39a3e53855af679e6d5d58d0dba06734ea05c9076d9b4b80ae30f9a26fb5",
   "lifecycle": {
     "readyru": {
+      "menuLoopWrapped": true,
+      "musicRestored": true,
+      "introBackdrop": true,
+      "windowIconSizes": [
+        16,
+        32,
+        48,
+        128,
+        256
+      ],
+      "portraitTiltMatrixRange": 0.65184669,
       "portraitFrames": 240,
       "portraitDelta": 0.0,
       "boryaShared": true,
@@ -33,10 +46,21 @@
         "minecraft:pale_garden": "(BlockPos{x=1296, y=64, z=-1152}",
         "minecraft:sulfur_caves": "(BlockPos{x=-1392, y=0, z=672}"
       },
-      "logSHA256": "c59f9b87d5582eb3db14b8e17add90a569f0f0ce87badec2b7aff010212a88b7",
-      "errors": 6
+      "logSHA256": "f8b45bb33041d749f9042296da21af67561ce4d61bf2ccdc5fbfeb13905c3f6f",
+      "errors": 5
     },
     "readyen": {
+      "menuLoopWrapped": null,
+      "musicRestored": null,
+      "introBackdrop": true,
+      "windowIconSizes": [
+        16,
+        32,
+        48,
+        128,
+        256
+      ],
+      "portraitTiltMatrixRange": 0.131570538,
       "portraitFrames": 240,
       "portraitDelta": 0.0,
       "boryaShared": true,
@@ -59,16 +83,16 @@
         "minecraft:pale_garden": "(BlockPos{x=1296, y=64, z=-1152}",
         "minecraft:sulfur_caves": "(BlockPos{x=-1392, y=0, z=672}"
       },
-      "logSHA256": "473d18108d1b3b5e614aea45e31b925dd7e4d7b1b52479da18ed40aa20c75622",
+      "logSHA256": "27d304ce6d00453abfac2f4854d9c914d79e396007911d3afb75a9c12c0d32cd",
       "errors": 6
     }
   },
   "chunksWithIdentifier": {
-    "minecraft:ice_caves": 631,
-    "minecraft:icicle": 163,
-    "minecraft:brittle_ice": 46,
+    "minecraft:ice_caves": 649,
+    "minecraft:icicle": 165,
+    "minecraft:brittle_ice": 44,
     "minecraft:dappled_forest": 114,
-    "minecraft:poplar_log": 41
+    "minecraft:poplar_log": 40
   },
   "skinAndSteamGuest": "NOT RUN",
   "steamApiInit": "FAIL: Steam client unavailable",

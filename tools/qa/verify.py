@@ -14,6 +14,14 @@ def sha(path):
 def check(value,detail):
     if not value:
         raise ValueError(detail)
+def control_lines(path):
+    return sorted(l.strip() for l in path.read_text(encoding='utf-8-sig').splitlines()
+                  if l.strip().lstrip('!').startswith('key_'))
+preset=control_lines(root/'launcher/controls-preset.txt')
+check(preset and len(set(l.split(':')[0] for l in preset))==len(preset),'unique preset keys')
+for base in (root,work/'source'):
+    check(control_lines(base/'launcher/controls-preset.txt')==preset,'staged preset')
+    check(control_lines(base/'launcher/options-default.txt')==preset,'default controls differ from preset')
 checks={}
 pins=read(root/'upstream-lock.json')
 distribution=read(root/'tools/distribution-lock.json')
@@ -29,7 +37,15 @@ for path,h in files.items():
         with zipfile.ZipFile(game/path) as z:
             check(z.testzip() is None,'CRC '+path)
 check(len(files)==len(distribution),'Duplicate payload')
+compat='config/lanminecraft/orbit-compat.jar'
+check(sha(game/compat)==files[compat],'installed compatibility agent')
+with zipfile.ZipFile(game/compat) as icons:
+    check(icons.testzip() is None,'icon archive')
+    for size in (16,32,48,128,256):
+        png=icons.read(f'icons/icon_{size}x{size}.png')
+        check(png[:8]==bytes.fromhex('89504e470d0a1a0a') and png[16:24]==size.to_bytes(4,'big')*2,'icon size')
 with zipfile.ZipFile(game/'mods/orbit-data-1.1.0.jar') as data:
+    check(all(data.getinfo(f'orbit/loop/{i}.jpg').file_size>0 for i in range(1,239)),'menu frames')
     with zipfile.ZipFile(game/'mods/NeoJenny-forge-1.20.1.jar') as neo:
         en=json.loads(neo.read('assets/sexmod/lang/en_us.json'))
         ru=json.loads(data.read('assets/sexmod/lang/ru_ru.json'))
@@ -50,8 +66,15 @@ for label in ['readyru','readyen']:
     rows=[json.loads(line) for line in (evidence/'observations.jsonl').read_text().splitlines()]
     check(any(row.get('playerPresent') and row['levelPresent'] and row['integratedServerPresent'] and row['screenClass']==None for row in rows),label)
     check(read(evidence/'exit.json')['exitCode']==0,'exit')
+    check('Menu loop unavailable' not in log,'loop decoder')
+    check('Intro title backdrop: single logo, native widgets' in log and 'Skip prompt hidden' in log, 'menu')
+    check('[Orbit] Window icons ready' in (evidence/'console.log').read_text(errors='replace'),'icons')
     check('Mob equipment delegated' in log and '/FATAL]' not in log and 'Parsing error loading recipe' not in log and "Couldn't parse element" not in log and "Couldn't parse data file" not in log,'lifecycle')
     if label=='readyru':
+        check('Menu loop uploads=20' in log and 'Menu loop wrapped after' in log,'menu animation')
+        check(0<=log.find('Music fade started')<log.find('Resumed vanilla music')<log.find('Music level restored; gain=1.0'),'menu fade')
+        mixer=re.search(r'Music mixer restored volume=([0-9.]+)',log)
+        check(mixer and float(mixer[1])>0,'music volume')
         check('Opening intro screen' in log and 'Intro finished, opening title screen' in log and 'Intro audio started' in log,'intro')
     check(all(Path(k).name in log for k in files if k.startswith('resourcepacks/')),'animation resources')
     check((evidence/'native-mods.tsv').read_bytes()==(fixture/'evidence/readyru/native-mods.tsv').read_bytes(),'actual mods changed')
@@ -64,7 +87,7 @@ for label in ['readyru','readyen']:
     check("Could not inspect net/minecraft/client/gui/screens/worldselection/WorldOpenFlows" not in log, "experimental prompts")
     appearance=next(r for r in rows if r['kind']=='server_appearance')
     check((appearance['genes'],appearance['tone'],appearance['hair'])==('SUB3','2','3'),appearance)
-    check("Camera at login FIRST_PERSON" in log and "Static Aura Farm portrait pose" in log,"camera/portrait")
+    check("Camera at login FIRST_PERSON" in log and "Aura Farm portrait frame captured" in log,"camera/portrait")
     check("Failed to load function" not in log and "Invalid mouse button" not in log,"startup")
     reward=next(r for r in rows if r['kind']=='trial_rewards')
     check(reward['distance']>0 and reward['cores']>0, reward)
@@ -82,7 +105,9 @@ for label in ['readyru','readyen']:
     check('world.borya.client.CompanionMenu' not in str(rows),'Borya startup prompt')
     positions=[float(n) for n in re.findall(r'\[OrbitQA\] portrait ([0-9.]+)',log)]
     check(len(positions)>=30 and max(positions)-min(positions)<0.01,'portrait '+str(positions[:4]))
-    reports[label]=dict(portraitFrames=len(positions),portraitDelta=max(positions)-min(positions),
+    tilt=[float(n) for n in re.findall(r'\[OrbitQA\] portrait [^ ]+ [^ ]+ ([-0-9.Ee+]+)',log)]
+    check(len(tilt)==len(positions) and max(tilt)-min(tilt)>0.0001,'no portrait tilt')
+    reports[label]=dict(menuLoopWrapped=("Menu loop wrapped after" in log if "Opening intro screen" in log else None),musicRestored=("Music level restored; gain=1.0" in log if "Opening intro screen" in log else None),introBackdrop=True,windowIconSizes=[16,32,48,128,256],portraitTiltMatrixRange=max(tilt)-min(tilt),portraitFrames=len(positions),portraitDelta=max(positions)-min(positions),
                         boryaShared=True,auraMeshVertices=int(mesh[1]),guideCount=0,locale='ru_ru' if label=='readyru' else 'en_us',genes='SUB3',tone=2,hair=3,trialDistance=reward['distance'],heavyCoreDrop=True,crafterPlanks=4,directMenu=True,status='PASS',joined=True,exitCode=0,biomes=probes,
                         logSHA256=sha(evidence/'latest.log'),errors=sum('/ERROR]' in line for line in log.splitlines()))
 check(read(fixture/'evidence/readyen/launch-evidence.json')['world']=='OrbitQaReady','world')
@@ -102,7 +127,7 @@ check(all(counts.values()),counts)
 cats=read(world/'borya-world/companions.json')['companions']
 check(len(cats)==1 and cats[0]['memory']['ui.lang']=='ru','Borya language')
 check(any(read(f).get('grotesque_steve:grotesque_hello',{}).get('done') for f in (world/'advancements').glob('*.json')),'hello')
-result=dict(boryaOwners=len({cat['owner'] for cat in cats}),boryaLanguage='ru',version='1.20.1',forge='47.4.29',java='17.0.20.1',payload=len(files),
+result=dict(menuMixerVolume=float(mixer[1]),defaultPresetBindings=len(preset),boryaOwners=len({cat['owner'] for cat in cats}),boryaLanguage='ru',version='1.20.1',forge='47.4.29',java='17.0.20.1',payload=len(files),
     loaded=len(read(root/'library/loaded-mods.json')['mods']),distributionSHA256=sha(root/'tools/distribution-lock.json'),
     levelBeforeReentry=(work/'level-hash.txt').read_text().strip().lower(),levelAfterReentry=sha(world/'level.dat'),
     lifecycle=reports,chunksWithIdentifier=counts,skinAndSteamGuest='NOT RUN',steamApiInit='FAIL: Steam client unavailable',

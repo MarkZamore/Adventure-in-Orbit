@@ -44,6 +44,7 @@ src=src.replace(anchor,anchor+'''
                 var y=matrix.getMethod("m31");
                 var x=matrix.getMethod("m30");
                 var sy=matrix.getMethod("m11");
+                var tilt=matrix.getMethod("m21");
                 int[] count={0};
                 Object watch=java.lang.reflect.Proxy.newProxyInstance(cl,new Class[]{observer.getType()},(proxy,m,av)->{
                     if(old!=null)m.invoke(old,av);
@@ -51,7 +52,7 @@ src=src.replace(anchor,anchor+'''
                         Object mat=av[2];
                         if((float)x.invoke(mat)>50 && (float)y.invoke(mat)>50){
                             count[0]++;
-                            System.out.println("[OrbitQA] portrait "+y.invoke(mat)+" "+sy.invoke(mat));
+                            System.out.println("[OrbitQA] portrait "+y.invoke(mat)+" "+sy.invoke(mat)+" "+tilt.invoke(mat));
                         }
                     }
                     return null;

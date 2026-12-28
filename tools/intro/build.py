@@ -16,7 +16,7 @@ for pattern in ('NeoJenny*jar','AuraFarm*jar','geckolib*jar','borya-forge*jar'):
     cp.append(next(args.jar.parent.glob(pattern)))
 cp.append(next(args.libraries.rglob('client-1.20.1-*-srg.jar')))
 subprocess.run([Path(os.environ['JAVA_HOME'])/'bin/javac.exe','--release','17','-encoding','UTF-8',
-                '-proc:none','-cp',os.pathsep.join(map(str,cp)),'-d',args.work,Path(__file__).with_name('OrbitData.java'),Path(__file__).with_name('SceneBody.java'),Path(__file__).with_name('BoryaDefaults.java')], check=True)
+                '-proc:none','-cp',os.pathsep.join(map(str,cp)),'-d',args.work,Path(__file__).with_name('OrbitData.java'),Path(__file__).with_name('SceneBody.java'),Path(__file__).with_name('MenuLoop.java'),Path(__file__).with_name('BoryaDefaults.java')], check=True)
 entries={'META-INF/mods.toml':b'''modLoader="javafml"
 loaderVersion="[47,48)"
 license="MIT"
@@ -65,6 +65,7 @@ ordering="AFTER"
 side="BOTH"
 ''','pack.mcmeta':b'{"pack":{"pack_format":15,"description":"Adventure in Orbit"}}',
 'orbit/BoryaDefaults.class':(args.work/'orbit/BoryaDefaults.class').read_bytes(),
+'orbit/MenuLoop.class':(args.work/'orbit/MenuLoop.class').read_bytes(),
 'orbit/SceneBody.class':(args.work/'orbit/SceneBody.class').read_bytes(),
 'orbit/OrbitData.class':(args.work/'orbit/OrbitData.class').read_bytes()}
 entries['data/terralith/functions/toast.mcfunction']=b'# Welcome message disabled\n'
@@ -93,9 +94,18 @@ if hashlib.sha256(args.intro.read_bytes()).hexdigest()!='cf366522f2ca630408af886
     raise ValueError('Review updated background')
 with zipfile.ZipFile(args.intro) as src:
     frame=src.read('assets/reimagined-intro/textures/intro/frame_0161.jpg')
-entries['assets/minecraft/textures/gui/title/background/panorama_overlay.png']=subprocess.run(
-    [args.ffmpeg,'-loglevel','error','-i','pipe:0','-frames:v','1','-threads','1','-f','image2pipe','-vcodec','png','pipe:1'],
-    input=frame,stdout=subprocess.PIPE,check=True).stdout
+    for number in range(1,239):
+        entries[f'orbit/loop/{number}.jpg']=src.read(f'assets/reimagined-intro/textures/loop/frame_{number:04d}.jpg')
+overlay='assets/minecraft/textures/gui/title/background/panorama_overlay.png'
+if str(args.ffmpeg)=='reuse':
+    with zipfile.ZipFile(args.jar) as old:
+        entries[overlay]=old.read(overlay)
+    if hashlib.sha256(entries[overlay]).hexdigest()!='416fcdd75091f35f61bf1cb054fcf943cfaca597917bfa50bbaef37085e24b8e':
+        raise ValueError('Unexpected intro fallback')
+else:
+    entries[overlay]=subprocess.run(
+        [args.ffmpeg,'-loglevel','error','-i','pipe:0','-frames:v','1','-threads','1','-f','image2pipe','-vcodec','png','pipe:1'],
+        input=frame,stdout=subprocess.PIPE,check=True).stdout
 # Provide valid 1.20.1 data above the unchanged upstream archives.
 pins=json.loads((Path(__file__).resolve().parents[2]/'upstream-lock.json').read_bytes())
 for row in pins:

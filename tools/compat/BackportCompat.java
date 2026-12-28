@@ -92,7 +92,44 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
             list.add(new MethodInsnNode(INVOKEVIRTUAL,owner,action,"(FFF)V",false));
         }else list.add(new MethodInsnNode(INVOKEVIRTUAL,owner,action,"()V",false));
     }
+    private static void screenSize(InsnList code,String owner,int axis){
+        code.add(new VarInsnNode(ALOAD,0));
+        code.add(new FieldInsnNode(GETFIELD,owner,axis==0?"f_96543_":"f_96544_","I"));
+    }
+    // Match Better Vanilla's centered cover geometry in both blits, including after a resize.
+    private static void cover(MethodNode m,MethodInsnNode blit,String owner){
+        InsnList code=new InsnList();
+        for(int i=0;i<10;i++)code.add(new InsnNode(POP));
+        int base=m.maxLocals;
+        m.maxLocals+=2;
+        for(int axis=0;axis<2;axis++){
+            screenSize(code,owner,axis);
+            screenSize(code,owner,1-axis);
+            code.add(new LdcInsnNode(axis==0?16:9));
+            code.add(new InsnNode(IMUL));
+            code.add(new LdcInsnNode(axis==0?9:16));
+            code.add(new InsnNode(IDIV));
+            code.add(new MethodInsnNode(INVOKESTATIC,"java/lang/Math","max","(II)I",false));
+            code.add(new VarInsnNode(ISTORE,base+axis));
+            screenSize(code,owner,axis);
+            code.add(new VarInsnNode(ILOAD,base+axis));
+            code.add(new InsnNode(ISUB));
+            code.add(new InsnNode(ICONST_2));
+            code.add(new InsnNode(IDIV));
+        }
+        code.add(new VarInsnNode(ILOAD,base));
+        code.add(new VarInsnNode(ILOAD,base+1));
+        code.add(new InsnNode(FCONST_0));
+        code.add(new InsnNode(FCONST_0));
+        for(int i:new int[]{1280,720,1280,720})code.add(new LdcInsnNode(i));
+        m.instructions.insertBefore(blit,code);
+    }
     public static void premain(String args, Instrumentation agent) throws Exception {
+        Path icons=Path.of(BackportCompat.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+        if(Files.isRegularFile(icons)){
+            System.setProperty("lanminecraft.window.icons",icons.toString());
+            System.out.println("[Orbit] Window icons ready");
+        }
         steve=pinned("grotesque_steve-1.4.2-forge-1.20.1.jar","7edde5b1506a69a725412769525ba16122b1dd4c38e35f3edc5c015eef3a6f63");
         silentPrompt=pinned("videointro-forge-1.20.1-1.0.1-orbit.jar","e4b6f2012c670bc1b32bce93fdb6c77dc8f44bbbe323ae48eb1cebb3eb32df15");
         customize=pinned("AuraFarm-1.0.0-alpha.jar","16f986f32d95a94fce50e74fc7b524fb6194b580e5470e57631da328cb9ab7b7");
@@ -195,9 +232,107 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
             node.accept(out);
             return out.toByteArray();
         }
+        if(silentPrompt && ("net/minecraft/client/sounds/SoundEngine".equals(name)
+                || "net/minecraft/client/sounds/MusicManager".equals(name))){
+            ClassNode audio=new ClassNode();
+            new ClassReader(data).accept(audio,0);
+            for(MethodNode m:audio.methods){
+                if(m.name.equals("m_235257_") && m.desc.equals("(FLnet/minecraft/sounds/SoundSource;)F")){
+                    for(AbstractInsnNode op:m.instructions.toArray())if(op.getOpcode()==FRETURN){
+                        m.instructions.insertBefore(op,new VarInsnNode(ALOAD,2));
+                        m.instructions.insertBefore(op,new MethodInsnNode(INVOKESTATIC,"orbit/MenuLoop","music",m.desc,false));
+                    }
+                }else if(m.name.equals("m_120183_") && m.desc.equals("()V")){
+                    m.instructions.insert(new MethodInsnNode(INVOKESTATIC,"orbit/MenuLoop","tick","()V",false));
+                }else continue;
+                ClassWriter out=new ClassWriter(ClassWriter.COMPUTE_MAXS);
+                audio.accept(out);
+                return out.toByteArray();
+            }
+        }
+        if(silentPrompt && "net/minecraft/client/gui/screens/TitleScreen".equals(name)){
+            // The opaque panorama overlay is frame 161, including its logo and credits.
+            // Keep the native widget pass and input handling, without a second fade.
+            ClassNode title=new ClassNode();
+            new ClassReader(data).accept(title,0);
+            for(MethodNode m:title.methods) if(m.name.equals("m_7856_")){
+                for(AbstractInsnNode op:m.instructions.toArray()){
+                    if(op.getOpcode()==IADD && op.getPrevious() instanceof IntInsnNode offset && offset.operand==48){
+                        // At small GUI scales the vanilla fixed offset can run into the logo.
+                        InsnList top=new InsnList();
+                        screenSize(top,name,1);
+                        top.add(new LdcInsnNode(35));
+                        top.add(new InsnNode(IMUL));
+                        top.add(new LdcInsnNode(100));
+                        top.add(new InsnNode(IDIV));
+                        top.add(new MethodInsnNode(INVOKESTATIC,"java/lang/Math","max","(II)I",false));
+                        m.instructions.insert(op,top);
+                    }
+                    if(op instanceof MethodInsnNode init && init.owner.endsWith("/PlainTextButton")
+                            && init.name.equals("<init>") && op.getNext() instanceof MethodInsnNode add
+                            && add.name.equals("m_142416_") && add.getNext().getOpcode()==POP){
+                        // Skip registration of the redundant credit link and its hitbox.
+                        m.instructions.set(add,new InsnNode(POP));
+                    }
+                }
+            }
+            int logo=0,splash=0,panorama=0,fade=0,background=0,widgets=0;
+            for(MethodNode m:title.methods) if(m.name.equals("m_88315_")){
+                for(AbstractInsnNode op:m.instructions.toArray()){
+                    if(op instanceof FieldInsnNode image && image.getOpcode()==GETSTATIC && image.name.equals("f_96718_"))
+                        m.instructions.insert(op,new MethodInsnNode(INVOKESTATIC,"orbit/MenuLoop","frame","("+image.desc+")"+image.desc,false));
+                    if(op instanceof FieldInsnNode field && field.getOpcode()==GETFIELD &&
+                            field.name.equals("f_96714_") && field.desc.equals("Z")){
+                        m.instructions.insertBefore(op,new InsnNode(POP));
+                        m.instructions.set(op,new InsnNode(ICONST_0));
+                        fade++;
+                    }
+                    if(!(op instanceof MethodInsnNode call))continue;
+                    switch(call.owner+"."+call.name+call.desc){
+                        case "net/minecraft/client/gui/components/LogoRenderer.m_280037_(Lnet/minecraft/client/gui/GuiGraphics;IF)V" -> logo++;
+                        case "net/minecraft/client/gui/components/SplashRenderer.m_280672_(Lnet/minecraft/client/gui/GuiGraphics;ILnet/minecraft/client/gui/Font;I)V" -> splash++;
+                        case "net/minecraft/client/renderer/PanoramaRenderer.m_110003_(FF)V" -> panorama++;
+                        case "net/minecraftforge/internal/BrandingControl.forEachLine(ZZLjava/util/function/BiConsumer;)V",
+                             "net/minecraftforge/internal/BrandingControl.forEachAboveCopyrightLine(Ljava/util/function/BiConsumer;)V" -> {}
+                        default -> {
+                            if(call.name.equals("m_280411_")){cover(m,call,name);background++;}
+                            if(call.owner.equals("net/minecraft/client/gui/screens/Screen") && call.name.equals("m_88315_"))widgets++;
+                            continue;
+                        }
+                    }
+                    for(Type arg:Type.getArgumentTypes(call.desc))
+                        m.instructions.insertBefore(op,new InsnNode(arg.getSize()==2?POP2:POP));
+                    if(call.getOpcode()==INVOKESTATIC)m.instructions.remove(op);
+                    else m.instructions.set(op,new InsnNode(POP));
+                }
+            }
+            if(logo!=1 || splash!=1 || panorama!=1 || fade!=4 || background!=1 || widgets!=1)return null;
+            ClassWriter out=new ClassWriter(ClassWriter.COMPUTE_MAXS);
+            title.accept(out);
+            System.out.println("[Orbit] Intro title backdrop: single logo, native widgets");
+            return out.toByteArray();
+        }
         if(silentPrompt && "ru/lovashik0/videointro/VideoIntroScreen".equals(name)){
             ClassNode intro=new ClassNode();
             new ClassReader(data).accept(intro,0);
+            // A fast startup can finish before the first vanilla track. The player otherwise
+            // only restarts music it previously stopped, leaving the menu silent at random.
+            for(MethodNode m:intro.methods) if(m.name.equals("m_7861_"))
+                for(AbstractInsnNode op:m.instructions.toArray())
+                    if(op instanceof FieldInsnNode flag && flag.getOpcode()==GETFIELD
+                            && flag.name.equals("vanillaMusicSuppressed")){
+                        m.instructions.insertBefore(op,new InsnNode(POP));
+                        m.instructions.set(op,new InsnNode(ICONST_1));
+                    }
+            // The player starts the menu track before TitleScreen draws its first frame.
+            for(MethodNode m:intro.methods)
+                for(AbstractInsnNode op:m.instructions.toArray())
+                    if(op instanceof MethodInsnNode call && call.owner.equals("net/minecraft/client/sounds/MusicManager")
+                            && call.name.equals("m_120184_"))
+                        m.instructions.insertBefore(op,new MethodInsnNode(INVOKESTATIC,"orbit/MenuLoop","beginFade","()V",false));
+            for(MethodNode m:intro.methods) if(m.name.equals("drawVideo"))
+                for(AbstractInsnNode op:m.instructions.toArray())
+                    if(op instanceof MethodInsnNode call && call.name.equals("m_280411_"))cover(m,call,name);
             for(MethodNode m:intro.methods) if(m.name.equals("skipButtonVisible") && m.desc.equals("()Z")){
                 // Hide the button and its hit area. SPACE is handled independently.
                 m.instructions.clear();
@@ -230,8 +365,7 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
                     }
         }
         if(customize && "com/aurafarm/mod/client/FaceView".equals(name)){
-            // Only the HUD portrait. Remove the added idle, walk and recoil rotations
-            // from the non-dancing pose, without changing the player model in-world.
+            // Read the frame only. Keep every native pose, stride and reaction calculation.
             ClassNode view=new ClassNode();
             new ClassReader(data).accept(view,0);
             for(MethodNode draw:view.methods) if(draw.name.equals("draw")){
@@ -242,28 +376,10 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
                 }
                 anchor.add(new MethodInsnNode(INVOKESTATIC,"orbit/SceneBody","frame","(II)V",false));
                 draw.instructions.insert(anchor);
-                int rotations=0;
-                for(AbstractInsnNode op:draw.instructions.toArray()){
-                    if(op instanceof MethodInsnNode call && call.name.equals("m_171327_") &&
-                            call.owner.equals("net/minecraft/client/model/geom/ModelPart") && ++rotations==2){
-                        InsnList stable=new InsnList();
-                        stable.add(new InsnNode(POP2));
-                        stable.add(new InsnNode(POP));
-                        for(int i=0;i<3;i++)stable.add(new InsnNode(FCONST_0));
-                        draw.instructions.insertBefore(op,stable);
-                    }
-                    if(op instanceof MethodInsnNode stride && stride.owner.equals("com/aurafarm/mod/anim/client/PlayerStride")
-                            && stride.name.equals("apply") && stride.desc.endsWith(";FF)V")){
-                        draw.instructions.insertBefore(op,new InsnNode(POP2));
-                        draw.instructions.set(op,new InsnNode(POP2));
-                    }
-                    if(op instanceof LdcInsnNode k && k.cst instanceof Float v && (v==0.01f || v==0.005f))k.cst=0f;
-                }
-                if(rotations<2)return null;
             }
             ClassWriter out=new ClassWriter(ClassWriter.COMPUTE_MAXS);
             view.accept(out);
-            System.out.println("[Orbit] Static Aura Farm portrait pose");
+            System.out.println("[Orbit] Aura Farm portrait frame captured");
             return out.toByteArray();
         }
         if(customize && ("com/aurafarm/mod/looks/Rating".equals(name)
