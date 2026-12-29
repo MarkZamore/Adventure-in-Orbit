@@ -5,8 +5,8 @@
     "recipes": 3,
     "tags": 28
   },
-  "menuMixerVolume": 1.0,
-  "defaultPresetBindings": 14,
+  "menuMixerVolume": 0.4,
+  "defaultPresetBindings": 44,
   "boryaOwners": 1,
   "boryaLanguage": "ru",
   "version": "1.20.1",
@@ -14,9 +14,9 @@
   "java": "17.0.20.1",
   "payload": 116,
   "loaded": 128,
-  "distributionSHA256": "33a066a5b87cf21ecfb84a1302f91438ec86abcbb35360600f217880f5e39fb4",
-  "levelBeforeReentry": "39fd41020f65262ec5eef80201620788a77cfb2071fb3d41498afe7ead0d51a0",
-  "levelAfterReentry": "b66a9a3cf649f925907be0cbcb80389a5b306f156be329c77b9851aece44f6b3",
+  "distributionSHA256": "c4f0d4c6796eb49a2f9539b63c2b6f7d0ca4a171e82e17289400cdce15c1f576",
+  "levelBeforeReentry": "f0cb20f0e54caa73a5f0bd11d4b1db8d43a0b8eccb2d41343b673c87d10fb5fc",
+  "levelAfterReentry": "5d59eb3f4f1002e1cef4935d152a0fb717a4f7db896a7257f4a746be5c22c85f",
   "lifecycle": {
     "readyru": {
       "backportTypes": {
@@ -98,9 +98,32 @@
         128,
         256
       ],
-      "portraitTiltMatrixRange": 0.48837171,
+      "portraitTiltMatrixRange": 0.11880631,
       "portraitFrames": 240,
       "portraitDelta": 0.0,
+      "party": {
+        "kind": "party_test",
+        "utc": "2026-12-29T15:15:13.668578200Z",
+        "guest": true,
+        "total": 100,
+        "next": true,
+        "added": 2000
+      },
+      "respawnHeight": 221,
+      "villages": 25,
+      "sites": {
+        "PICKUP": 21,
+        "CLINIC": 19,
+        "GYM": 17,
+        "AGENCY": 20,
+        "BARBER": 16
+      },
+      "keyboardChords": 106,
+      "playerBones": [
+        "net.minecraft.client.model.geom.ModelPart",
+        "net.minecraft.client.model.geom.ModelPart",
+        "net.minecraft.client.model.geom.ModelPart"
+      ],
       "boryaShared": true,
       "auraMeshVertices": 3600,
       "guideCount": 0,
@@ -121,8 +144,8 @@
         "minecraft:pale_garden": "(BlockPos{x=1296, y=64, z=-1152}",
         "minecraft:sulfur_caves": "(BlockPos{x=-1392, y=0, z=672}"
       },
-      "logSHA256": "0956ee792489579c4b1ed6ec3646548f6e635c0f05964be58d5fd079a0ce8970",
-      "errors": 4
+      "logSHA256": "65a417d19f2459d056a15c24f6d1dff3e118f15c593bff517a23bfb5adcd25aa",
+      "errors": 6
     },
     "readyen": {
       "backportTypes": {
@@ -204,9 +227,32 @@
         128,
         256
       ],
-      "portraitTiltMatrixRange": 0.12679885400000002,
+      "portraitTiltMatrixRange": 0.118810884,
       "portraitFrames": 240,
       "portraitDelta": 0.0,
+      "party": {
+        "kind": "party_test",
+        "utc": "2026-12-29T15:17:48.490458500Z",
+        "next": true,
+        "total": 100,
+        "guest": true,
+        "added": 2000
+      },
+      "respawnHeight": 221,
+      "villages": 25,
+      "sites": {
+        "PICKUP": 21,
+        "CLINIC": 19,
+        "GYM": 17,
+        "AGENCY": 20,
+        "BARBER": 16
+      },
+      "keyboardChords": 106,
+      "playerBones": [
+        "net.minecraft.client.model.geom.ModelPart",
+        "net.minecraft.client.model.geom.ModelPart",
+        "net.minecraft.client.model.geom.ModelPart"
+      ],
       "boryaShared": true,
       "auraMeshVertices": 3600,
       "guideCount": 0,
@@ -227,16 +273,16 @@
         "minecraft:pale_garden": "(BlockPos{x=1296, y=64, z=-1152}",
         "minecraft:sulfur_caves": "(BlockPos{x=-1392, y=0, z=672}"
       },
-      "logSHA256": "c78e6e85c4af5d0112478651d0ae1b3ef72990454d156c31ae2f6ae6a888207a",
-      "errors": 4
+      "logSHA256": "d751014a4e956fb49ef595c25f6b72d6de9e3d6e749b6a8affd17b6214554c4d",
+      "errors": 6
     }
   },
   "chunksWithIdentifier": {
-    "minecraft:ice_caves": 649,
-    "minecraft:icicle": 166,
-    "minecraft:brittle_ice": 45,
+    "minecraft:ice_caves": 614,
+    "minecraft:icicle": 141,
+    "minecraft:brittle_ice": 39,
     "minecraft:dappled_forest": 114,
-    "minecraft:poplar_log": 40
+    "minecraft:poplar_log": 41
   },
   "skinAndSteamGuest": "NOT RUN",
   "steamApiInit": "FAIL: Steam client unavailable",

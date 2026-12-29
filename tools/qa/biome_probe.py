@@ -16,8 +16,17 @@ src=Path('tools/ForgeRuntimeQa/QaLifecycleAgent.java').read_text(encoding='utf8'
 src=src.replace('optionsType.getDeclaredMethod("m_247394_").invoke(null)', 'optionsType.getConstructor(long.class,boolean.class,boolean.class).newInstance(-1693753585317500188L,true,false)')
 anchor='event("client_state", state);'
 if src.count(anchor)!=1: raise ValueError('Unrecognized instrumentation')
-src=src.replace('private int menuSamples;', 'private int menuSamples; private boolean located; private volatile int nextProbe;')
+src=src.replace('private int menuSamples;', 'private int menuSamples; private boolean located; private volatile int nextProbe; private volatile Object priorPlayer; private int respawnSamples;')
 src=src.replace(anchor,anchor+'''
+        if(player!=null && "net.minecraft.client.gui.screens.PauseScreen".equals(className(screen))){
+            mc.getMethod("m_91152_",Class.forName("net.minecraft.client.gui.screens.Screen",true,mc.getClassLoader())).invoke(client,(Object)null);
+            return false;
+        }
+        if(priorPlayer!=null && player!=null && player!=priorPlayer && respawnSamples<4){
+            var py=player.getClass().getMethod("m_20186_").invoke(player);
+            event("respawn_sample",Map.of("screen",String.valueOf(className(screen)),"y",py.toString()));
+            if(screen==null && ++respawnSamples==4)event("respawn_ready",Map.of("y",py.toString()));
+        }
         if (screen!=null && screen.getClass().getName().equals("com.aurafarm.mod.looks.client.GenesScreen")) {
             Class<?> type=screen.getClass();
             for(String key:List.of("tone","hair")){
@@ -27,7 +36,7 @@ src=src.replace(anchor,anchor+'''
             pick.setAccessible(true);pick.invoke(screen,0);
             event("appearance_submit",Map.of("tone",2,"hair",3));
         }
-        if ((!located || nextProbe>0 && --nextProbe==0) && player != null && server != null && level != null && screen == null) {
+        if (player != null && server != null && level != null && screen == null && (!located || nextProbe>0 && --nextProbe==0)) {
             boolean second=located; located = true;
             if(!second)try{
                 var cl=player.getClass().getClassLoader();
@@ -48,6 +57,13 @@ src=src.replace(anchor,anchor+'''
                         event("aura_map",Map.of("scale",scale,"top",top,"mapBottom",mapY+height));
                     }
                 }finally{setScale.invoke(gameWindow,previous);}
+                var dispatcher=mc.getMethod("m_91290_").invoke(client);
+                var renderer=dispatcher.getClass().getMethod("m_114382_",Class.forName("net.minecraft.world.entity.Entity",true,cl)).invoke(dispatcher,player);
+                var liveModel=renderer.getClass().getMethod("m_7200_").invoke(renderer);
+                for(String part:List.of("f_102808_","f_102810_","f_102811_")){
+                    Object bone=liveModel.getClass().getField(part).get(liveModel);
+                    event("player_bone",Map.of("part",part,"class",bone.getClass().getName()));
+                }
                 var settings=Class.forName("world.borya.client.ClientAi",true,cl).getDeclaredField("SETTINGS");
                 settings.setAccessible(true);
                 Object ai=settings.get(null);
@@ -118,11 +134,47 @@ src=src.replace(anchor,anchor+'''
                         try{return (int)run.invoke(commands,sender,line);}
                         catch(Exception ex){throw new IllegalStateException(ex);}
                     };
+                    if(!second)try{
+                        var cl=world.getClass().getClassLoader();
+                        var sl=Class.forName("net.minecraft.server.level.ServerLevel",true,cl);
+                        var later=Class.forName("com.aurafarm.mod.village.VillageScan",true,cl).getDeclaredMethod("later",sl,int.class,int.class);
+                        later.setAccessible(true);
+                        for(int i=-4;i<=4;i++)for(int j=-4;j<=4;j++){
+                            var future=(java.util.concurrent.CompletableFuture<?>)later.invoke(null,world,i,j);
+                            future.whenComplete((v,e)->{
+                                try{if(e!=null || ((java.util.Optional<?>)v).isPresent())event("village_scan",Map.of("value",String.valueOf(e!=null?e:v)));}
+                                catch(Exception fail){fail.printStackTrace();}
+                            });
+                        }
+                        var sp=Class.forName("net.minecraft.server.level.ServerPlayer",true,cl);
+                        Object real=((List<?>)sl.getMethod("m_6907_").invoke(world)).get(0);
+                        Object guest=Class.forName("net.minecraftforge.common.util.FakePlayerFactory",true,cl).getMethod("getMinecraft",sl).invoke(null,world);
+                        var story=Class.forName("com.manolitodev.senorbestia.story.Story",true,cl);
+                        var ctor=story.getDeclaredConstructor();ctor.setAccessible(true);
+                        Object session=ctor.newInstance();
+                        var phase=story.getDeclaredField("fase");phase.setAccessible(true);phase.setInt(session,29);
+                        var count=story.getDeclaredField("comidos");count.setAccessible(true);count.setInt(session,98);
+                        var money=story.getDeclaredField("dinero");money.setAccessible(true);int start=money.getInt(session);
+                        var team=Class.forName("orbit.StoryParty",true,cl);
+                        team.getMethod("select",story,sp).invoke(null,session,real);
+                        var answer=team.getMethod("answer",story,sp);
+                        var eat=story.getMethod("comio",sp);
+                        for(Object who:List.of(real,guest,real))eat.invoke(session,who);
+                        boolean won=(boolean)answer.invoke(null,session,guest);
+                        phase.setInt(session,27);
+                        for(Object who:List.of(real,guest))story.getMethod("leyoNota",sl,sp).invoke(session,world,who);
+                        event("party_test",Map.of("guest",won,"next",answer.invoke(null,session,real),"total",count.getInt(session),"added",money.getInt(session)-start));
+                    }catch(Throwable ex){while(ex.getCause()!=null)ex=ex.getCause();event("party_error",Map.of("why",ex.toString()));}
                     if(second){
                         int result=cmd.applyAsInt("execute if data block 0 239 0 Items[{id:'minecraft:oak_planks',Count:4b}]");
                         event("crafter_output",Map.of("success",result));
                         cmd.applyAsInt("fill 0 238 0 0 242 0 minecraft:air");
                         cmd.applyAsInt("forceload remove 0 0");
+                        cmd.applyAsInt("spawnpoint @p 0 221 0");
+                        cmd.applyAsInt("gamerule doImmediateRespawn true");
+                        priorPlayer=player;
+                        cmd.applyAsInt("tp @p 768 230 768");
+                        cmd.applyAsInt("kill @p");
                         return;
                     }
                     // Give the companion safe spawn space even on treetops and over water.

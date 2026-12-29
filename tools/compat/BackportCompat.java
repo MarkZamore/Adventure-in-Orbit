@@ -131,6 +131,9 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
             System.setProperty("lanminecraft.window.icons",icons.toString());
             System.out.println("[Orbit] Window icons ready");
         }
+        litho=pinned("lithostitched-forge-1.20.1-1.4.12.jar","9a35a29c05b4318f90ee71b084c8c3a55c9a755b8643262c54288257f7b62adc");
+        party=pinned("mrbeast_rus.jar","74b6cd45d6530643a5cc9fd7f0e352671eed862cb45aa6344dbf69246875bac6");
+        emf=pinned("entity_model_features-3.3.17-1.20.1-forge.jar","fbd8bd6035b1773d03d284f183c53c3342fc3a8e18603c455fc15c62d93dafe3");
         steve=pinned("grotesque_steve-1.4.2-forge-1.20.1.jar","7edde5b1506a69a725412769525ba16122b1dd4c38e35f3edc5c015eef3a6f63");
         silentPrompt=pinned("videointro-forge-1.20.1-1.0.1-orbit.jar","e4b6f2012c670bc1b32bce93fdb6c77dc8f44bbbe323ae48eb1cebb3eb32df15");
         customize=pinned("AuraFarm-1.0.0-alpha.jar","16f986f32d95a94fce50e74fc7b524fb6194b580e5470e57631da328cb9ab7b7");
@@ -213,8 +216,149 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
         System.out.println("[Orbit] Shared entities: "+name+" changes="+changes);
         return out.toByteArray();
     }
+    private static boolean party,emf,litho;
+    private static final String STORY="com/manolitodev/senorbestia/story/", S="L"+STORY+"Story;",
+        P="Lnet/minecraft/server/level/ServerPlayer;", L="Lnet/minecraft/server/level/ServerLevel;";
+    private static MethodInsnNode team(String name,String desc){
+        return new MethodInsnNode(INVOKESTATIC,"orbit/StoryParty",name,desc,false);
+    }
+    private static InsnList contribution(String action,int player){
+        InsnList code=new InsnList();
+        code.add(new VarInsnNode(ALOAD,0));
+        code.add(new VarInsnNode(ALOAD,player));
+        code.add(new LdcInsnNode(action));
+        code.add(team("contribution","("+S+P+"Ljava/lang/String;)V"));
+        return code;
+    }
+    private static byte[] gameHooks(String name,byte[] data){
+        ClassNode node=new ClassNode();
+        new ClassReader(data).accept(node,0);
+        for(MethodNode m:node.methods){
+            var ins=m.instructions;
+            if(name.endsWith("/EMFConfig")){
+                if(m.name.equals("isModelDisabled") && m.desc.equals("(Ljava/lang/String;)Z"))
+                    for(var op:ins.toArray())if(op.getOpcode()==IRETURN){
+                        InsnList test=new InsnList();
+                        test.add(new VarInsnNode(ALOAD,1));
+                        test.add(new LdcInsnNode("(minecraft:)?player(_slim)?(_(inner|outer)_armor)?"));
+                        test.add(new MethodInsnNode(INVOKEVIRTUAL,"java/lang/String","matches","(Ljava/lang/String;)Z",false));
+                        test.add(new InsnNode(IOR));
+                        ins.insertBefore(op,test);
+                    }
+                continue;
+            }
+            if(name.endsWith("/ClientPacketListener")){
+                if(m.name.equals("m_7992_") || m.name.equals("m_5682_"))
+                    for(var op:ins.toArray())if(op.getOpcode()==RETURN)
+                        ins.insertBefore(op,new MethodInsnNode(INVOKESTATIC,"orbit/OrbitData",
+                            m.name.equals("m_7992_")?"waitForTerrain":"positionArrived","()V",false));
+                continue;
+            }
+            if(name.endsWith("/Eventos")){
+                if(m.name.equals("muerte")){
+                    ins.insert(team("boss",m.desc));
+                    ins.insert(new VarInsnNode(ALOAD,0));
+                }
+                if(m.name.equals("comer") || m.name.equals("despertar"))
+                    for(var op:ins.toArray())if(op instanceof MethodInsnNode call && call.name.equals("esJugador"))
+                        ins.set(op,team("member","("+S+"Ljava/util/UUID;)Z"));
+                continue;
+            }
+            if(m.name.equals("tick")){
+                ins.insert(team("choose","("+S+L+")V"));
+                ins.insert(new VarInsnNode(ALOAD,1));
+                ins.insert(new VarInsnNode(ALOAD,0));
+            }
+            if(m.name.equals("comio") || m.name.equals("responder") || m.name.equals("desperto")){
+                var accept=new LabelNode();
+                var guard=new InsnList();
+                boolean wake=m.name.equals("desperto");
+                if(!wake)guard.add(new VarInsnNode(ALOAD,0));
+                guard.add(new VarInsnNode(ALOAD,1));
+                guard.add(wake?team("participant","("+P+")Z"):team(m.name.equals("comio")?"canEat":"answer","("+S+P+")Z"));
+                guard.add(new JumpInsnNode(IFNE,accept));
+                guard.add(new InsnNode(RETURN));
+                guard.add(accept);
+                guard.add(new FrameNode(F_SAME,0,null,0,null));
+                ins.insert(guard);
+            }
+            if(m.name.equals("empezarNota"))ins.insert(contribution(m.name,2));
+            for(var op:ins.toArray()){
+                if(op instanceof FieldInsnNode field && op.getOpcode()==PUTFIELD &&
+                   (m.name.equals("comio") && field.name.equals("comidos")
+                    || m.name.equals("abrirCofre") && field.name.equals("encontrados")
+                    || m.name.equals("leyoNota") && field.name.equals("notaLeida")))
+                    ins.insert(op,contribution(m.name,m.name.equals("comio")?1:2));
+                if(op instanceof MethodInsnNode call){
+                    if(m.name.equals("desperto") && (call.name.equals("llegarMadrugada") || call.name.equals("amanecer")))
+                        ins.insertBefore(op,contribution(m.name,1));
+                    if(call.owner.equals("com/manolitodev/senorbestia/net/Net") && call.name.equals("a")
+                        && !m.name.equals("hudEspera") && !m.name.equals("reset"))
+                        ins.set(op,team("share",call.desc));
+                }
+            }
+        }
+        ClassWriter writer=new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        node.accept(writer);
+        System.out.println("[Orbit] Gameplay hooks "+name);
+        return writer.toByteArray();
+    }
+    // Lithostitched redirects vanilla village generation away from JigsawPlacement.
+    // Apply both original Aura hooks to its per-structure candidate generator.
+    private static byte[] villagePools(String name,byte[] data){
+        ClassNode node=new ClassNode();
+        new ClassReader(data).accept(node,0);
+        String field="orbit$roads",helper="orbit/VillagePools",desc="L"+helper+";",key="Lnet/minecraft/resources/ResourceKey;";
+        node.fields.add(new FieldNode(ACC_PRIVATE|ACC_FINAL,field,desc,null,null));
+        int hooks=0;
+        for(var method:node.methods){
+            var ins=method.instructions;
+            for(var op:ins.toArray()){
+                if(method.name.equals("<init>") && op.getOpcode()==RETURN){
+                    var init=new InsnList();
+                    init.add(new VarInsnNode(ALOAD,0));
+                    init.add(new TypeInsnNode(NEW,helper));
+                    init.add(new InsnNode(DUP));
+                    init.add(new MethodInsnNode(INVOKESPECIAL,helper,"<init>","()V",false));
+                    init.add(new FieldInsnNode(PUTFIELD,name,field,desc));
+                    ins.insertBefore(op,init);
+                    hooks++;
+                }
+                if(!(op instanceof MethodInsnNode call) || !call.owner.equals(name))continue;
+                boolean offer=method.name.equals("findAndTestChildCandidates") && call.name.equals("getPoolElements");
+                if(!offer && !call.name.equals("getPoolKey"))continue;
+                var patch=new InsnList();
+                patch.add(new VarInsnNode(ALOAD,0));
+                patch.add(new FieldInsnNode(GETFIELD,name,field,desc));
+                patch.add(new InsnNode(SWAP));
+                if(offer){
+                    patch.add(new VarInsnNode(ALOAD,1));
+                    patch.add(new VarInsnNode(ALOAD,0));
+                    patch.add(new FieldInsnNode(GETFIELD,name,"piecesToPlace","Ljava/util/List;"));
+                    patch.add(new VarInsnNode(ALOAD,3));
+                    patch.add(new VarInsnNode(ILOAD,7));
+                    patch.add(new VarInsnNode(ALOAD,0));
+                    patch.add(new FieldInsnNode(GETFIELD,name,"maxSize","I"));
+                    patch.add(new MethodInsnNode(INVOKEVIRTUAL,helper,"offer","(Ljava/util/List;Lnet/minecraft/core/Holder;Ljava/util/List;Lnet/minecraft/world/level/levelgen/structure/PoolElementStructurePiece;II)Ljava/util/List;",false));
+                }else patch.add(new MethodInsnNode(INVOKEVIRTUAL,helper,"resolve","("+key+")"+key,false));
+                ins.insert(op,patch);
+                hooks++;
+            }
+        }
+        if(hooks!=4)return null;
+        ClassWriter writer=new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        node.accept(writer);
+        System.out.println("[Orbit] Aura Farm village hooks on Lithostitched");
+        return writer.toByteArray();
+    }
     public byte[] transform(ClassLoader loader,String name,Class<?> type,ProtectionDomain domain,byte[] data) {
         if(name==null)return null;
+        if(customize && litho && name.equals("dev/worldgen/lithostitched/worldgen/structure/AlternateJigsawGenerator$StructurePoolGenerator"))
+            return villagePools(name,data);
+        if(party && (name.equals(STORY+"Story") || name.equals(STORY+"Eventos"))
+          || customize && emf && name.equals("traben/entity_model_features/config/EMFConfig")
+          || name.equals("net/minecraft/client/multiplayer/ClientPacketListener"))
+            return gameHooks(name,data);
         if(name.equals(TYPES) || name.equals(ITEMS) || name.equals(MCB+"ModEvents") || name.equals(MCB+"client/ClientEvents"))
             return sharedTypes(name,data);
         if(customize && (name.equals("com/aurafarm/mod/client/HudLayout$Frame") || name.equals("com/aurafarm/mod/client/Hud"))){

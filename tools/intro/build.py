@@ -9,14 +9,14 @@ p.add_argument('intro',type=Path)
 p.add_argument('ffmpeg',type=Path)
 args=p.parse_args()
 cp=sorted(f for f in args.libraries.rglob('*.jar') if
-          ('1.20.1-47.4.29' in f.name or f.name in ('eventbus-6.0.5.jar','mergetool-1.1.5-api.jar',
+          ('1.20.1-47.4.29' in f.name or f.name in ('eventbus-6.2.33.jar','mergetool-1.1.5-api.jar',
           'brigadier-1.1.8.jar','guava-31.1-jre.jar','gson-2.10.jar','joml-1.10.5.jar','annotations-24.0.1.jar','fastutil-8.5.9.jar')))
 args.work.mkdir(exist_ok=True,parents=True)
-for pattern in ('xaerominimap-*.jar','NeoJenny*jar','AuraFarm*jar','geckolib*jar','borya-forge*jar'):
+for pattern in ('mrbeast_rus.jar','xaerominimap-*.jar','NeoJenny*jar','AuraFarm*jar','geckolib*jar','borya-forge*jar'):
     cp.append(next(args.jar.parent.glob(pattern)))
 cp.append(next(args.libraries.rglob('client-1.20.1-*-srg.jar')))
 subprocess.run([Path(os.environ['JAVA_HOME'])/'bin/javac.exe','--release','17','-encoding','UTF-8',
-                '-proc:none','-cp',os.pathsep.join(map(str,cp)),'-d',args.work,Path(__file__).with_name('OrbitData.java'),Path(__file__).with_name('SceneBody.java'),Path(__file__).with_name('MenuLoop.java'),Path(__file__).with_name('BoryaDefaults.java')], check=True)
+                '-proc:none','-cp',os.pathsep.join(map(str,cp)),'-d',args.work,Path(__file__).with_name('OrbitData.java'),Path(__file__).with_name('StoryParty.java'),Path(__file__).with_name('VillagePools.java'),Path(__file__).with_name('SceneBody.java'),Path(__file__).with_name('MenuLoop.java'),Path(__file__).with_name('BoryaDefaults.java')], check=True)
 entries={'META-INF/mods.toml':b'''modLoader="javafml"
 loaderVersion="[47,48)"
 license="MIT"
@@ -73,6 +73,8 @@ side="BOTH"
 'orbit/BoryaDefaults.class':(args.work/'orbit/BoryaDefaults.class').read_bytes(),
 'orbit/MenuLoop.class':(args.work/'orbit/MenuLoop.class').read_bytes(),
 'orbit/SceneBody.class':(args.work/'orbit/SceneBody.class').read_bytes(),
+'orbit/VillagePools.class':(args.work/'orbit/VillagePools.class').read_bytes(),
+'orbit/StoryParty.class':(args.work/'orbit/StoryParty.class').read_bytes(),
 'orbit/OrbitData.class':(args.work/'orbit/OrbitData.class').read_bytes()}
 # Vanilla Backport already inserts these biome spawns. MCB's entity switches
 # do not remove its separate forge:add_spawns data files.

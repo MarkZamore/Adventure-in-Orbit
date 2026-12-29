@@ -9,6 +9,24 @@ import net.minecraftforge.fml.common.Mod;
 @Mod("orbitdata")
 @Mod.EventBusSubscriber(modid="orbitdata", value=Dist.CLIENT)
 public final class OrbitData {
+    private static net.minecraft.client.gui.screens.ReceivingLevelScreen terrain;
+    public static void waitForTerrain(){
+        var mc=Minecraft.m_91087_();
+        terrain=null;
+        if(mc.f_91074_!=null && mc.f_91073_!=null &&
+                (mc.f_91080_==null || mc.f_91080_ instanceof net.minecraft.client.gui.screens.DeathScreen)){
+            terrain=new net.minecraft.client.gui.screens.ReceivingLevelScreen();
+            mc.m_91152_(terrain);
+            System.out.println("[Orbit] Waiting for respawn terrain");
+        }
+    }
+    public static void positionArrived(){
+        if(terrain!=null && Minecraft.m_91087_().f_91080_==terrain){
+            terrain.m_202375_();
+            System.out.println("[Orbit] Position received for respawn");
+        }
+        terrain=null;
+    }
     // Xaero reports its footprint in GUI pixels, rounded down. Re-read it every frame
     // to cover screen resize, F11, GUI scale changes and changes to minimap settings.
     public static int minimapOffset(){

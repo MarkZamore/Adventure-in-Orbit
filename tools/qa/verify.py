@@ -37,6 +37,9 @@ for path,h in files.items():
         with zipfile.ZipFile(game/path) as z:
             check(z.testzip() is None,'CRC '+path)
 check(len(files)==len(distribution),'Duplicate payload')
+ipn=read(game/'config/inventoryprofilesnext/inventoryprofiles.json')
+check(all(ipn['AutoRefillSettings'][k]['value'] is False for k in ('refill_before_tool_break','refill_armor')), 'IPN durability')
+check(ipn['GuiSettings']['continuous_crafting_checkbox_value']=='UNCHECKED' and ipn['GuiSettings']['continuous_crafting_saved_value'] is False,'IPN crafting')
 compat='config/lanminecraft/orbit-compat.jar'
 check(sha(game/compat)==files[compat],'installed compatibility agent')
 with zipfile.ZipFile(game/compat) as icons:
@@ -108,6 +111,24 @@ for label in ['readyru','readyen']:
     check(all(Path(k).name in log for k in files if k.startswith('resourcepacks/')),'animation resources')
     check((evidence/'native-mods.tsv').read_bytes()==(fixture/'evidence/readyru/native-mods.tsv').read_bytes(),'actual mods changed')
     keys=(evidence/'bindings.txt').read_text().splitlines()
+    assigned=[k.partition(':')[2] for k in keys if ':key.keyboard.' in k and not k.endswith('.unknown')]
+    check(len(assigned)==len(set(assigned)), 'duplicate keyboard chord')
+    party=next(row for row in rows if row['kind']=='party_test')
+    check(party['guest'] and party['next'] and party['total']==100 and party['added']==2000,party)
+    bones=[r['class'] for r in rows if r['kind']=='player_bone']
+    check(bones==['net.minecraft.client.model.geom.ModelPart']*3,bones)
+    check('Waiting for respawn terrain' in log and 'Position received for respawn' in log,'respawn')
+    check(any(r['kind']=='respawn_ready' and float(r['y'])==221 for r in rows),'respawn position')
+    villages=[r['value'] for r in rows if r['kind']=='village_scan']
+    sites={k:sum(v.count('kind='+k) for v in villages) for k in ('PICKUP','CLINIC','GYM','AGENCY','BARBER')}
+    check(all(sites.values()),sites)
+    for village in villages:
+        mask=int(re.search(r'wanted=([0-9]+)',village)[1])
+        expected={name for i,name in enumerate(('PICKUP','CLINIC','GYM','BARBER','AGENCY')) if mask & (1<<i)}
+        check(expected==set(re.findall(r'kind=([A-Z]+)',village)),village)
+    if label=='readyru': first_villages=sorted(villages)
+    else: check(first_villages==sorted(villages),'village reentry')
+    check('Empty or non-existent pool: aurafarm:' not in log and 'Failed to load options' not in log, 'pool/options')
     check("key_key.grotesque_steve.configbutton:key.keyboard.u" in keys and
           "key_key.grotesque_steve.open_manual:key.keyboard.f8" in keys, "Grotesque Steve shortcuts")
     for key in (root/'launcher/controls-preset.txt').read_text().splitlines():
@@ -140,7 +161,7 @@ for label in ['readyru','readyen']:
     check(len(tilt)==len(positions) and max(tilt)-min(tilt)>0.0001,'no portrait tilt')
     reports[label]=dict(backportTypes=types,backportItems=items,mounts=rides,spawnEntries=weights,auraLayout=hud,
                         menuLoopWrapped=("Menu loop wrapped after" in log if "Opening intro screen" in log else None),musicRestored=("Music level restored; gain=1.0" in log if "Opening intro screen" in log else None),introBackdrop=True,windowIconSizes=[16,32,48,128,256],portraitTiltMatrixRange=max(tilt)-min(tilt),portraitFrames=len(positions),portraitDelta=max(positions)-min(positions),
-                        boryaShared=True,auraMeshVertices=int(mesh[1]),guideCount=0,locale='ru_ru' if label=='readyru' else 'en_us',genes='SUB3',tone=2,hair=3,trialDistance=reward['distance'],heavyCoreDrop=True,crafterPlanks=4,directMenu=True,status='PASS',joined=True,exitCode=0,biomes=probes,
+                        party=party,respawnHeight=221,villages=len(villages),sites=sites,keyboardChords=len(assigned),playerBones=bones,boryaShared=True,auraMeshVertices=int(mesh[1]),guideCount=0,locale='ru_ru' if label=='readyru' else 'en_us',genes='SUB3',tone=2,hair=3,trialDistance=reward['distance'],heavyCoreDrop=True,crafterPlanks=4,directMenu=True,status='PASS',joined=True,exitCode=0,biomes=probes,
                         logSHA256=sha(evidence/'latest.log'),errors=sum('/ERROR]' in line for line in log.splitlines()))
 check(read(fixture/'evidence/readyen/launch-evidence.json')['world']=='OrbitQaReady','world')
 check((world/'level.dat').is_file() and list((world/'playerdata').glob('*.dat')),'player')
