@@ -9,6 +9,26 @@ import net.minecraftforge.fml.common.Mod;
 @Mod("orbitdata")
 @Mod.EventBusSubscriber(modid="orbitdata", value=Dist.CLIENT)
 public final class OrbitData {
+    // Xaero reports its footprint in GUI pixels, rounded down. Re-read it every frame
+    // to cover screen resize, F11, GUI scale changes and changes to minimap settings.
+    public static int minimapOffset(){
+        var module=xaero.hud.minimap.BuiltInHudModules.MINIMAP;
+        var map=module.getCurrentSession();
+        if(map==null || !map.isActive())return 0;
+        var window=Minecraft.m_91087_().m_91268_();
+        double scale=window.m_85449_();
+        var transform=module.getUsedTransform();
+        if(transform.fromBottom || transform.fromRight || transform.centered)return 0;
+        int y=map.getEffectiveY(window.m_85446_(),scale);
+        var box=module.getPushState();
+        if(box!=null && box.h==map.getHeight(scale))y=Math.max(y,box.y);
+        return mapOffset(y,map.getHeight(1.0),scale);
+    }
+    public static int mapOffset(int y,int size,double scale){
+        // Reserve Xaero's coordinate row and let Aura's built-in six-pixel margin follow.
+        return Math.max(0,y+(int)Math.ceil(size/scale)+12);
+    }
+
     private static final java.util.Map<String,String> phrases=new java.util.HashMap<>();
     private static final java.util.Map<java.util.regex.Pattern,String> patterns=new java.util.LinkedHashMap<>();
     static {

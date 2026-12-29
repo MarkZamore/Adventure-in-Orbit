@@ -31,6 +31,23 @@ src=src.replace(anchor,anchor+'''
             boolean second=located; located = true;
             if(!second)try{
                 var cl=player.getClass().getClassLoader();
+                var minecraftClass=Class.forName("net.minecraft.client.Minecraft",true,cl);
+                Object gameClient=minecraftClass.getMethod("m_91087_").invoke(null);
+                Object gameWindow=minecraftClass.getMethod("m_91268_").invoke(gameClient);
+                var setScale=gameWindow.getClass().getMethod("m_85378_",double.class);
+                double previous=(double)gameWindow.getClass().getMethod("m_85449_").invoke(gameWindow);
+                var offset=Class.forName("orbit.OrbitData",true,cl).getMethod("minimapOffset");
+                var module=Class.forName("xaero.hud.minimap.BuiltInHudModules",true,cl).getField("MINIMAP").get(null);
+                Object mapSession=module.getClass().getMethod("getCurrentSession").invoke(module);
+                try{
+                    for(int scale:new int[]{1,2,3,4,5,6,1}){
+                        setScale.invoke(gameWindow,(double)scale);
+                        int top=(int)offset.invoke(null)+6;
+                        int height=(int)mapSession.getClass().getMethod("getHeight",double.class).invoke(mapSession,(double)scale);
+                        int mapY=(int)mapSession.getClass().getMethod("getEffectiveY",int.class,double.class).invoke(mapSession,720/scale,(double)scale);
+                        event("aura_map",Map.of("scale",scale,"top",top,"mapBottom",mapY+height));
+                    }
+                }finally{setScale.invoke(gameWindow,previous);}
                 var settings=Class.forName("world.borya.client.ClientAi",true,cl).getDeclaredField("SETTINGS");
                 settings.setAccessible(true);
                 Object ai=settings.get(null);
@@ -113,6 +130,82 @@ src=src.replace(anchor,anchor+'''
                     cmd.applyAsInt("tp @p 0 221 0");
                     cmd.applyAsInt("gamemode survival @p");
                     cmd.applyAsInt("effect give @p resistance 250 5 true");
+                    // Exercise the same NATURAL finalizeSpawn path as a desert group, off the player platform.
+                    try {
+                        var loader=world.getClass().getClassLoader();
+                        var types=Class.forName("net.minecraft.world.entity.EntityType",true,loader);
+                        var create=types.getMethod("m_20615_",Class.forName("net.minecraft.world.level.Level",true,loader));
+                        var lookup=types.getMethod("m_20632_",String.class);
+                        var reason=Class.forName("net.minecraft.world.entity.MobSpawnType",true,loader);
+                        Object natural=reason.getField("NATURAL").get(null);
+                        Object origin=pos.getConstructor(int.class,int.class,int.class).newInstance(4,221,4);
+                        Object difficulty=world.getClass().getMethod("m_6436_",pos).invoke(world,origin);
+                        var access=world.getClass().getMethod("m_9598_").invoke(world);
+                        var keyCls=Class.forName("net.minecraft.resources.ResourceKey",true,loader);
+                        var key=Class.forName("net.minecraft.core.registries.Registries",true,loader).getField("f_256952_").get(null);
+                        var biomeRegistry=Class.forName("net.minecraft.core.RegistryAccess",true,loader).getMethod("m_175515_",keyCls).invoke(access,key);
+                        var location=Class.forName("net.minecraft.resources.ResourceLocation",true,loader);
+                        var category=Class.forName("net.minecraft.world.entity.MobCategory",true,loader);
+                        for(String name:List.of("desert","ocean","cold_ocean","plains")){
+                            Object biome=Class.forName("net.minecraft.core.Registry",true,loader).getMethod("m_7745_",location)
+                                .invoke(biomeRegistry,location.getConstructor(String.class).newInstance("minecraft:"+name));
+                            var spawns=biome.getClass().getMethod("m_47518_").invoke(biome);
+                            String id=name.equals("desert")?"parched":name.equals("plains")?"zombie_horse":"nautilus";
+                            Object wanted=((java.util.Optional<?>)lookup.invoke(null,"minecraft:"+id)).orElseThrow();
+                            int matches=0;
+                            for(Object cat:category.getEnumConstants()){
+                                var list=spawns.getClass().getMethod("m_151798_",category).invoke(spawns,cat);
+                                for(Object row:(java.util.List<?>)list.getClass().getMethod("m_146338_").invoke(list))
+                                    if(row.getClass().getField("f_48404_").get(row)==wanted)matches++;
+                            }
+                            event("backport_biome",Map.of("biome",name,"id",id,"count",matches));
+                        }
+                        var mcb=Class.forName("com.moderncontentbackport.ModEntities",true,loader);
+                        var gear=Class.forName("com.moderncontentbackport.ModItems",true,loader);
+                        for(String item:List.of("CAMEL_HUSK_SPAWN_EGG","PARCHED_SPAWN_EGG","NAUTILUS_SPAWN_EGG","ZOMBIE_NAUTILUS_SPAWN_EGG",
+                                "COPPER_NAUTILUS_ARMOR","IRON_NAUTILUS_ARMOR","GOLDEN_NAUTILUS_ARMOR","DIAMOND_NAUTILUS_ARMOR","NETHERITE_NAUTILUS_ARMOR","IRON_SPEAR")){
+                            var value=((java.util.function.Supplier<?>)gear.getField(item).get(null)).get();
+                            event("backport_item",Map.of("id",item,"class",value.getClass().getName()));
+                        }
+                        for(String id:List.of("camel_husk","parched","nautilus","zombie_nautilus","bogged","breeze","husk","drowned")){
+                            var type=((java.util.Optional<?>)lookup.invoke(null,"minecraft:"+id)).orElseThrow();
+                            if(!id.equals("husk") && !id.equals("drowned") &&
+                                    type!=((java.util.function.Supplier<?>)mcb.getField(id.toUpperCase(java.util.Locale.ROOT)).get(null)).get())
+                                throw new IllegalStateException("Conflicting registry handles "+id);
+                            Object sample=create.invoke(type,world);
+                            String cls=sample.getClass().getName();
+                            event("backport_entity",Map.of("id",id,"class",cls));
+                            if(!id.equals("husk") && !id.equals("drowned"))continue;
+                            var mob=sample.getClass();
+                            var finalizeSpawn=java.util.Arrays.stream(mob.getMethods()).filter(m->m.getName().equals("m_6518_") && m.getParameterCount()==5).findFirst().orElseThrow();
+                            String mount="";
+                            int tries=0;
+                            for(;tries<160 && mount.isEmpty();tries++){
+                                Object rider=create.invoke(type,world);
+                                mob.getMethod("m_6034_",double.class,double.class,double.class).invoke(rider,4.5,221.0,4.5);
+                                finalizeSpawn.invoke(rider,world,difficulty,natural,null,null);
+                                if(id.equals("drowned") && mob.getMethod("m_20202_").invoke(rider)==null){
+                                    Object trident=Class.forName("net.minecraft.world.item.Items",true,loader).getField("f_42713_").get(null);
+                                    var slot=Class.forName("net.minecraft.world.entity.EquipmentSlot",true,loader);
+                                    var stack=Class.forName("net.minecraft.world.item.ItemStack",true,loader);
+                                    mob.getMethod("m_8061_",slot,stack).invoke(rider,slot.getField("MAINHAND").get(null),
+                                        stack.getConstructor(Class.forName("net.minecraft.world.level.ItemLike",true,loader)).newInstance(trident));
+                                    mob.getMethod("vb$finalizeSpawn",finalizeSpawn.getParameterTypes()).invoke(rider,world,difficulty,natural,null,null);
+                                }
+                                Object vehicle=mob.getMethod("m_20202_").invoke(rider);
+                                if(vehicle!=null){
+                                    mount=vehicle.getClass().getName();
+                                    vehicle.getClass().getMethod("m_146870_").invoke(vehicle);
+                                }
+                                mob.getMethod("m_146870_").invoke(rider);
+                            }
+                            event("backport_spawn",Map.of("id",id,"attempts",tries,"mount",mount));
+                        }
+                    }catch(Throwable failure){
+                        while(failure.getCause()!=null)failure=failure.getCause();
+                        event("backport_failure",Map.of("error",failure.toString()));
+                        failure.printStackTrace();
+                    }
                     int books=cmd.applyAsInt("clear @p grotesque_steve:manualbook 0");
                     event("manualbooks",Map.of("count",books));
                     int distance=cmd.applyAsInt("locate structure minecraft:trial_chambers");

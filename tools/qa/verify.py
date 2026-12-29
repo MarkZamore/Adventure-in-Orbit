@@ -59,11 +59,40 @@ with zipfile.ZipFile(game/'mods/orbit-data-1.1.0.jar') as data:
     check('function' not in hello['rewards'],'start book')
     check(not any(f.endswith('/lang/en_us.json') for f in data.namelist()),'English overwritten')
     check('orbit/SceneBody.class' in data.namelist(),'missing model')
+# Shared data: ensure merged tags stay additive and duplicate smithing recipes agree.
+with zipfile.ZipFile(next((game/'mods').glob('MCB-*.jar'))) as modern, \
+     zipfile.ZipFile(next((game/'mods').glob('VanillaBackport-*.jar'))) as vanilla:
+    sharedData={}
+    for path in sorted(set(modern.namelist()) & set(vanilla.namelist())):
+        if not path.startswith('data/minecraft/') or not path.endswith('.json'):continue
+        kind=path.split('/')[2]
+        sharedData[kind]=sharedData.get(kind,0)+1
+        lhs,rhs=json.loads(modern.read(path)),json.loads(vanilla.read(path))
+        if kind=='tags':check(not lhs.get('replace') and not rhs.get('replace'),path)
+        if kind=='recipes':check(lhs==rhs,path)
 reports={}
 for label in ['readyru','readyen']:
     evidence=fixture/'evidence'/label
     log=(evidence/'latest.log').read_text(encoding='utf8',errors='replace')
     rows=[json.loads(line) for line in (evidence/'observations.jsonl').read_text().splitlines()]
+    check(not any(r['kind']=='backport_failure' for r in rows),'backport crash')
+    types={r['id']:r['class'] for r in rows if r['kind']=='backport_entity'}
+    items={r['id']:r['class'] for r in rows if r['kind']=='backport_item'}
+    rides={r['id']:r['mount'] for r in rows if r['kind']=='backport_spawn'}
+    weights={r['biome']:r['count'] for r in rows if r['kind']=='backport_biome'}
+    check(weights==dict(desert=1,ocean=1,cold_ocean=1,plains=1),weights)
+    shared=['camel_husk','parched','nautilus','zombie_nautilus']
+    check(all(types[k].startswith('com.blackgear.vanillabackport.') for k in shared),types)
+    check(all(types[k].startswith('com.moderncontentbackport.') for k in ('bogged','breeze')),types)
+    check(rides==dict(husk=types['camel_husk'],drowned=types['zombie_nautilus']),rides)
+    check(len(items)==10 and all(items[k.upper()+'_SPAWN_EGG'].endswith('SpawnEggItem') for k in shared),items)
+    check(all(v.startswith('com.blackgear.vanillabackport.') for k,v in items.items() if k.endswith('_ARMOR')),items)
+    check(items['IRON_SPEAR'].endswith('SpearItem'),items)
+    for name,count in [('ModEntities',4),('ModItems',9),('ModEvents',6),('client/ClientEvents',4)]:
+        check('Shared entities: com/moderncontentbackport/'+name+' changes='+str(count) in log,name)
+    hud=[{k:r[k] for k in ('scale','top','mapBottom')} for r in rows if r['kind']=='aura_map']
+    check([r['scale'] for r in hud]==[1,2,3,4,5,6,1] and hud[0]==hud[-1],hud)
+    check(all(r['mapBottom']>0 and r['top']>=r['mapBottom']+12 for r in hud),hud)
     check(any(row.get('playerPresent') and row['levelPresent'] and row['integratedServerPresent'] and row['screenClass']==None for row in rows),label)
     check(read(evidence/'exit.json')['exitCode']==0,'exit')
     check('Menu loop unavailable' not in log,'loop decoder')
@@ -107,7 +136,8 @@ for label in ['readyru','readyen']:
     check(len(positions)>=30 and max(positions)-min(positions)<0.01,'portrait '+str(positions[:4]))
     tilt=[float(n) for n in re.findall(r'\[OrbitQA\] portrait [^ ]+ [^ ]+ ([-0-9.Ee+]+)',log)]
     check(len(tilt)==len(positions) and max(tilt)-min(tilt)>0.0001,'no portrait tilt')
-    reports[label]=dict(menuLoopWrapped=("Menu loop wrapped after" in log if "Opening intro screen" in log else None),musicRestored=("Music level restored; gain=1.0" in log if "Opening intro screen" in log else None),introBackdrop=True,windowIconSizes=[16,32,48,128,256],portraitTiltMatrixRange=max(tilt)-min(tilt),portraitFrames=len(positions),portraitDelta=max(positions)-min(positions),
+    reports[label]=dict(backportTypes=types,backportItems=items,mounts=rides,spawnEntries=weights,auraLayout=hud,
+                        menuLoopWrapped=("Menu loop wrapped after" in log if "Opening intro screen" in log else None),musicRestored=("Music level restored; gain=1.0" in log if "Opening intro screen" in log else None),introBackdrop=True,windowIconSizes=[16,32,48,128,256],portraitTiltMatrixRange=max(tilt)-min(tilt),portraitFrames=len(positions),portraitDelta=max(positions)-min(positions),
                         boryaShared=True,auraMeshVertices=int(mesh[1]),guideCount=0,locale='ru_ru' if label=='readyru' else 'en_us',genes='SUB3',tone=2,hair=3,trialDistance=reward['distance'],heavyCoreDrop=True,crafterPlanks=4,directMenu=True,status='PASS',joined=True,exitCode=0,biomes=probes,
                         logSHA256=sha(evidence/'latest.log'),errors=sum('/ERROR]' in line for line in log.splitlines()))
 check(read(fixture/'evidence/readyen/launch-evidence.json')['world']=='OrbitQaReady','world')
@@ -127,7 +157,7 @@ check(all(counts.values()),counts)
 cats=read(world/'borya-world/companions.json')['companions']
 check(len(cats)==1 and cats[0]['memory']['ui.lang']=='ru','Borya language')
 check(any(read(f).get('grotesque_steve:grotesque_hello',{}).get('done') for f in (world/'advancements').glob('*.json')),'hello')
-result=dict(menuMixerVolume=float(mixer[1]),defaultPresetBindings=len(preset),boryaOwners=len({cat['owner'] for cat in cats}),boryaLanguage='ru',version='1.20.1',forge='47.4.29',java='17.0.20.1',payload=len(files),
+result=dict(sharedMinecraftData=sharedData,menuMixerVolume=float(mixer[1]),defaultPresetBindings=len(preset),boryaOwners=len({cat['owner'] for cat in cats}),boryaLanguage='ru',version='1.20.1',forge='47.4.29',java='17.0.20.1',payload=len(files),
     loaded=len(read(root/'library/loaded-mods.json')['mods']),distributionSHA256=sha(root/'tools/distribution-lock.json'),
     levelBeforeReentry=(work/'level-hash.txt').read_text().strip().lower(),levelAfterReentry=sha(world/'level.dat'),
     lifecycle=reports,chunksWithIdentifier=counts,skinAndSteamGuest='NOT RUN',steamApiInit='FAIL: Steam client unavailable',

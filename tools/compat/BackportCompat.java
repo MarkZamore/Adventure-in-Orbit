@@ -87,7 +87,8 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
         list.add(new MethodInsnNode(INVOKEVIRTUAL,"net/minecraft/client/gui/GuiGraphics","m_280168_","()L"+owner+";",false));
         if(action.equals("m_252880_")){
             list.add(new InsnNode(FCONST_0));
-            list.add(new LdcInsnNode(90f));
+            list.add(new MethodInsnNode(INVOKESTATIC,"orbit/OrbitData","minimapOffset","()I",false));
+            list.add(new InsnNode(I2F));
             list.add(new InsnNode(FCONST_0));
             list.add(new MethodInsnNode(INVOKEVIRTUAL,owner,action,"(FFF)V",false));
         }else list.add(new MethodInsnNode(INVOKEVIRTUAL,owner,action,"()V",false));
@@ -139,8 +140,83 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
           && pinned("VanillaBackport-forge-1.20.1-1.2.2.jar","d009a371a86a2d0cd48a64739035213ab24e35ad67e0fa0b7b46550b930bffb5"))
             agent.addTransformer(new BackportCompat());
     }
+    private static final String MCB="com/moderncontentbackport/";
+    private static final String TYPES=MCB+"ModEntities";
+    private static final java.util.Set<String> mounts=java.util.Set.of(
+            "camel_husk","parched","nautilus","zombie_nautilus");
+
+    private static final String ITEMS=MCB+"ModItems";
+    private static final java.util.Set<String> mountItems=java.util.Set.of(
+            "camel_husk_spawn_egg","parched_spawn_egg","nautilus_spawn_egg","zombie_nautilus_spawn_egg",
+            "copper_nautilus_armor","iron_nautilus_armor","golden_nautilus_armor",
+            "diamond_nautilus_armor","netherite_nautilus_armor");
+
+    // Both mods register the same four minecraft: keys. Keep VB's factories and let
+    // MCB reference the canonical types, eggs and armor via Forge registry handles.
+    private static byte[] sharedTypes(String name,byte[] data){
+        ClassNode node=new ClassNode();
+        new ClassReader(data).accept(node,0);
+        int changes=0;
+        boolean items=name.equals(ITEMS);
+        for(MethodNode m:node.methods){
+            if((items || name.equals(TYPES)) && m.name.equals("<clinit>")){
+                for(AbstractInsnNode op:m.instructions.toArray()){
+                    if(!(op instanceof LdcInsnNode key) || !(items?mountItems:mounts).contains(key.cst))continue;
+                    if(!(op.getPrevious() instanceof FieldInsnNode field) || !field.name.equals(items?"ITEMS":"ENTITIES")
+                            || !(op.getNext() instanceof InvokeDynamicInsnNode factory)
+                            || !(factory.getNext() instanceof MethodInsnNode call) || !call.name.equals("register"))continue;
+                    String loc="net/minecraft/resources/ResourceLocation";
+                    String forge="net/minecraftforge/registries/";
+                    InsnList lookup=new InsnList();
+                    lookup.add(new TypeInsnNode(NEW,loc));
+                    lookup.add(new InsnNode(DUP));
+                    lookup.add(new LdcInsnNode("minecraft:"+key.cst));
+                    lookup.add(new MethodInsnNode(INVOKESPECIAL,loc,"<init>","(Ljava/lang/String;)V",false));
+                    lookup.add(new FieldInsnNode(GETSTATIC,forge+"ForgeRegistries",items?"ITEMS":"ENTITY_TYPES","L"+forge+"IForgeRegistry;"));
+                    lookup.add(new MethodInsnNode(INVOKESTATIC,forge+"RegistryObject","create",
+                            "(L"+loc+";L"+forge+"IForgeRegistry;)L"+forge+"RegistryObject;",false));
+                    m.instructions.insertBefore(field,lookup);
+                    for(AbstractInsnNode n:new AbstractInsnNode[]{field,key,factory,call})m.instructions.remove(n);
+                    changes++;
+                }
+            }
+            String target=switch(m.name){
+                case "registerAttributes" -> "put";
+                case "registerSpawnPlacement" -> "register";
+                case "registerRenderers" -> "registerEntityRenderer";
+                default -> null;
+            };
+            if(target==null)continue;
+            // Skip only the standalone event calls for shared types. In particular,
+            // never bind an MCB renderer or attribute set to a VB entity.
+            for(AbstractInsnNode op:m.instructions.toArray()){
+                if(!(op instanceof FieldInsnNode field) || !field.owner.equals(TYPES)
+                        || !mounts.contains(field.name.toLowerCase(java.util.Locale.ROOT)))continue;
+                AbstractInsnNode first=op.getPrevious(),end=op;
+                if(!(first instanceof VarInsnNode arg) || arg.var!=0 || arg.getOpcode()!=ALOAD)return null;
+                while(end!=null && end.getOpcode()>=0 &&
+                        !(end instanceof MethodInsnNode call && call.name.equals(target)
+                          && call.owner.startsWith("net/minecraftforge/")))end=end.getNext();
+                if(end==null || end.getOpcode()<0)return null;
+                while(first!=end){
+                    AbstractInsnNode next=first.getNext();
+                    m.instructions.remove(first);
+                    first=next;
+                }
+                m.instructions.remove(end);
+                changes++;
+            }
+        }
+        if(changes!=(items?9:name.equals(MCB+"ModEvents")?6:4))return null;
+        ClassWriter out=new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        node.accept(out);
+        System.out.println("[Orbit] Shared entities: "+name+" changes="+changes);
+        return out.toByteArray();
+    }
     public byte[] transform(ClassLoader loader,String name,Class<?> type,ProtectionDomain domain,byte[] data) {
         if(name==null)return null;
+        if(name.equals(TYPES) || name.equals(ITEMS) || name.equals(MCB+"ModEvents") || name.equals(MCB+"client/ClientEvents"))
+            return sharedTypes(name,data);
         if(customize && (name.equals("com/aurafarm/mod/client/HudLayout$Frame") || name.equals("com/aurafarm/mod/client/Hud"))){
             ClassNode node=new ClassNode();
             new ClassReader(data).accept(node,0);
@@ -149,7 +225,11 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
                 for(AbstractInsnNode n:code.toArray()){
                     if(m.name.equals("<init>") && n instanceof FieldInsnNode field && field.getOpcode()==PUTFIELD
                         && (field.name.equals("rightY") || field.name.equals("leftY")))
-                        code.set(n.getPrevious(),new IntInsnNode(BIPUSH,field.name.equals("rightY")?72:96));
+                        if(field.name.equals("rightY"))code.set(n.getPrevious(),new IntInsnNode(BIPUSH,72));
+                        else{
+                            code.insertBefore(n,new MethodInsnNode(INVOKESTATIC,"orbit/OrbitData","minimapOffset","()I",false));
+                            code.insertBefore(n,new InsnNode(IADD));
+                        }
                     if(!m.name.equals("core"))continue;
                     if(n instanceof VarInsnNode v && v.var==1 && v.getOpcode()==ASTORE){
                         InsnList begin=new InsnList();
@@ -158,7 +238,7 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
                         code.insert(n,begin);
                     }
                     if(n instanceof MethodInsnNode call && call.name.equals("leftFrom")){
-                        code.insertBefore(n,new IntInsnNode(BIPUSH,90));
+                        code.insertBefore(n,new MethodInsnNode(INVOKESTATIC,"orbit/OrbitData","minimapOffset","()I",false));
                         code.insertBefore(n,new InsnNode(IADD));
                         InsnList end=new InsnList();
                         pose(end,"m_85849_");
@@ -425,7 +505,7 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
             LabelNode normal=new LabelNode();
             
             code.add(new VarInsnNode(ALOAD,2));
-            code.add(new LdcInsnNode("com[.]moderncontentbackport[.]mixin[.]((MobCopper|ZombieSpear|ZombifiedPiglinSpear|PiglinSpear)Equipment|ZombieHorse|SquidBaby|SquidRendererBaby|GlowSquidRendererBaby)Mixin"));
+            code.add(new LdcInsnNode("com[.]moderncontentbackport[.]mixin[.]((MobCopper|ZombieSpear|ZombifiedPiglinSpear|PiglinSpear)Equipment|HuskCaravan|DrownedNautilusJockey|ZombieHorse|SquidBaby|SquidRendererBaby|GlowSquidRendererBaby)Mixin"));
             code.add(new MethodInsnNode(INVOKEVIRTUAL,"java/lang/String","matches","(Ljava/lang/String;)Z",false));
             code.add(new JumpInsnNode(IFEQ,normal));
             code.add(new InsnNode(ICONST_0));

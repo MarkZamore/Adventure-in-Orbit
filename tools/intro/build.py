@@ -12,7 +12,7 @@ cp=sorted(f for f in args.libraries.rglob('*.jar') if
           ('1.20.1-47.4.29' in f.name or f.name in ('eventbus-6.0.5.jar','mergetool-1.1.5-api.jar',
           'brigadier-1.1.8.jar','guava-31.1-jre.jar','gson-2.10.jar','joml-1.10.5.jar','annotations-24.0.1.jar','fastutil-8.5.9.jar')))
 args.work.mkdir(exist_ok=True,parents=True)
-for pattern in ('NeoJenny*jar','AuraFarm*jar','geckolib*jar','borya-forge*jar'):
+for pattern in ('xaerominimap-*.jar','NeoJenny*jar','AuraFarm*jar','geckolib*jar','borya-forge*jar'):
     cp.append(next(args.jar.parent.glob(pattern)))
 cp.append(next(args.libraries.rglob('client-1.20.1-*-srg.jar')))
 subprocess.run([Path(os.environ['JAVA_HOME'])/'bin/javac.exe','--release','17','-encoding','UTF-8',
@@ -58,6 +58,12 @@ versionRange="[0,)"
 ordering="AFTER"
 side="BOTH"
 [[dependencies.orbitdata]]
+modId="moderncontentbackport"
+mandatory=true
+versionRange="[3.2.2]"
+ordering="AFTER"
+side="BOTH"
+[[dependencies.orbitdata]]
 modId="terralith"
 mandatory=true
 versionRange="[0,)"
@@ -68,6 +74,10 @@ side="BOTH"
 'orbit/MenuLoop.class':(args.work/'orbit/MenuLoop.class').read_bytes(),
 'orbit/SceneBody.class':(args.work/'orbit/SceneBody.class').read_bytes(),
 'orbit/OrbitData.class':(args.work/'orbit/OrbitData.class').read_bytes()}
+# Vanilla Backport already inserts these biome spawns. MCB's entity switches
+# do not remove its separate forge:add_spawns data files.
+for rule in ('nautilus_spawns_cold','nautilus_spawns_temperate','parched_spawns','zombie_horse_spawns'):
+    entries[f'data/minecraft/forge/biome_modifier/{rule}.json']=b'{"type":"forge:none"}'
 entries['data/terralith/functions/toast.mcfunction']=b'# Welcome message disabled\n'
 # Some parallel worldgen calls run outside MTI's thread-local pool alias context.
 # A resolved alias still selects MTI's original single-mob templates.

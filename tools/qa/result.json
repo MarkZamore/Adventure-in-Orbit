@@ -1,4 +1,10 @@
 {
+  "sharedMinecraftData": {
+    "advancements": 1,
+    "loot_tables": 4,
+    "recipes": 3,
+    "tags": 28
+  },
   "menuMixerVolume": 0.4,
   "defaultPresetBindings": 14,
   "boryaOwners": 1,
@@ -8,11 +14,80 @@
   "java": "17.0.20.1",
   "payload": 116,
   "loaded": 128,
-  "distributionSHA256": "36c9ef74f054a22739e7ba5ed382d9cf907a264827ca5166d6a82d43459cbfb0",
-  "levelBeforeReentry": "599e8420aaa15773bb2e5172c7f26b09f97be066b310734384ff9484705d53ac",
-  "levelAfterReentry": "410a39a3e53855af679e6d5d58d0dba06734ea05c9076d9b4b80ae30f9a26fb5",
+  "distributionSHA256": "50f9d2292d04b145829fefda0d3c8882a2d8c2febcb041595147521cfba7afc1",
+  "levelBeforeReentry": "10198c7f3b558136a5610f4a8301b71d3143c4ef9357245299c3594b7c373163",
+  "levelAfterReentry": "32499b67f6bf4faeb96ffe59bc78e11f5323d2fc1aab13ad6d11e0d32d56432e",
   "lifecycle": {
     "readyru": {
+      "backportTypes": {
+        "camel_husk": "com.blackgear.vanillabackport.common.level.entities.mob.animal.camel.CamelHusk",
+        "parched": "com.blackgear.vanillabackport.common.level.entities.mob.monster.skeleton.Parched",
+        "nautilus": "com.blackgear.vanillabackport.common.level.entities.mob.animal.nautilus.Nautilus",
+        "zombie_nautilus": "com.blackgear.vanillabackport.common.level.entities.mob.animal.nautilus.ZombieNautilus",
+        "bogged": "com.moderncontentbackport.entity.BoggedEntity",
+        "breeze": "com.moderncontentbackport.entity.breeze.BreezeEntity",
+        "husk": "net.minecraft.world.entity.monster.Husk",
+        "drowned": "net.minecraft.world.entity.monster.Drowned"
+      },
+      "backportItems": {
+        "CAMEL_HUSK_SPAWN_EGG": "net.minecraftforge.common.ForgeSpawnEggItem",
+        "PARCHED_SPAWN_EGG": "net.minecraftforge.common.ForgeSpawnEggItem",
+        "NAUTILUS_SPAWN_EGG": "net.minecraftforge.common.ForgeSpawnEggItem",
+        "ZOMBIE_NAUTILUS_SPAWN_EGG": "net.minecraftforge.common.ForgeSpawnEggItem",
+        "COPPER_NAUTILUS_ARMOR": "com.blackgear.vanillabackport.common.level.items.NautilusArmorItem",
+        "IRON_NAUTILUS_ARMOR": "com.blackgear.vanillabackport.common.level.items.NautilusArmorItem",
+        "GOLDEN_NAUTILUS_ARMOR": "com.blackgear.vanillabackport.common.level.items.NautilusArmorItem",
+        "DIAMOND_NAUTILUS_ARMOR": "com.blackgear.vanillabackport.common.level.items.NautilusArmorItem",
+        "NETHERITE_NAUTILUS_ARMOR": "com.blackgear.vanillabackport.common.registries.items.ModItems$2",
+        "IRON_SPEAR": "com.moderncontentbackport.item.SpearItem"
+      },
+      "mounts": {
+        "husk": "com.blackgear.vanillabackport.common.level.entities.mob.animal.camel.CamelHusk",
+        "drowned": "com.blackgear.vanillabackport.common.level.entities.mob.animal.nautilus.ZombieNautilus"
+      },
+      "spawnEntries": {
+        "desert": 1,
+        "ocean": 1,
+        "cold_ocean": 1,
+        "plains": 1
+      },
+      "auraLayout": [
+        {
+          "scale": 1,
+          "top": 184,
+          "mapBottom": 166
+        },
+        {
+          "scale": 2,
+          "top": 101,
+          "mapBottom": 83
+        },
+        {
+          "scale": 3,
+          "top": 74,
+          "mapBottom": 55
+        },
+        {
+          "scale": 4,
+          "top": 60,
+          "mapBottom": 41
+        },
+        {
+          "scale": 5,
+          "top": 52,
+          "mapBottom": 33
+        },
+        {
+          "scale": 6,
+          "top": 46,
+          "mapBottom": 27
+        },
+        {
+          "scale": 1,
+          "top": 184,
+          "mapBottom": 166
+        }
+      ],
       "menuLoopWrapped": true,
       "musicRestored": true,
       "introBackdrop": true,
@@ -23,7 +98,7 @@
         128,
         256
       ],
-      "portraitTiltMatrixRange": 0.65184669,
+      "portraitTiltMatrixRange": 0.12289499799999999,
       "portraitFrames": 240,
       "portraitDelta": 0.0,
       "boryaShared": true,
@@ -46,10 +121,79 @@
         "minecraft:pale_garden": "(BlockPos{x=1296, y=64, z=-1152}",
         "minecraft:sulfur_caves": "(BlockPos{x=-1392, y=0, z=672}"
       },
-      "logSHA256": "f8b45bb33041d749f9042296da21af67561ce4d61bf2ccdc5fbfeb13905c3f6f",
-      "errors": 5
+      "logSHA256": "a34540a484e931c23278c863df504ed3f343f357ae313585196598a9f58fecc4",
+      "errors": 4
     },
     "readyen": {
+      "backportTypes": {
+        "camel_husk": "com.blackgear.vanillabackport.common.level.entities.mob.animal.camel.CamelHusk",
+        "parched": "com.blackgear.vanillabackport.common.level.entities.mob.monster.skeleton.Parched",
+        "nautilus": "com.blackgear.vanillabackport.common.level.entities.mob.animal.nautilus.Nautilus",
+        "zombie_nautilus": "com.blackgear.vanillabackport.common.level.entities.mob.animal.nautilus.ZombieNautilus",
+        "bogged": "com.moderncontentbackport.entity.BoggedEntity",
+        "breeze": "com.moderncontentbackport.entity.breeze.BreezeEntity",
+        "husk": "net.minecraft.world.entity.monster.Husk",
+        "drowned": "net.minecraft.world.entity.monster.Drowned"
+      },
+      "backportItems": {
+        "CAMEL_HUSK_SPAWN_EGG": "net.minecraftforge.common.ForgeSpawnEggItem",
+        "PARCHED_SPAWN_EGG": "net.minecraftforge.common.ForgeSpawnEggItem",
+        "NAUTILUS_SPAWN_EGG": "net.minecraftforge.common.ForgeSpawnEggItem",
+        "ZOMBIE_NAUTILUS_SPAWN_EGG": "net.minecraftforge.common.ForgeSpawnEggItem",
+        "COPPER_NAUTILUS_ARMOR": "com.blackgear.vanillabackport.common.level.items.NautilusArmorItem",
+        "IRON_NAUTILUS_ARMOR": "com.blackgear.vanillabackport.common.level.items.NautilusArmorItem",
+        "GOLDEN_NAUTILUS_ARMOR": "com.blackgear.vanillabackport.common.level.items.NautilusArmorItem",
+        "DIAMOND_NAUTILUS_ARMOR": "com.blackgear.vanillabackport.common.level.items.NautilusArmorItem",
+        "NETHERITE_NAUTILUS_ARMOR": "com.blackgear.vanillabackport.common.registries.items.ModItems$2",
+        "IRON_SPEAR": "com.moderncontentbackport.item.SpearItem"
+      },
+      "mounts": {
+        "husk": "com.blackgear.vanillabackport.common.level.entities.mob.animal.camel.CamelHusk",
+        "drowned": "com.blackgear.vanillabackport.common.level.entities.mob.animal.nautilus.ZombieNautilus"
+      },
+      "spawnEntries": {
+        "desert": 1,
+        "ocean": 1,
+        "cold_ocean": 1,
+        "plains": 1
+      },
+      "auraLayout": [
+        {
+          "scale": 1,
+          "top": 184,
+          "mapBottom": 166
+        },
+        {
+          "scale": 2,
+          "top": 101,
+          "mapBottom": 83
+        },
+        {
+          "scale": 3,
+          "top": 74,
+          "mapBottom": 55
+        },
+        {
+          "scale": 4,
+          "top": 60,
+          "mapBottom": 41
+        },
+        {
+          "scale": 5,
+          "top": 52,
+          "mapBottom": 33
+        },
+        {
+          "scale": 6,
+          "top": 46,
+          "mapBottom": 27
+        },
+        {
+          "scale": 1,
+          "top": 184,
+          "mapBottom": 166
+        }
+      ],
       "menuLoopWrapped": null,
       "musicRestored": null,
       "introBackdrop": true,
@@ -60,7 +204,7 @@
         128,
         256
       ],
-      "portraitTiltMatrixRange": 0.131570538,
+      "portraitTiltMatrixRange": 0.128395028,
       "portraitFrames": 240,
       "portraitDelta": 0.0,
       "boryaShared": true,
@@ -83,16 +227,16 @@
         "minecraft:pale_garden": "(BlockPos{x=1296, y=64, z=-1152}",
         "minecraft:sulfur_caves": "(BlockPos{x=-1392, y=0, z=672}"
       },
-      "logSHA256": "27d304ce6d00453abfac2f4854d9c914d79e396007911d3afb75a9c12c0d32cd",
-      "errors": 6
+      "logSHA256": "9218a4d1c32e3e08a9511dd792f9d29faeca911942dddb38143530a2a9b220d1",
+      "errors": 4
     }
   },
   "chunksWithIdentifier": {
-    "minecraft:ice_caves": 649,
-    "minecraft:icicle": 165,
-    "minecraft:brittle_ice": 44,
+    "minecraft:ice_caves": 614,
+    "minecraft:icicle": 141,
+    "minecraft:brittle_ice": 40,
     "minecraft:dappled_forest": 114,
-    "minecraft:poplar_log": 40
+    "minecraft:poplar_log": 42
   },
   "skinAndSteamGuest": "NOT RUN",
   "steamApiInit": "FAIL: Steam client unavailable",
