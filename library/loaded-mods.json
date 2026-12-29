@@ -5,7 +5,7 @@
     "type": "forge",
     "version": "47.4.29"
   },
-  "upstreamLockSha256": "50f9d2292d04b145829fefda0d3c8882a2d8c2febcb041595147521cfba7afc1",
+  "upstreamLockSha256": "33a066a5b87cf21ecfb84a1302f91438ec86abcbb35360600f217880f5e39fb4",
   "sourceJars": {
     "mods/advancednetherite-forge-2.1.3-1.20.1.jar": "ed5098d62b7af9205b2b326a96fd8c02c99a77c6a35dad641a7ecfaaccaa66ff",
     "mods/AdvancementPlaques-1.20.1-forge-1.6.9.jar": "537f84f1153369d61878965846a8ead7c5eae3a6ad917b04c02521ad76182ad2",

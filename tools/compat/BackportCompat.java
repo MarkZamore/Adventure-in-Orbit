@@ -260,6 +260,14 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
             boolean login=name.equals("net/mde/grotesquesteve/procedures/GrotesqueMessageProcedure");
             int hooks=0;
             for(MethodNode m:node.methods)for(AbstractInsnNode n:m.instructions.toArray()){
+                if(login && n instanceof MethodInsnNode hint && hint.owner.equals("net/minecraft/world/entity/player/Player")
+                        && hint.name.equals("m_5661_") && hint.desc.equals("(Lnet/minecraft/network/chat/Component;Z)V")){
+                    // Only the startup action bar in GrotesqueMessageProcedure. Keep both key handlers.
+                    m.instructions.insertBefore(n,new InsnNode(POP2));
+                    m.instructions.set(n,new InsnNode(POP));
+                    hooks++;
+                    changed=true;
+                }
                 if(login && n instanceof MethodInsnNode sound && sound.owner.equals("net/minecraft/world/level/Level")
                        && (sound.name.equals("m_5594_") || sound.name.equals("m_7785_"))){
                     var args=Type.getArgumentTypes(sound.desc);

@@ -108,6 +108,8 @@ for label in ['readyru','readyen']:
     check(all(Path(k).name in log for k in files if k.startswith('resourcepacks/')),'animation resources')
     check((evidence/'native-mods.tsv').read_bytes()==(fixture/'evidence/readyru/native-mods.tsv').read_bytes(),'actual mods changed')
     keys=(evidence/'bindings.txt').read_text().splitlines()
+    check("key_key.grotesque_steve.configbutton:key.keyboard.u" in keys and
+          "key_key.grotesque_steve.open_manual:key.keyboard.f8" in keys, "Grotesque Steve shortcuts")
     for key in (root/'launcher/controls-preset.txt').read_text().splitlines():
         check(key in keys,key)
     probes={r['biome']:r['result'].split('}')[0]+'}' for r in rows if r['kind']=='biome_probe' and r['result']!='null'}
@@ -122,7 +124,7 @@ for label in ['readyru','readyen']:
     check(reward['distance']>0 and reward['cores']>0, reward)
     check(any(r['kind']=='crafter_output' and r['success']>0 for r in rows), "crafting")
     check(any(row['kind']=='manualbooks' and row['count']==0 for row in rows),'guide')
-    check('GrotesqueMessageProcedure hooks=4' in log and 'CompanionRenderer hooks=2' in log,'mod hooks')
+    check('GrotesqueMessageProcedure hooks=5' in log and 'CompanionRenderer hooks=2' in log,'mod hooks')
     check('HUD spacing com/aurafarm/mod/client/HudLayout$Frame' in log,'HUD')
     phrase='Пойдём в другое место / §4УБИРАЙСЯ.' if label=='readyru' else 'Lets go somewhere else / §4GET OUT.'
     check('[OrbitQA] localized '+phrase in log,phrase)
