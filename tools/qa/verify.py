@@ -113,6 +113,9 @@ for label in ['readyru','readyen']:
     keys=(evidence/'bindings.txt').read_text().splitlines()
     assigned=[k.partition(':')[2] for k in keys if ':key.keyboard.' in k and not k.endswith('.unknown')]
     check(len(assigned)==len(set(assigned)), 'duplicate keyboard chord')
+    phone=next(row for row in rows if row['kind']=='phone_controls')
+    controls={k:phone[k] for k in ('empty','baseline','cancel','home','wheel','swipe')}
+    check(all(controls.values()) and 'Aura Farm empty reel button guard' in log,controls)
     party=next(row for row in rows if row['kind']=='party_test')
     check(party['guest'] and party['next'] and party['total']==100 and party['added']==2000,party)
     bones=[r['class'] for r in rows if r['kind']=='player_bone']
@@ -161,7 +164,7 @@ for label in ['readyru','readyen']:
     check(len(tilt)==len(positions) and max(tilt)-min(tilt)>0.0001,'no portrait tilt')
     reports[label]=dict(backportTypes=types,backportItems=items,mounts=rides,spawnEntries=weights,auraLayout=hud,
                         menuLoopWrapped=("Menu loop wrapped after" in log if "Opening intro screen" in log else None),musicRestored=("Music level restored; gain=1.0" in log if "Opening intro screen" in log else None),introBackdrop=True,windowIconSizes=[16,32,48,128,256],portraitTiltMatrixRange=max(tilt)-min(tilt),portraitFrames=len(positions),portraitDelta=max(positions)-min(positions),
-                        party=party,respawnHeight=221,villages=len(villages),sites=sites,keyboardChords=len(assigned),playerBones=bones,boryaShared=True,auraMeshVertices=int(mesh[1]),guideCount=0,locale='ru_ru' if label=='readyru' else 'en_us',genes='SUB3',tone=2,hair=3,trialDistance=reward['distance'],heavyCoreDrop=True,crafterPlanks=4,directMenu=True,status='PASS',joined=True,exitCode=0,biomes=probes,
+                        phone=controls,party=party,respawnHeight=221,villages=len(villages),sites=sites,keyboardChords=len(assigned),playerBones=bones,boryaShared=True,auraMeshVertices=int(mesh[1]),guideCount=0,locale='ru_ru' if label=='readyru' else 'en_us',genes='SUB3',tone=2,hair=3,trialDistance=reward['distance'],heavyCoreDrop=True,crafterPlanks=4,directMenu=True,status='PASS',joined=True,exitCode=0,biomes=probes,
                         logSHA256=sha(evidence/'latest.log'),errors=sum('/ERROR]' in line for line in log.splitlines()))
 check(read(fixture/'evidence/readyen/launch-evidence.json')['world']=='OrbitQaReady','world')
 check((world/'level.dat').is_file() and list((world/'playerdata').glob('*.dat')),'player')

@@ -351,8 +351,37 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
         System.out.println("[Orbit] Aura Farm village hooks on Lithostitched");
         return writer.toByteArray();
     }
+    // Empty REELS defers button activation to mouseReleased. Per-frame cleanup
+    // must not run resetSwipe() when there is no player to release.
+    private static byte[] phoneButtons(String name,byte[] data){
+        ClassNode node=new ClassNode();
+        new ClassReader(data).accept(node,0);
+        int changed=0;
+        for(MethodNode m:node.methods)if(m.name.equals("drawPage")){
+            for(var op:m.instructions.toArray()){
+                if(!(op instanceof MethodInsnNode call) || !call.owner.equals(name)
+                    || !call.name.equals("releaseClip") || !call.desc.equals("()V"))continue;
+                if(!(op.getPrevious() instanceof VarInsnNode self) || self.getOpcode()!=ALOAD || self.var!=0
+                    || !(self.getPrevious() instanceof JumpInsnNode branch) || branch.getOpcode()!=IFNE
+                    || branch.label!=op.getNext())throw new IllegalStateException("Unexpected phone draw guard");
+                InsnList guard=new InsnList();
+                guard.add(new VarInsnNode(ALOAD,0));
+                guard.add(new FieldInsnNode(GETFIELD,name,"player","Lcom/aurafarm/mod/recording/client/PhoneReel;"));
+                guard.add(new JumpInsnNode(IFNULL,branch.label));
+                m.instructions.insertBefore(self,guard);
+                changed++;
+            }
+        }
+        if(changed!=1)throw new IllegalStateException("Phone draw hooks: "+changed);
+        ClassWriter writer=new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        node.accept(writer);
+        System.out.println("[Orbit] Aura Farm empty reel button guard");
+        return writer.toByteArray();
+    }
     public byte[] transform(ClassLoader loader,String name,Class<?> type,ProtectionDomain domain,byte[] data) {
         if(name==null)return null;
+        if(customize && name.equals("com/aurafarm/mod/phone/PhoneScreen"))
+            return phoneButtons(name,data);
         if(customize && litho && name.equals("dev/worldgen/lithostitched/worldgen/structure/AlternateJigsawGenerator$StructurePoolGenerator"))
             return villagePools(name,data);
         if(party && (name.equals(STORY+"Story") || name.equals(STORY+"Eventos"))

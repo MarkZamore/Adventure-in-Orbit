@@ -5,7 +5,7 @@
     "recipes": 3,
     "tags": 28
   },
-  "menuMixerVolume": 0.4,
+  "menuMixerVolume": 1.0,
   "defaultPresetBindings": 44,
   "boryaOwners": 1,
   "boryaLanguage": "ru",
@@ -14,9 +14,9 @@
   "java": "17.0.20.1",
   "payload": 116,
   "loaded": 128,
-  "distributionSHA256": "c4f0d4c6796eb49a2f9539b63c2b6f7d0ca4a171e82e17289400cdce15c1f576",
-  "levelBeforeReentry": "f0cb20f0e54caa73a5f0bd11d4b1db8d43a0b8eccb2d41343b673c87d10fb5fc",
-  "levelAfterReentry": "5d59eb3f4f1002e1cef4935d152a0fb717a4f7db896a7257f4a746be5c22c85f",
+  "distributionSHA256": "cddeae8b8a3dbd62714ce2b1bcc1b7b0c94367c4dd360b860c076ea0d4491c28",
+  "levelBeforeReentry": "93814c4555a6eea6e7194ea1c5b21cfd6325e831d1401c16c948b6d7569683d7",
+  "levelAfterReentry": "e5038f255567d850e452d3a195ccb1d0043e65496250e41cbad487c459f8b7e6",
   "lifecycle": {
     "readyru": {
       "backportTypes": {
@@ -98,16 +98,24 @@
         128,
         256
       ],
-      "portraitTiltMatrixRange": 0.11880631,
+      "portraitTiltMatrixRange": 0.11880537199999999,
       "portraitFrames": 240,
       "portraitDelta": 0.0,
+      "phone": {
+        "empty": true,
+        "baseline": true,
+        "cancel": true,
+        "home": true,
+        "wheel": true,
+        "swipe": true
+      },
       "party": {
         "kind": "party_test",
-        "utc": "2026-12-29T15:15:13.668578200Z",
+        "utc": "2026-12-29T20:14:11.323363100Z",
+        "added": 2000,
         "guest": true,
         "total": 100,
-        "next": true,
-        "added": 2000
+        "next": true
       },
       "respawnHeight": 221,
       "villages": 25,
@@ -144,8 +152,8 @@
         "minecraft:pale_garden": "(BlockPos{x=1296, y=64, z=-1152}",
         "minecraft:sulfur_caves": "(BlockPos{x=-1392, y=0, z=672}"
       },
-      "logSHA256": "65a417d19f2459d056a15c24f6d1dff3e118f15c593bff517a23bfb5adcd25aa",
-      "errors": 6
+      "logSHA256": "1b6897e572f3f3d290791330f99b4804ecada241524f2d01483d873a8abf7d42",
+      "errors": 7
     },
     "readyen": {
       "backportTypes": {
@@ -227,16 +235,24 @@
         128,
         256
       ],
-      "portraitTiltMatrixRange": 0.118810884,
+      "portraitTiltMatrixRange": 0.118804337,
       "portraitFrames": 240,
       "portraitDelta": 0.0,
+      "phone": {
+        "empty": true,
+        "baseline": true,
+        "cancel": true,
+        "home": true,
+        "wheel": true,
+        "swipe": true
+      },
       "party": {
         "kind": "party_test",
-        "utc": "2026-12-29T15:17:48.490458500Z",
+        "utc": "2026-12-29T20:17:37.230044400Z",
+        "added": 2000,
         "next": true,
         "total": 100,
-        "guest": true,
-        "added": 2000
+        "guest": true
       },
       "respawnHeight": 221,
       "villages": 25,
@@ -273,14 +289,14 @@
         "minecraft:pale_garden": "(BlockPos{x=1296, y=64, z=-1152}",
         "minecraft:sulfur_caves": "(BlockPos{x=-1392, y=0, z=672}"
       },
-      "logSHA256": "d751014a4e956fb49ef595c25f6b72d6de9e3d6e749b6a8affd17b6214554c4d",
-      "errors": 6
+      "logSHA256": "e61b5e4848ab8b21369a729ce46e574bd06569cad233598156259e38c74dd7eb",
+      "errors": 5
     }
   },
   "chunksWithIdentifier": {
-    "minecraft:ice_caves": 614,
-    "minecraft:icicle": 141,
-    "minecraft:brittle_ice": 39,
+    "minecraft:ice_caves": 631,
+    "minecraft:icicle": 164,
+    "minecraft:brittle_ice": 46,
     "minecraft:dappled_forest": 114,
     "minecraft:poplar_log": 41
   },

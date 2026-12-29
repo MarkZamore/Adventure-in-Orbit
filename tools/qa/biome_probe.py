@@ -39,6 +39,67 @@ src=src.replace(anchor,anchor+'''
         if (player != null && server != null && level != null && screen == null && (!located || nextProbe>0 && --nextProbe==0)) {
             boolean second=located; located = true;
             if(!second)try{
+                var loader=mc.getClassLoader();
+                var phone=Class.forName("com.aurafarm.mod.phone.PhoneScreen",true,loader);
+                var ctor=phone.getDeclaredConstructor(int.class);
+                ctor.setAccessible(true);
+                Object test=ctor.newInstance(-1);
+                phone.getMethod("m_6575_",mc,int.class,int.class).invoke(test,client,480,300);
+                var page=phone.getDeclaredField("page");page.setAccessible(true);
+                var reels=page.getType().getDeclaredField("REELS");reels.setAccessible(true);
+                page.set(test,reels.get(null));
+                var buffers=mc.getMethod("m_91269_").invoke(client);
+                var source=buffers.getClass().getMethod("m_110104_").invoke(buffers);
+                var graphics=Class.forName("net.minecraft.client.gui.GuiGraphics",true,loader);
+                Object drawing=graphics.getConstructor(mc,buffers.getClass().getMethod("m_110104_").getReturnType()).newInstance(client,source);
+                var render=phone.getMethod("m_88315_",graphics,int.class,int.class,float.class);
+                var down=phone.getMethod("m_6375_",double.class,double.class,int.class);
+                var up=phone.getMethod("m_6348_",double.class,double.class,int.class);
+                var drag=phone.getMethod("m_7979_",double.class,double.class,int.class,double.class,double.class);
+                var wheel=phone.getMethod("m_6050_",double.class,double.class,double.class);
+                var fields=new java.util.HashMap<String,java.lang.reflect.Field>();
+                for(Class<?> type:List.of(phone,phone.getSuperclass()))
+                    for(var f:type.getDeclaredFields()){f.setAccessible(true);fields.put(f.getName(),f);}
+                double x=fields.get("scrX").getInt(test)+12.0,y=fields.get("tabY").getInt(test)+10.0;
+                render.invoke(test,drawing,-1,-1,0f);
+                boolean empty=((List<?>)fields.get("clips").get(test)).isEmpty();
+                // Simulate the original unconditional cleanup between press and release.
+                down.invoke(test,x,y,0);
+                var release=phone.getDeclaredMethod("releaseClip");release.setAccessible(true);
+                boolean captured=fields.get("pressed").get(test)!=null;
+                release.invoke(test);
+                up.invoke(test,x,y,0);
+                boolean baseline=captured && page.get(test)==reels.get(null) && fields.get("pressed").get(test)==null;
+                down.invoke(test,x,y,0);
+                render.invoke(test,drawing,-1,-1,0f);
+                up.invoke(test,0d,0d,0);
+                boolean cancel=page.get(test)==reels.get(null);
+                down.invoke(test,x,y,0);
+                for(int frame=0;frame<3;frame++)render.invoke(test,drawing,-1,-1,0f);
+                up.invoke(test,x,y,0);
+                boolean home=page.get(test).toString().equals("HOME");
+                page.set(test,reels.get(null));
+                var entry=Class.forName("com.aurafarm.mod.phone.Social$Entry",true,loader).getDeclaredConstructors()[0];
+                entry.setAccessible(true);
+                var entries=new java.util.ArrayList<Object>();
+                for(long id:List.of(1L,2L))entries.add(entry.newInstance(id,0,null,null,0L,0L,false,List.of()));
+                fields.get("clips").set(test,entries);
+                var id=fields.get("id");id.setLong(test,1L);
+                wheel.invoke(test,x,130d,-1d);
+                boolean moved=id.getLong(test)==2L;
+                down.invoke(test,x,150d,0);
+                drag.invoke(test,x,80d,0,0d,-70d);
+                up.invoke(test,x,80d,0);
+                boolean swipe=fields.get("direction").getInt(test)==1 && fields.get("settling").getLong(test)!=0;
+                var scroll=phone.getDeclaredMethod("scroll",int.class);scroll.setAccessible(true);
+                scroll.invoke(test,fields.get("direction").getInt(test));
+                event("phone_controls",Map.of("empty",empty,"baseline",baseline,"cancel",cancel,"home",home,
+                    "wheel",moved,"swipe",swipe && id.getLong(test)==1L));
+            }catch(Throwable ex){
+                while(ex.getCause()!=null)ex=ex.getCause();
+                event("phone_failure",Map.of("error",ex.toString(),"at",ex.getStackTrace()[0].toString()));
+            }
+            if(!second)try{
                 var cl=player.getClass().getClassLoader();
                 var minecraftClass=Class.forName("net.minecraft.client.Minecraft",true,cl);
                 Object gameClient=minecraftClass.getMethod("m_91087_").invoke(null);

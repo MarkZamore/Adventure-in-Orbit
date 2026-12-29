@@ -16,8 +16,8 @@
   },
   {
     "path": "config/lanminecraft/orbit-compat.jar",
-    "sizeBytes": 35993,
-    "sha256": "a4cded1452c0c76fae96533bca81ff52a66cf2cccfdd3648ef4c182b5e4e0ba3"
+    "sizeBytes": 37000,
+    "sha256": "0d48e272ead0d7b0c9d5425b69c8b4dcd3b63986e27ae0fca01fd0cfc926a087"
   },
   {
     "path": "config/log4j2.xml",
