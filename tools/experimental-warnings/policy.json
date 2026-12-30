@@ -14,8 +14,8 @@
       "sha256": "5af7154cd179a122e219aaf8b80d16669abf170bc104f552903f70a86cf20a27"
     },
     "launcher/jvm-args.txt": {
-      "sizeBytes": 195,
-      "sha256": "22b812e1fba3afa312d6f09a804bf8f319e84bc9e52e0bb9f9930216bd259a37"
+      "sizeBytes": 220,
+      "sha256": "5121b3bbb8faf6861d1885191efba0aac91264596ac0a5f0f97d2dcb89ea68c0"
     },
     "launcher/pack-owned.txt": {
       "sizeBytes": 177,
