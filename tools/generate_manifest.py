@@ -6,6 +6,8 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import shutil
+import tempfile
 import subprocess
 import sys
 import zipfile
@@ -113,7 +115,15 @@ def main() -> None:
             ["git", "-C", str(SOURCE), "status", "--porcelain", "--untracked-files=no"], text=True)
         require(not tracked, "Commit source changes before staging")
         runtime = read_json(pack / "portable-pack.json")
-        library = pack_library.stage_library(pack, output, revision, metadata_root=SOURCE, shipped=files)
+        cache = pack.parent / 'fixture/Minecraft/Personal/Instances/Adventure in Orbit/.rimulib-cache'
+        with tempfile.TemporaryDirectory(dir=output) as tmp:
+            metadata = Path(tmp)
+            shutil.copytree(SOURCE / 'library', metadata / 'library')
+            for row in pack_library.runtime_sources(metadata):
+                target = metadata / row['cachePath']
+                target.parent.mkdir(exist_ok=True)
+                shutil.copyfile(cache / target.name, target)
+            library = pack_library.stage_library(pack, output, revision, metadata_root=metadata, shipped=files)
         with zipfile.ZipFile(assets / library["name"]) as archive:
             card = json.loads(archive.read("library.json"))
         manifest = {

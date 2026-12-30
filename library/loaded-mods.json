@@ -5,26 +5,48 @@
     "type": "forge",
     "version": "47.4.29"
   },
-  "upstreamLockSha256": "cddeae8b8a3dbd62714ce2b1bcc1b7b0c94367c4dd360b860c076ea0d4491c28",
+  "upstreamLockSha256": "d923823791bdb948888147bb2b7a05e6640bde3bdfee873353c0fbfb5e67ffdb",
+  "runtimeSources": {
+    "artifacts/rimulib-forge-mc1201-62638cb0.jar": "022ee8eb6225c59ad484e3d2387073034fd3dc455204769800c3e55e64414295"
+  },
   "sourceJars": {
+    "mods/AdvancedAE-1.3.6-1.20.1.jar": "e216f95ac73eb4c1e8f3db22cc3d30f37f2612a7cb1762b9ebce148d0d5657b2",
     "mods/advancednetherite-forge-2.1.3-1.20.1.jar": "ed5098d62b7af9205b2b326a96fd8c02c99a77c6a35dad641a7ecfaaccaa66ff",
     "mods/AdvancementPlaques-1.20.1-forge-1.6.9.jar": "537f84f1153369d61878965846a8ead7c5eae3a6ad917b04c02521ad76182ad2",
+    "mods/AE2-Things-1.2.1.jar": "6a900a8e4411f9c2653a38cdabbf503cf89766b289120a5f3599282120d2abc3",
+    "mods/ae2ct-1.20.1-1.1.1.jar": "0996cd736e5a951593f94125c059710800056de8def77995deb7ba6b50099367",
+    "mods/ae2insertexportcard-1.20.1-1.3.0.jar": "329dff2184edc476e7261b073f17239015636543a22c16df1161fafe547d6b1c",
+    "mods/AE2MEGAThings-1.20.1-1.0.8.jar": "c2fbc0d999fe58ad1f1fff8a728f54160187ae2b582c6ef206df3a4334bc50a8",
+    "mods/AE2NetworkAnalyzer-1.20-1.0.6-forge.jar": "9c10ab288402b6a01815d58029298fc56dd482f045511ad35104b17e9b6c4393",
+    "mods/ae2wtlib-15.3.3-forge.jar": "39e5cede37d5c6a07592d6c1e83398791e037f3d434bc44f7460cd085a4de5f4",
+    "mods/aehelpers_more-1.0.1.jar": "145ea544380d445bc813ce4fe828557ad212c61a1d7259d9d9f98d6b165f3a0e",
+    "mods/aeinfinitybooster-forge-2.1.2-mc1.20.1.jar": "42edddd6c3dc662365dd1a400688c533f5d395859830d1c650038b3c2a3655dc",
+    "mods/alexscaves-2.0.2.jar": "131e205ce3eed384d701b336d8a0d4a671108ed56b6eff6014f0e407db2997f0",
+    "mods/alexsmobs-1.22.9.jar": "16bc5bcc19db9029c24f951346ec71098e6f5b0afef96e61894a2e9407aad37c",
     "mods/AmbientSounds_FORGE_v6.4.1_mc1.20.1.jar": "2a02e4d8995bce70b76f8b99b9a142765c3872f4be3c4ad94dc30754b4f65c8b",
     "mods/appleskin-forge-mc1.20.1-2.5.1.jar": "e12419e43e3babc810af289403c5cd96bd7f09809b389acc6bb2f122b4b2a426",
+    "mods/Applied-Mekanistics-1.4.3.jar": "e1aafd9c2ae1cab7bb6905ec61718aed41b9f07c05148c9a033e4bb886173d2c",
+    "mods/appliedenergistics2-forge-15.4.12.jar": "b9c5928893a20d3feb0b4393e2c23d756a16d9abee24d9c14c98e6096d53844d",
+    "mods/AppliedFlux-1.20-1.3.7-forge.jar": "7673b0e44ee5f247fe224c09b8178f500a01a96e7d07baa77a4a5a110462eaea",
     "mods/architectury-9.2.14-forge.jar": "218b471d0b8a1f6cda14cfc1beb9eeb0df54304500acc6c5613d9b88ec65d9af",
     "mods/AuraFarm-1.0.0-alpha.jar": "16f986f32d95a94fce50e74fc7b524fb6194b580e5470e57631da328cb9ab7b7",
     "mods/baguettelib-1.20.1-Forge-2.0.9.jar": "5054c238507bbae87ba449454cb4648ad5f2032044610f7064f3b02ff1191d23",
+    "mods/betterp2p-1.6.0-forge.jar": "c3c42c31b348730a63bd5214df94819454dbd7a5b607f727e09f855621bd1868",
     "mods/borya-forge-mc1.20.1-2.1.0.jar": "231b781881786567b2058bf840b5a29469727f70fa405e501725024c95b0d073",
     "mods/c2meF-0.2.0+alpha.12-all.jar": "b09a9fd943f49ccaf553c236dd9871901f4c00daf20674528d67c6bbbecb16f0",
     "mods/canary-mc1.20.1-0.3.3.jar": "51f6d78dd6c7874657e5757fd2f5d780aa3cd415052ad071077b8894c6430942",
     "mods/carryon-forge-1.20.1-2.1.6.jar": "ab3a34cd004a79315022228c76b9fa748b3de71658243d39599724f580f3443d",
     "mods/chatanimation-forge-1.3.6+mc1.20.1.jar": "e2b5bd0a9eacd3e982d6bde3f6a48af8d0e129bcd53f04f90f9f9a510fd68c1f",
+    "mods/citadel-2.6.3-1.20.1.jar": "56c7ab87348a5292583aac787b6cf11b5193e77f02af1d17ea75a96f8640b3ce",
     "mods/cloth-config-11.1.165-forge.jar": "fa3ffb5129951f8ad5066fe3f2a9003b491e2f82c5aae2094045f4b65421c4fc",
     "mods/conditional-mixin-forge-0.6.5.jar": "921e28150852311f1ad87875ed5dcd8f60afaca7a47563f2cc7dc66d6b0ccdcf",
     "mods/coolrain-1.20.1-Forge-1.0.3.jar": "a8183b429b7a15b876b83256ab7a5038175936f7074f0ff78535016f49b18a2e",
     "mods/cosycritters-0.3.3+1.20.1-forge.jar": "cc7aeab77f7217e97fcbb354e3939ee73c3fbf002593bcd410a19b882e8624a8",
     "mods/Crafter-Backport-1.0.1.8-1.20.1-forge.jar": "9e6f2041254a76be049b59d1efe4f61036a190a263259acd3cb33dc2672ed6a9",
+    "mods/create-1.20.1-6.0.8.jar": "6fbb910c367dbce8e4fc7e5bf64b6edd4de980906ed00af8e47e4af843c0d9b0",
+    "mods/create-aeronautics-bundled-1.20.1-1.3.1-port.1.jar": "e48f4433ba3546a1cebfc67f0e9ee6775e5e7ce2fc2a319deae11ff31832477d",
     "mods/CreativeCore_FORGE_v2.12.44_mc1.20.1.jar": "56c7f51b93a235aa3c3c960ac524dd6a86f268a72f04d9bb56cd232e3aecf13c",
+    "mods/cultofazazelforge-1.1.4.12.jar": "92b7eb590241b4c6fbd478f53529807127a2a9bdc5c28f062342df62484b8ed7",
     "mods/culturaldelights-0.16.7.jar": "b4c587bf5ce53ff6381b7e36b653fab91380b3eb3bcf7bec9c295755433362a3",
     "mods/curios-forge-5.14.1+1.20.1.jar": "1e817919a35b37cf30524aaec73f0ca5130452f23f168f844854df282eb8e51f",
     "mods/delightlib-26.05.18-1.20-forge.jar": "f968f47a0e60f0e6a60d2f4eba34bc3cd9c469516139ce93d36661a0acee8996",
@@ -36,23 +58,32 @@
     "mods/embeddium-0.3.31+mc1.20.1.jar": "eed3d1325f2acc2fd4e69bb495e5ccb91d962126ac5330f0582ebc2a3daf47fb",
     "mods/emf_compat_core_forge_1.20.1_2.4.0.jar": "350bad85337a64335fd1f1180a24ddbf8e94627d2be96acd881216221b46fef0",
     "mods/emf_compat_not_enough_animations_forge_1.20.1_1.2.1.jar": "64d58a57ccc5b5ab3d6eab6427a106818cf83ec0f20536c54bf1c72a843517fe",
+    "mods/enderdrives-forge-1.20.1-1.5.23.jar": "66be20231bb99cc00a615ff89396773b69bf558f615b79279226c5d3b9d19716",
     "mods/entityculling-forge-1.12.3-mc1.20.1.jar": "6e2e5bee12bca8295cfbe944dded983ce8f328125f28714b116c51ad309f428d",
     "mods/entity_model_features-3.3.17-1.20.1-forge.jar": "fbd8bd6035b1773d03d284f183c53c3342fc3a8e18603c455fc15c62d93dafe3",
     "mods/entity_texture_features-7.2.11-1.20.1-forge.jar": "74e3da10e7ebbbad646c69e74d97767e7216f6d4d21379eaa5313fc184342538",
+    "mods/expandedae-1.4.3.jar": "321d23bbbb4c95036e0d6f2f1576008f42ad5d330a03072d25611f9f5199f0e2",
     "mods/explosiveenhancement-1.2.0.jar": "aea3fd8c2b2b8cbcf522ae47d392af67d3f60ded48d4ebf0270e2a99f85b431a",
+    "mods/ExtendedAE-1.20-1.4.22-forge.jar": "3689f700b9a438cc6c690ba1addc61bc00f60000b30947d0cd7a18de439a7137",
+    "mods/ExtendedTerminal-1.20.1-15.1.1.jar": "06f9217aea9305af6e99b675c77afc7e45e470c7101bde47dfebf00306bae916",
     "mods/FallingTree-1.20.1-4.3.6.jar": "3ecc00200276cf5f57e991232292c23c242f3bf32186ef7c7aa5df89d81677a7",
     "mods/FarmersDelight-1.20.1-1.3.4.jar": "34f03eb671ea1ca579b00c98e4541404cb96d1a292014aed9cc5eb45ad8afbce",
     "mods/ferritecore-6.0.1-forge.jar": "9c2c9396a49e796d88497758caa4637d2bcbb433c318e2dd9cebcffbaf0f6c54",
     "mods/fwa+1.20.1-forge-1.3.15-patch.3.jar": "ea5136a459324ad937dec558a82973a5b04ad1a97a4335ed88b589222eb41c0d",
     "mods/fzzy_config-0.7.7+1.20.1+forge.jar": "c4acf6fd3ce66ff28050dd9fdbff25c407f98a4911311ff3f59d651acccc9575",
     "mods/geckolib-forge-1.20.1-4.8.6.jar": "6a7b96faf47ff6f925a0934795a3a61fca098fb82881f5be5b48bb6e18ab4019",
+    "mods/Glodium-1.20-1.5-forge.jar": "fc419cb5bf511750c0a2da498b925f5122ac4f78617aca6630fe80abf0b6f460",
+    "mods/godwand-forge-1.20.1-1.12.1.jar": "74f9ff97b1876300b06739784d528bd8ae79f1ffd4442d4d239823fea26206c8",
     "mods/grotesque_steve-1.4.2-forge-1.20.1.jar": "7edde5b1506a69a725412769525ba16122b1dd4c38e35f3edc5c015eef3a6f63",
+    "mods/growthacceleratortiers-1.20.1-forge-1.1.jar": "57c6b71a3c55cb9fbf4ae7550f72a4294fbc9e48a62aa55e91c705dab48e0091",
+    "mods/guideme-20.1.15.jar": "cf8052ab3da121012efc59a20e731c24bfe7488dfa556c9b88809f42dea3b24a",
     "mods/Iceberg-1.20.1-forge-1.1.25.jar": "91ad6b459e0c7a16a9f3dc90230248a696600ceec6646aa23263559b8648dbc3",
     "mods/ImmediatelyFast-Forge-1.5.6+1.20.4.jar": "fdf5728ac785c12e4dd7bf1c7b5be133ff6228674fe9ca56f5b445b775f75cc1",
     "mods/ImmersiveUI-FORGE-0.3.0.jar": "7295ae6681b178ed633e951b1f4478d15b2ed7b13836038caf7d3c9427fff1ff",
     "mods/Incendium_1.20.x_v5.3.5.jar": "96068e4d66ea503efebb1e31d28c2d6ce85db749049463cab9f799c8c0ae1e75",
     "mods/InventoryProfilesNext-forge-1.20-1.10.20.jar": "2f664f23ed031f6cfacce01b0461c450e2248435936cb6b7e2e0463c6ec56343",
     "mods/InvMove-0.9.3+1.20.1-Forge.jar": "fed951da0863669dea424fc7f9542e95f2bffe2fd53bef914e254fa9969d7885",
+    "mods/iron-appetite-1.0.0-1.20.1-forge.jar": "b048694dae7de5b9c24b0223f3f1a4281ef2af479a88a1e3a1d21bdcbd82f3fd",
     "mods/ItemBorders-1.20.1-forge-1.2.2.jar": "23710606b68c5367ef28d2efa55d8efc4a7d1df8ac1f232e4327977cd1a16b56",
     "mods/Jade-1.20.1-Forge-11.13.4.jar": "4b9c7ca7794e728d003fb94b2e579a5bde6ec9cc3c2f965e1209876baab423d3",
     "mods/jamlib-forge-1.3.6+1.20.1-patch.1.jar": "ad71c5ad93d305fd9c1f1dcecea2b7431886452baca5b324e80ba3c1241a3e3b",
@@ -61,9 +92,21 @@
     "mods/konkrete_forge_1.8.0_MC_1.20-1.20.1.jar": "e78686b92c3761ec26eb9d3c53efdd3d6ca77981cbd3723995e1163b7103ae0b",
     "mods/kotlinforforge-4.13.0-all.jar": "519df112f1341b6d715c53a86700ce9ae448b6ce48ca9f5b67c470344d9d3e5e",
     "mods/libIPN-forge-1.20-4.0.2.jar": "cb96fa15eddc74c243677f7f5b6e3ecaa87bb33f4854ae0353646f304058add6",
+    "mods/limbbylimb-0.4.2-1.20.1-neoforge.jar": "f1887967aec98f3350067b436f121ab54023e73eb46e6c328078fea16bce7ed0",
     "mods/lithostitched-forge-1.20.1-1.4.12.jar": "9a35a29c05b4318f90ee71b084c8c3a55c9a755b8643262c54288257f7b62adc",
+    "mods/lodestone-1.20.1-1.6.4.1.jar": "e9f8b7bc70ba99d97005f2acee2061b149785fbae3c1e37db08c79197bcc7c2d",
     "mods/MCB-1.20.1-3.2.2.jar": "b5a480e1da3f89dbb98298a4e30e7c4549ae20ead08641d9d2d20cbf27195053",
     "mods/mcw-furniture-3.4.1-mc1.20.1forge.jar": "9f068315ac5ae7c4b76a6ac0679cde9be59d5cbf37488a477f13b95fe1cbc37d",
+    "mods/MeatGrinder-0.2.0_SOFT.jar": "80d4a308fc65aab98d00e286ff86e06a5d0c95330712ed3fabf09aa3376b8640",
+    "mods/megacells-forge-2.4.6-1.20.1.jar": "19f59cc793950a3fa80dc1b29ef3bdad587344cd5efe25c5e010f4db1ea4a79c",
+    "mods/Mekanism-1.20.1-10.4.16.80.jar": "3b0d191fa4a45e662f9725991d76a30192f30186abb2ba694b873b5f7b9358d2",
+    "mods/MekanismAdditions-1.20.1-10.4.16.80.jar": "980a86196b872ca7a66a76d37fe2119097beb8e9cc7f0fad44aa0bb47f7d83a4",
+    "mods/mekanismengineering-1.4.1-mc1.20.1-neoforge-forge.jar": "628910b548252e4bf394b067f30c79b017ebc0f9bf036bb34222a162484a1be4",
+    "mods/MekanismGenerators-1.20.1-10.4.16.80.jar": "be2d5b8553f8638cfabf491002f95cef6acef210f627addb391f5af713502512",
+    "mods/MekanismTools-1.20.1-10.4.16.80.jar": "29089222fd52d272d767d7d2f62b9e6b401b3280a212be096eaedb0fc48aacfb",
+    "mods/MekanismWeapons-1.20.1-4.2.1.jar": "dc6f3e6311eeefdf665a4dd8fc6767f2c4723960681be97293deb8ad9fb1e6b9",
+    "mods/mekanism_trimming-1.20.1-1.0.jar": "cc06fe9d519bd134fb94589fc4ab9bfdeaf2100f0ebbaaf137c02582c6223c47",
+    "mods/merequester-forge-1.20.1-1.2.1.jar": "490de12be0237e5699aba8ae57d9c40a97ae7491d6ae33ecb1fc5d3b30f391ea",
     "mods/mezz_config-1.20.1-forge-0.7.6.jar": "672d61c88330b11a1372061cec947bd2a28237e0a6acab1255d44659bc3f79c1",
     "mods/modernfix-forge-5.29.1+mc1.20.1.jar": "947e22f5012cdf8c94b0793f1fdaaac5e86ad8585611a6f114699536d7bee306",
     "mods/moreculling-0.24.9-all.jar": "2a07ce1f4b0a8b64d0749601ba045c4ee3528dacc3f68eb69fc543aa57c25431",
@@ -71,39 +114,65 @@
     "mods/moremcmeta-1.20.1-4.5.2-forge.jar": "46fa55ed195aee19954a44d6ec780a7e0eea979862a33125f4481ad51b4a4260",
     "mods/mrbeast_rus.jar": "74b6cd45d6530643a5cc9fd7f0e352671eed862cb45aa6344dbf69246875bac6",
     "mods/mti-1.2.0.jar": "34685a080e86ebe3f0b92143aeccce02e28013860bed3a938ac142b7b96c9c99",
+    "mods/Myotus-1.20.1-15.2.1.jar": "0b96ed1eaf68d1e867dfdf2e201d5f0ad4638e2af36895258fdcd35777de5202",
     "mods/naturalist-5.0pre2+forge-1.20.1.jar": "2bdf7df54d5d0287016aa0f4228e426be74ce83a4ef30c7107d3010056a1d4d2",
     "mods/NeoJenny-forge-1.20.1.jar": "c3ce891d048d6f218bafde82cc1b7216b8f115b275a195a093061ec4260d3607",
     "mods/notenoughanimations-forge-1.12.8-mc1.20.1.jar": "3e0f1c56608dee1743a6bcf13c4a1f17a86e236d7b125e3e84fd271da4581faf",
     "mods/OctoLib-FORGE-0.5.0.2+1.20.1.jar": "ba29d707cb19c718f39a035218bab3f72046f734943a9be5d30efff82345b259",
     "mods/oculus-mc1.20.1-1.8.0.jar": "0945df0cba0f62b3901dd80c3268e5311b770ece78c78037a45db12ac0425fef",
-    "mods/orbit-data-1.1.0.jar": "b02fad5a498f9c813450064c51a3b2982754a47b990caab99f98767cbef4f5e7",
+    "mods/orbit-data-1.1.0.jar": "558ecc6a71cbd9023b6e03ede96a290ddbc6631b239f7f3faaca678e02df9e43",
+    "mods/orbital_railgun-1.4.2.jar": "259c9ee45468dc33dcbea36517caaa679f60c8bebc216f67ec6f47c181fc5242",
+    "mods/PackagedAuto-1.20.1-3.4.15.47.jar": "c4b2c164e78e883495bd0a7f29cb1dd37d8c9e1f2bff49751e947e4c68716838",
+    "mods/particlepresets-1.0.1-forge-1.20.1.jar": "99e531ff4c0dfa5a1193c48b591dd0f75094efed45f3cd34edfa75e22db1dd39",
     "mods/particlerain-4.0.5+1.20.1-forge.jar": "d58b7a73e1fa764fec7aa900c9e6f0373ba505ad1867488dddfe4392e00b781c",
     "mods/particular-1.20.1-Forge-1.6.3.jar": "0f18bd51c0ccbce9d2166197b5fc678ce8d2560e5b5eac05e091ccf540123554",
+    "mods/PatPat-1.3.1+1.20.1+forge.jar": "dd0e712af9d1b069be50efa69db709908cb7ebe975575c4e8468db9f567d1f5c",
     "mods/Platform-forge-1.20.1-1.4.2.jar": "90a8dbe620614f4be677e43071cfaf01bbad382ad3354088d6caaf182fca7166",
     "mods/Prism-1.20.1-forge-1.0.5.jar": "b1a576f920faeb2175f693e3ee7ba9e5ff0bcf0e404da29f1824ea3c66efd240",
+    "mods/productivebees-1.20.1-12.6.0.jar": "b728e5640fcfd0bd7137cabf475455588452ace89a3dd136333a60fdf7049af4",
     "mods/resourcefullib-forge-1.20.1-2.1.29.jar": "b13afb95231d88e1caea5a045967e0fc291b29020b0d26ad39e6f9e9a551fee8",
     "mods/rightclickharvest-forge-4.7.2-1.20.1.jar": "a84589c918fe3800320b3ef12663b7158711947743194e629e783a8d86a6259b",
+    "mods/rimulib-1.4.6-forge.jar": "1fea5ab45efe019f72f812ea08249b209c718fdd67fe211bcaedac035472765e",
     "mods/rubidium-extra-0.5.4.4+mc1.20.1-build.131.jar": "32c28582040dfab4e167542bf319107296e9eff3cb17f4f576eba036f2d256da",
+    "mods/sable-forge-1.20.1-2.0.5-port.1.jar": "810e0a73bed5652f15a8f6254e248554d39a83742c1d5425139602e5c0e14b85",
     "mods/shulkerboxtooltip-forge-4.0.4+1.20.1.jar": "2bf211c1cd627cab26ddaf54624b4968c360ec00c127040f112aac644089e96f",
+    "mods/siren_head-1.20.1-2.1.6 (1).jar": "1c029fa20827a3e304bc6c2829f11ede21990ca7ce8fc198bc3b7c7394bda83c",
+    "mods/skindeep-0.7.0-1.20.1-neoforge.jar": "588fa34953a61aecf6f1a6d732c0abe5e241e1542fd7f6734622b0e210eb0e24",
     "mods/skinlayers3d-forge-1.12.0-mc1.20.1.jar": "14649fd7be67f037227251b72cffa2b2e2c09f8a87b27e090615d7fa5f12c790",
     "mods/sound-physics-remastered-forge-1.20.1-1.5.1.jar": "1d7a0d4cdbdee61532dd23ddbc2833292e945d8ec2d20f3271af86b02b0fc108",
     "mods/SubtleEffects-forge-1.20.1-1.15.3.jar": "f5c041ea55730f530c04ac2e079b6bbe105533babfd986e32a7abedae971a559",
     "mods/tectonic-3.0.17-forge-1.20.1.jar": "c6de479b27cf090510de3f029918afc9fe17226981bd703e0002f7a25f4d8969",
+    "mods/tenrings-forge-1.20.1-0.18.0.jar": "f5434c9dc4e2853550929d9ef4a7d5bf33485c1e28793760da22386f0ee350ae",
     "mods/TerraBlender-forge-1.20.1-3.0.1.11.jar": "63da472e55998162159ef3038ee9561bf5c23a4430e4155301cbecbf65d1e80a",
     "mods/Terralith_1.20.x_v2.5.4.jar": "8f65f309d8f2723754bf4b60c7b5763d3ab6ed04b01c172109ba6564e981b95f",
+    "mods/the-illusioner-1.6.1-1.20.1-forge.jar": "4324ec3b60612f7dbdc673906e7a8dcbe464cce14d5081865fc663a493b92611",
+    "mods/the-shooting-star-demo-1.7.0-forge.jar": "2f7f688b9e2c13e917321b3ac0d723aa548b29a5c649411d7b41aeebf4fcf60a",
+    "mods/the_backwoods-1.6.0-forge-1.20.1.jar": "9f24cecad4e4467aca091a8b148e6fe47576e5ec812098b68b5d910ecdae97e6",
     "mods/tiny_takeover_backport-forge-1.20.1-1.8.4.jar": "6490334c82861e89ddce6ef8261f026718efa0089230a94052b1ff6dcf3e705b",
     "mods/travelersbackpack-forge-1.20.1-9.1.61.jar": "7b06c822b39ca0f7ef2a202d6df52a86dcd4c7b41a9400dcfe9aa767c4a99c37",
     "mods/unbound-forge-1.20.1-0.19.0.jar": "e7aa445a34584d20677cbd3c975955a1f9b1363e61837730605614bdb558104a",
     "mods/VanillaBackport-forge-1.20.1-1.2.2.jar": "d009a371a86a2d0cd48a64739035213ab24e35ad67e0fa0b7b46550b930bffb5",
     "mods/variantsandventures-forge-1.0.31+mc1.20.1.jar": "7e0642de5c5d0d9d0e47571be793b114bc300f115ed7cea3255df2bdd1cb0695",
+    "mods/Veil-forge-1.20.1-1.0.0.296-slim.jar": "296c693c659a81b9baa0c778d29a5ab89c56bbb46b5245a3bc2213bd0485f492",
     "mods/videointro-forge-1.20.1-1.0.1-orbit.jar": "e4b6f2012c670bc1b32bce93fdb6c77dc8f44bbbe323ae48eb1cebb3eb32df15",
     "mods/wakes-1.20.1-Forge-1.4.2.jar": "1428a04c548e108257881b731f4ed03644d11ecf8a4f0ad5ca1d294508f64a6b",
+    "mods/waterframes-FORGE-mc1.20.1-v3.0.0-alpha.2.jar": "0b64dd97574e7eb6b8cbb09ce796fe51649054282fa264a3ff0f7e99f5d75163",
+    "mods/watermedia-3.0.4.jar": "1dc4a334d421792baaf56eff7fac4e0f999bbd702be5a41ab8a0ab48b747680f",
+    "mods/watermedia_binaries-3.0.4.jar": "f25d3f4021489e49bbd3adc949afcca429f5d1e236834328166fabf75db3c2e3",
     "mods/waveycapes-forge-1.11.4-mc1.20.1.jar": "85b648368be9e93ee9d75dcadd9e89b71c82376ce83e9b18b8ac60011f42de90",
+    "mods/witherstormmod-1.20.1-4.2.1-all.jar": "a23c019b1465c87ba506ada49aa815866e5353ebdc2be3284d9087ff080018ac",
     "mods/xaerominimap-forge-1.20.1-26.6.0.jar": "9b39cd06094d7631c8614d172d0ba8399c71c981530af417f12a7909fcb855bd",
     "mods/xaeroworldmap-forge-1.20.1-1.47.0.jar": "88c6d844163c95a94d92bc6d87d9011cc840bd6207c3099a81b113d4450a3f6b",
     "mods/yet_another_config_lib_v3-3.6.6+1.20.1-forge.jar": "bd05da3d9df29b914165583f1c6dfd918a138996447ff32c0418329824027a8f"
   },
   "mods": [
+    {
+      "id": "advanced_ae",
+      "name": "Advanced AE",
+      "version": "1.3.6-1.20.1",
+      "source": "mods/AdvancedAE-1.3.6-1.20.1.jar",
+      "nativeSourceFile": "AdvancedAE-1.3.6-1.20.1.jar"
+    },
     {
       "id": "advancednetherite",
       "name": "Advanced Netherite",
@@ -119,6 +188,110 @@
       "nativeSourceFile": "AdvancementPlaques-1.20.1-forge-1.6.9.jar"
     },
     {
+      "id": "ae2",
+      "name": "Applied Energistics 2",
+      "version": "15.4.12",
+      "source": "mods/appliedenergistics2-forge-15.4.12.jar",
+      "nativeSourceFile": "appliedenergistics2-forge-15.4.12.jar"
+    },
+    {
+      "id": "ae2_mega_things",
+      "name": "AE2 MEGA Things",
+      "version": "1.0.8",
+      "source": "mods/AE2MEGAThings-1.20.1-1.0.8.jar",
+      "nativeSourceFile": "AE2MEGAThings-1.20.1-1.0.8.jar"
+    },
+    {
+      "id": "ae2addonlib",
+      "name": "AE2AddonLib",
+      "version": "1.0.4-1.20.1",
+      "source": "mods/AdvancedAE-1.3.6-1.20.1.jar",
+      "nativeSourceFile": "ae2addonlib-1.0.4-1.20.1.jar",
+      "nativeNestedPaths": [
+        "META-INF/jarjar/ae2addonlib-1.0.4-1.20.1.jar"
+      ]
+    },
+    {
+      "id": "ae2ct",
+      "name": "ae2CraftingTree",
+      "version": "1.20.1-1.1.1",
+      "source": "mods/ae2ct-1.20.1-1.1.1.jar",
+      "nativeSourceFile": "ae2ct-1.20.1-1.1.1.jar"
+    },
+    {
+      "id": "ae2insertexportcard",
+      "name": "AE2 Insert Export Card",
+      "version": "1.20.1-1.3.0",
+      "source": "mods/ae2insertexportcard-1.20.1-1.3.0.jar",
+      "nativeSourceFile": "ae2insertexportcard-1.20.1-1.3.0.jar"
+    },
+    {
+      "id": "ae2netanalyser",
+      "name": "AE2NetworkAnalyzer",
+      "version": "1.20-1.0.6-forge",
+      "source": "mods/AE2NetworkAnalyzer-1.20-1.0.6-forge.jar",
+      "nativeSourceFile": "AE2NetworkAnalyzer-1.20-1.0.6-forge.jar"
+    },
+    {
+      "id": "ae2things",
+      "name": "AE2 Things",
+      "version": "1.2.1",
+      "source": "mods/AE2-Things-1.2.1.jar",
+      "nativeSourceFile": "AE2-Things-1.2.1.jar"
+    },
+    {
+      "id": "ae2wtlib",
+      "name": "AE2WTLib",
+      "version": "15.3.3-forge",
+      "source": "mods/ae2wtlib-15.3.3-forge.jar",
+      "nativeSourceFile": "ae2wtlib-15.3.3-forge.jar"
+    },
+    {
+      "id": "aehelpers_more",
+      "name": "AEHelpers More",
+      "version": "1.0.1",
+      "source": "mods/aehelpers_more-1.0.1.jar",
+      "nativeSourceFile": "aehelpers_more-1.0.1.jar"
+    },
+    {
+      "id": "aeinfinitybooster",
+      "name": "AEInfinityBooster",
+      "version": "2.1.2",
+      "source": "mods/aeinfinitybooster-forge-2.1.2-mc1.20.1.jar",
+      "nativeSourceFile": "aeinfinitybooster-forge-2.1.2-mc1.20.1.jar"
+    },
+    {
+      "id": "aeronautics",
+      "name": "Create Aeronautics",
+      "version": "1.3.1-port.1",
+      "source": "mods/create-aeronautics-bundled-1.20.1-1.3.1-port.1.jar",
+      "nativeSourceFile": "dev.eriksonn.aeronautics.aeronautics-forge-1.20.1-1.3.1-port.1.jar",
+      "nativeNestedPaths": [
+        "META-INF/jarjar/dev.eriksonn.aeronautics.aeronautics-forge-1.20.1-1.3.1-port.1.jar"
+      ]
+    },
+    {
+      "id": "aeronautics_bundled",
+      "name": "Create Aeronautics",
+      "version": "1.3.1-port.1",
+      "source": "mods/create-aeronautics-bundled-1.20.1-1.3.1-port.1.jar",
+      "nativeSourceFile": "create-aeronautics-bundled-1.20.1-1.3.1-port.1.jar"
+    },
+    {
+      "id": "alexscaves",
+      "name": "Alex's Caves",
+      "version": "2.0.2",
+      "source": "mods/alexscaves-2.0.2.jar",
+      "nativeSourceFile": "alexscaves-2.0.2.jar"
+    },
+    {
+      "id": "alexsmobs",
+      "name": "Alex's Mobs",
+      "version": "1.22.9",
+      "source": "mods/alexsmobs-1.22.9.jar",
+      "nativeSourceFile": "alexsmobs-1.22.9.jar"
+    },
+    {
       "id": "ambientsounds",
       "name": "AmbientSounds",
       "version": "6.4.1",
@@ -126,11 +299,25 @@
       "nativeSourceFile": "AmbientSounds_FORGE_v6.4.1_mc1.20.1.jar"
     },
     {
+      "id": "appflux",
+      "name": "AppliedFlux",
+      "version": "1.20-1.3.7-forge",
+      "source": "mods/AppliedFlux-1.20-1.3.7-forge.jar",
+      "nativeSourceFile": "AppliedFlux-1.20-1.3.7-forge.jar"
+    },
+    {
       "id": "appleskin",
       "name": "AppleSkin",
       "version": "2.5.1+mc1.20.1",
       "source": "mods/appleskin-forge-mc1.20.1-2.5.1.jar",
       "nativeSourceFile": "appleskin-forge-mc1.20.1-2.5.1.jar"
+    },
+    {
+      "id": "appmek",
+      "name": "Applied Mekanistics",
+      "version": "1.4.3",
+      "source": "mods/Applied-Mekanistics-1.4.3.jar",
+      "nativeSourceFile": "Applied-Mekanistics-1.4.3.jar"
     },
     {
       "id": "architectury",
@@ -152,6 +339,13 @@
       "version": "2.0.9",
       "source": "mods/baguettelib-1.20.1-Forge-2.0.9.jar",
       "nativeSourceFile": "baguettelib-1.20.1-Forge-2.0.9.jar"
+    },
+    {
+      "id": "betterp2p",
+      "name": "Better P2P",
+      "version": "1.6.0",
+      "source": "mods/betterp2p-1.6.0-forge.jar",
+      "nativeSourceFile": "betterp2p-1.6.0-forge.jar"
     },
     {
       "id": "borya_world",
@@ -389,6 +583,13 @@
       "nativeSourceFile": "chatanimation-forge-1.3.6+mc1.20.1.jar"
     },
     {
+      "id": "citadel",
+      "name": "Citadel",
+      "version": "2.6.3",
+      "source": "mods/citadel-2.6.3-1.20.1.jar",
+      "nativeSourceFile": "citadel-2.6.3-1.20.1.jar"
+    },
+    {
       "id": "cloth_config",
       "name": "Cloth Config v10 API",
       "version": "11.1.165",
@@ -417,11 +618,28 @@
       "nativeSourceFile": "cosycritters-0.3.3+1.20.1-forge.jar"
     },
     {
+      "id": "crackerslib",
+      "name": "CrackersLib",
+      "version": "1.20.1-0.4.1",
+      "source": "mods/witherstormmod-1.20.1-4.2.1-all.jar",
+      "nativeSourceFile": "crackerslib-forge-1.20.1-0.4.1.jar",
+      "nativeNestedPaths": [
+        "META-INF/jarjar/crackerslib-forge-1.20.1-0.4.1.jar"
+      ]
+    },
+    {
       "id": "crafter",
       "name": "Crafter",
       "version": "1.0.1.8",
       "source": "mods/Crafter-Backport-1.0.1.8-1.20.1-forge.jar",
       "nativeSourceFile": "Crafter-Backport-1.0.1.8-1.20.1-forge.jar"
+    },
+    {
+      "id": "create",
+      "name": "Create",
+      "version": "6.0.8",
+      "source": "mods/create-1.20.1-6.0.8.jar",
+      "nativeSourceFile": "create-1.20.1-6.0.8.jar"
     },
     {
       "id": "creativecore",
@@ -525,6 +743,13 @@
       ]
     },
     {
+      "id": "enderdrives",
+      "name": "Ender Drives",
+      "version": "1.5.23",
+      "source": "mods/enderdrives-forge-1.20.1-1.5.23.jar",
+      "nativeSourceFile": "enderdrives-forge-1.20.1-1.5.23.jar"
+    },
+    {
       "id": "entity_model_features",
       "name": "Entity Model Features",
       "version": "3.3.17",
@@ -546,11 +771,32 @@
       "nativeSourceFile": "entityculling-forge-1.12.3-mc1.20.1.jar"
     },
     {
+      "id": "expandedae",
+      "name": "Expanded AE",
+      "version": "1.4.3",
+      "source": "mods/expandedae-1.4.3.jar",
+      "nativeSourceFile": "expandedae-1.4.3.jar"
+    },
+    {
+      "id": "expatternprovider",
+      "name": "ExtendedAE",
+      "version": "1.20-1.4.22-forge",
+      "source": "mods/ExtendedAE-1.20-1.4.22-forge.jar",
+      "nativeSourceFile": "ExtendedAE-1.20-1.4.22-forge.jar"
+    },
+    {
       "id": "explosiveenhancement",
       "name": "Explosive Enhancement",
       "version": "1.2.0",
       "source": "mods/explosiveenhancement-1.2.0.jar",
       "nativeSourceFile": "explosiveenhancement-1.2.0.jar"
+    },
+    {
+      "id": "extendedterminal",
+      "name": "Extended Terminal",
+      "version": "15.1.1",
+      "source": "mods/ExtendedTerminal-1.20.1-15.1.1.jar",
+      "nativeSourceFile": "ExtendedTerminal-1.20.1-15.1.1.jar"
     },
     {
       "id": "fallingtree",
@@ -574,6 +820,16 @@
       "nativeSourceFile": "ferritecore-6.0.1-forge.jar"
     },
     {
+      "id": "flywheel",
+      "name": "Flywheel",
+      "version": "1.0.5",
+      "source": "mods/create-1.20.1-6.0.8.jar",
+      "nativeSourceFile": "flywheel-forge-1.20.1-1.0.5.jar",
+      "nativeNestedPaths": [
+        "META-INF/jarjar/flywheel-forge-1.20.1-1.0.5.jar"
+      ]
+    },
+    {
       "id": "fwa",
       "name": "Fancy World Animations",
       "version": "1.3.15-patch.3",
@@ -595,6 +851,27 @@
       "nativeSourceFile": "geckolib-forge-1.20.1-4.8.6.jar"
     },
     {
+      "id": "glodium",
+      "name": "Glodium",
+      "version": "1.20-1.5-forge",
+      "source": "mods/Glodium-1.20-1.5-forge.jar",
+      "nativeSourceFile": "Glodium-1.20-1.5-forge.jar"
+    },
+    {
+      "id": "godwand",
+      "name": "God Wand",
+      "version": "1.12.1",
+      "source": "mods/godwand-forge-1.20.1-1.12.1.jar",
+      "nativeSourceFile": "godwand-forge-1.20.1-1.12.1.jar"
+    },
+    {
+      "id": "golemfeast",
+      "name": "Iron Appetite",
+      "version": "1.0.0",
+      "source": "mods/iron-appetite-1.0.0-1.20.1-forge.jar",
+      "nativeSourceFile": "iron-appetite-1.0.0-1.20.1-forge.jar"
+    },
+    {
       "id": "grotesque_steve",
       "name": "Grotesque Steve",
       "version": "1.4.2",
@@ -602,11 +879,32 @@
       "nativeSourceFile": "grotesque_steve-1.4.2-forge-1.20.1.jar"
     },
     {
+      "id": "growthacceleratortiers",
+      "name": "Growth Accelerator Tiers",
+      "version": "1.20.1-forge-1.1",
+      "source": "mods/growthacceleratortiers-1.20.1-forge-1.1.jar",
+      "nativeSourceFile": "growthacceleratortiers-1.20.1-forge-1.1.jar"
+    },
+    {
+      "id": "guideme",
+      "name": "GuideME",
+      "version": "20.1.15",
+      "source": "mods/guideme-20.1.15.jar",
+      "nativeSourceFile": "guideme-20.1.15.jar"
+    },
+    {
       "id": "iceberg",
       "name": "Iceberg",
       "version": "1.1.25",
       "source": "mods/Iceberg-1.20.1-forge-1.1.25.jar",
       "nativeSourceFile": "Iceberg-1.20.1-forge-1.1.25.jar"
+    },
+    {
+      "id": "illusioner",
+      "name": "The Illusioner",
+      "version": "1.6.1+1.20.1-forge",
+      "source": "mods/the-illusioner-1.6.1-1.20.1-forge.jar",
+      "nativeSourceFile": "the-illusioner-1.6.1-1.20.1-forge.jar"
     },
     {
       "id": "immediatelyfast",
@@ -703,6 +1001,13 @@
       "nativeSourceFile": "libIPN-forge-1.20-4.0.2.jar"
     },
     {
+      "id": "limbbylimb",
+      "name": "Limb by Limb",
+      "version": "0.4.2",
+      "source": "mods/limbbylimb-0.4.2-1.20.1-neoforge.jar",
+      "nativeSourceFile": "limbbylimb-0.4.2-1.20.1-neoforge.jar"
+    },
+    {
       "id": "lithostitched",
       "name": "Lithostitched",
       "version": "1.4.12",
@@ -710,11 +1015,88 @@
       "nativeSourceFile": "lithostitched-forge-1.20.1-1.4.12.jar"
     },
     {
+      "id": "lodestone",
+      "name": "Lodestone",
+      "version": "1.20.1-1.6.4.1",
+      "source": "mods/lodestone-1.20.1-1.6.4.1.jar",
+      "nativeSourceFile": "lodestone-1.20.1-1.6.4.1.jar"
+    },
+    {
       "id": "mcwfurnitures",
       "name": "Macaw's Furniture",
       "version": "3.4.1",
       "source": "mods/mcw-furniture-3.4.1-mc1.20.1forge.jar",
       "nativeSourceFile": "mcw-furniture-3.4.1-mc1.20.1forge.jar"
+    },
+    {
+      "id": "meatgrinder",
+      "name": "Meat Grinder",
+      "version": "0.2.0",
+      "source": "mods/MeatGrinder-0.2.0_SOFT.jar",
+      "nativeSourceFile": "MeatGrinder-0.2.0_SOFT.jar"
+    },
+    {
+      "id": "megacells",
+      "name": "MEGA Cells",
+      "version": "2.4.6-1.20.1",
+      "source": "mods/megacells-forge-2.4.6-1.20.1.jar",
+      "nativeSourceFile": "megacells-forge-2.4.6-1.20.1.jar"
+    },
+    {
+      "id": "mekanism",
+      "name": "Mekanism",
+      "version": "10.4.16",
+      "source": "mods/Mekanism-1.20.1-10.4.16.80.jar",
+      "nativeSourceFile": "Mekanism-1.20.1-10.4.16.80.jar"
+    },
+    {
+      "id": "mekanism_trimming",
+      "name": "Mekanism Trimming",
+      "version": "1.20.1-1.0",
+      "source": "mods/mekanism_trimming-1.20.1-1.0.jar",
+      "nativeSourceFile": "mekanism_trimming-1.20.1-1.0.jar"
+    },
+    {
+      "id": "mekanismadditions",
+      "name": "Mekanism: Additions",
+      "version": "10.4.16",
+      "source": "mods/MekanismAdditions-1.20.1-10.4.16.80.jar",
+      "nativeSourceFile": "MekanismAdditions-1.20.1-10.4.16.80.jar"
+    },
+    {
+      "id": "mekanismengineering",
+      "name": "Mekanism: Engineering",
+      "version": "1.4.1",
+      "source": "mods/mekanismengineering-1.4.1-mc1.20.1-neoforge-forge.jar",
+      "nativeSourceFile": "mekanismengineering-1.4.1-mc1.20.1-neoforge-forge.jar"
+    },
+    {
+      "id": "mekanismgenerators",
+      "name": "Mekanism: Generators",
+      "version": "10.4.16",
+      "source": "mods/MekanismGenerators-1.20.1-10.4.16.80.jar",
+      "nativeSourceFile": "MekanismGenerators-1.20.1-10.4.16.80.jar"
+    },
+    {
+      "id": "mekanismtools",
+      "name": "Mekanism: Tools",
+      "version": "10.4.16",
+      "source": "mods/MekanismTools-1.20.1-10.4.16.80.jar",
+      "nativeSourceFile": "MekanismTools-1.20.1-10.4.16.80.jar"
+    },
+    {
+      "id": "mekaweapons",
+      "name": "Mekanism: Weapons",
+      "version": "4.2.1",
+      "source": "mods/MekanismWeapons-1.20.1-4.2.1.jar",
+      "nativeSourceFile": "MekanismWeapons-1.20.1-4.2.1.jar"
+    },
+    {
+      "id": "merequester",
+      "name": "ME Requester",
+      "version": "1.20.1-1.2.1",
+      "source": "mods/merequester-forge-1.20.1-1.2.1.jar",
+      "nativeSourceFile": "merequester-forge-1.20.1-1.2.1.jar"
     },
     {
       "id": "mezz_config",
@@ -836,11 +1218,25 @@
       "nativeSourceFile": "mti-1.2.0.jar"
     },
     {
+      "id": "myotus",
+      "name": "Myotus",
+      "version": "15.2.1",
+      "source": "mods/Myotus-1.20.1-15.2.1.jar",
+      "nativeSourceFile": "Myotus-1.20.1-15.2.1.jar"
+    },
+    {
       "id": "naturalist",
       "name": "Naturalist",
       "version": "5.0pre2",
       "source": "mods/naturalist-5.0pre2+forge-1.20.1.jar",
       "nativeSourceFile": "naturalist-5.0pre2+forge-1.20.1.jar"
+    },
+    {
+      "id": "netherman",
+      "name": "Cult of Azazel",
+      "version": "1.1.4.12",
+      "source": "mods/cultofazazelforge-1.1.4.12.jar",
+      "nativeSourceFile": "cultofazazelforge-1.1.4.12.jar"
     },
     {
       "id": "notenoughanimations",
@@ -864,11 +1260,42 @@
       "nativeSourceFile": "oculus-mc1.20.1-1.8.0.jar"
     },
     {
+      "id": "offroad",
+      "name": "Create Offroad",
+      "version": "1.3.1-port.1",
+      "source": "mods/create-aeronautics-bundled-1.20.1-1.3.1-port.1.jar",
+      "nativeSourceFile": "dev.ryanhcode.offroad.offroad-forge-1.20.1-1.3.1-port.1.jar",
+      "nativeNestedPaths": [
+        "META-INF/jarjar/dev.ryanhcode.offroad.offroad-forge-1.20.1-1.3.1-port.1.jar"
+      ]
+    },
+    {
+      "id": "orbital_railgun",
+      "name": "Orbital Railgun Forge",
+      "version": "1.4.2",
+      "source": "mods/orbital_railgun-1.4.2.jar",
+      "nativeSourceFile": "orbital_railgun-1.4.2.jar"
+    },
+    {
       "id": "orbitdata",
       "name": "Adventure in Orbit Data",
       "version": "1.0.0",
       "source": "mods/orbit-data-1.1.0.jar",
       "nativeSourceFile": "orbit-data-1.1.0.jar"
+    },
+    {
+      "id": "packagedauto",
+      "name": "PackagedAuto",
+      "version": "3.4.15.47",
+      "source": "mods/PackagedAuto-1.20.1-3.4.15.47.jar",
+      "nativeSourceFile": "PackagedAuto-1.20.1-3.4.15.47.jar"
+    },
+    {
+      "id": "particlepresets",
+      "name": "ParticlePresets",
+      "version": "1.0.0",
+      "source": "mods/particlepresets-1.0.1-forge-1.20.1.jar",
+      "nativeSourceFile": "particlepresets-1.0.1-forge-1.20.1.jar"
     },
     {
       "id": "particlerain",
@@ -885,6 +1312,13 @@
       "nativeSourceFile": "particular-1.20.1-Forge-1.6.3.jar"
     },
     {
+      "id": "patpat",
+      "name": "PatPat",
+      "version": "1.3.1+1.20.1+forge",
+      "source": "mods/PatPat-1.3.1+1.20.1+forge.jar",
+      "nativeSourceFile": "PatPat-1.3.1+1.20.1+forge.jar"
+    },
+    {
       "id": "platform",
       "name": "Platform",
       "version": "1.4.2",
@@ -892,11 +1326,38 @@
       "nativeSourceFile": "Platform-forge-1.20.1-1.4.2.jar"
     },
     {
+      "id": "ponder",
+      "name": "Ponder",
+      "version": "1.0.91",
+      "source": "mods/create-1.20.1-6.0.8.jar",
+      "nativeSourceFile": "Ponder-Forge-1.20.1-1.0.91.jar",
+      "nativeNestedPaths": [
+        "META-INF/jarjar/Ponder-Forge-1.20.1-1.0.91.jar"
+      ]
+    },
+    {
       "id": "prism",
       "name": "Prism",
       "version": "1.0.5",
       "source": "mods/Prism-1.20.1-forge-1.0.5.jar",
       "nativeSourceFile": "Prism-1.20.1-forge-1.0.5.jar"
+    },
+    {
+      "id": "productivebees",
+      "name": "Productive Bees",
+      "version": "1.20.1-12.6.0",
+      "source": "mods/productivebees-1.20.1-12.6.0.jar",
+      "nativeSourceFile": "productivebees-1.20.1-12.6.0.jar"
+    },
+    {
+      "id": "productivelib",
+      "name": "Productive Lib",
+      "version": "1.20.1-0.0.4",
+      "source": "mods/productivebees-1.20.1-12.6.0.jar",
+      "nativeSourceFile": "productivelib-1.20.1-0.0.4.jar",
+      "nativeNestedPaths": [
+        "META-INF/jarjar/productivelib-1.20.1-0.0.4.jar"
+      ]
     },
     {
       "id": "resourcefullib",
@@ -913,11 +1374,25 @@
       "nativeSourceFile": "rightclickharvest-forge-4.7.2-1.20.1.jar"
     },
     {
+      "id": "rimulib",
+      "name": "Rimulib",
+      "version": "1.4.6",
+      "source": "mods/rimulib-1.4.6-forge.jar",
+      "nativeSourceFile": "rimulib-forge-mc1201-62638cb0.jar"
+    },
+    {
       "id": "rubidium",
       "name": "Rubidium (Embeddium)",
       "version": "0.7.1",
       "source": "mods/embeddium-0.3.31+mc1.20.1.jar",
       "nativeSourceFile": "embeddium-0.3.31+mc1.20.1.jar"
+    },
+    {
+      "id": "sable",
+      "name": "Sable",
+      "version": "2.0.5-port.1",
+      "source": "mods/sable-forge-1.20.1-2.0.5-port.1.jar",
+      "nativeSourceFile": "sable-forge-1.20.1-2.0.5-port.1.jar"
     },
     {
       "id": "senorbestia",
@@ -939,6 +1414,30 @@
       "version": "4.0.4+1.20.1",
       "source": "mods/shulkerboxtooltip-forge-4.0.4+1.20.1.jar",
       "nativeSourceFile": "shulkerboxtooltip-forge-4.0.4+1.20.1.jar"
+    },
+    {
+      "id": "simulated",
+      "name": "Create Simulated",
+      "version": "1.3.1-port.1",
+      "source": "mods/create-aeronautics-bundled-1.20.1-1.3.1-port.1.jar",
+      "nativeSourceFile": "dev.simulated_team.simulated.simulated-forge-1.20.1-1.3.1-port.1.jar",
+      "nativeNestedPaths": [
+        "META-INF/jarjar/dev.simulated_team.simulated.simulated-forge-1.20.1-1.3.1-port.1.jar"
+      ]
+    },
+    {
+      "id": "siren_head",
+      "name": "Siren Head Mod",
+      "version": "2.1.6",
+      "source": "mods/siren_head-1.20.1-2.1.6 (1).jar",
+      "nativeSourceFile": "siren_head-1.20.1-2.1.6 (1).jar"
+    },
+    {
+      "id": "skindeep",
+      "name": "Skin Deep",
+      "version": "0.7.0",
+      "source": "mods/skindeep-0.7.0-1.20.1-neoforge.jar",
+      "nativeSourceFile": "skindeep-0.7.0-1.20.1-neoforge.jar"
     },
     {
       "id": "skinlayers3d",
@@ -969,6 +1468,13 @@
       "nativeSourceFile": "tectonic-3.0.17-forge-1.20.1.jar"
     },
     {
+      "id": "tenrings",
+      "name": "Ten Rings",
+      "version": "0.18.0",
+      "source": "mods/tenrings-forge-1.20.1-0.18.0.jar",
+      "nativeSourceFile": "tenrings-forge-1.20.1-0.18.0.jar"
+    },
+    {
       "id": "terrablender",
       "name": "TerraBlender",
       "version": "3.0.1.11",
@@ -983,6 +1489,13 @@
       "nativeSourceFile": "Terralith_1.20.x_v2.5.4.jar"
     },
     {
+      "id": "the_backwoods",
+      "name": "The Backwoods",
+      "version": "1.6.0",
+      "source": "mods/the_backwoods-1.6.0-forge-1.20.1.jar",
+      "nativeSourceFile": "the_backwoods-1.6.0-forge-1.20.1.jar"
+    },
+    {
       "id": "tiny_takeover_backport",
       "name": "Tiny Takeover Backport",
       "version": "1.8.4",
@@ -993,7 +1506,7 @@
       "id": "transition",
       "name": "TRansition",
       "version": "1.0.29",
-      "source": "mods/notenoughanimations-forge-1.12.8-mc1.20.1.jar",
+      "source": "mods/skinlayers3d-forge-1.12.0-mc1.20.1.jar",
       "nativeSourceFile": "TRansition-1.0.29-1.20.1-forge-SNAPSHOT.jar",
       "nativeNestedPaths": [
         "META-INF/jars/TRansition-1.0.29-1.20.1-forge-SNAPSHOT.jar"
@@ -1010,11 +1523,18 @@
       "id": "trender",
       "name": "TRender",
       "version": "1.0.18",
-      "source": "mods/notenoughanimations-forge-1.12.8-mc1.20.1.jar",
+      "source": "mods/skinlayers3d-forge-1.12.0-mc1.20.1.jar",
       "nativeSourceFile": "TRender-1.0.18-1.20.1-forge-SNAPSHOT.jar",
       "nativeNestedPaths": [
         "META-INF/jars/TRender-1.0.18-1.20.1-forge-SNAPSHOT.jar"
       ]
+    },
+    {
+      "id": "tss",
+      "name": "The Shooting Star",
+      "version": "1.7.0",
+      "source": "mods/the-shooting-star-demo-1.7.0-forge.jar",
+      "nativeSourceFile": "the-shooting-star-demo-1.7.0-forge.jar"
     },
     {
       "id": "unbound",
@@ -1048,6 +1568,13 @@
       "nativeSourceFile": "variantsandventures-forge-1.0.31+mc1.20.1.jar"
     },
     {
+      "id": "veil",
+      "name": "Veil",
+      "version": "1.0.0",
+      "source": "mods/Veil-forge-1.20.1-1.0.0.296-slim.jar",
+      "nativeSourceFile": "Veil-forge-1.20.1-1.0.0.296-slim.jar"
+    },
+    {
       "id": "videointro",
       "name": "Video Intro",
       "version": "1.0.1",
@@ -1062,6 +1589,34 @@
       "nativeSourceFile": "wakes-1.20.1-Forge-1.4.2.jar"
     },
     {
+      "id": "waterframes",
+      "name": "WaterFrames",
+      "version": "3.0.0-alpha.2",
+      "source": "mods/waterframes-FORGE-mc1.20.1-v3.0.0-alpha.2.jar",
+      "nativeSourceFile": "waterframes-FORGE-mc1.20.1-v3.0.0-alpha.2.jar"
+    },
+    {
+      "id": "watermedia",
+      "name": "WaterMedia",
+      "version": "3.0.4",
+      "source": "mods/watermedia-3.0.4.jar",
+      "nativeSourceFile": "watermedia-3.0.4.jar"
+    },
+    {
+      "id": "watermedia_binaries",
+      "name": "WaterMedia: Binaries",
+      "version": "3.0.4",
+      "source": "mods/watermedia_binaries-3.0.4.jar",
+      "nativeSourceFile": "watermedia_binaries-3.0.4.jar"
+    },
+    {
+      "id": "waterui",
+      "name": "WaterUI",
+      "version": "1.0.0",
+      "source": "mods/waterframes-FORGE-mc1.20.1-v3.0.0-alpha.2.jar",
+      "nativeSourceFile": "waterframes-FORGE-mc1.20.1-v3.0.0-alpha.2.jar"
+    },
+    {
       "id": "waveycapes",
       "name": "WaveyCapes",
       "version": "1.11.4",
@@ -1069,10 +1624,17 @@
       "nativeSourceFile": "waveycapes-forge-1.11.4-mc1.20.1.jar"
     },
     {
+      "id": "witherstormmod",
+      "name": "Cracker's Wither Storm Mod",
+      "version": "4.2.1",
+      "source": "mods/witherstormmod-1.20.1-4.2.1-all.jar",
+      "nativeSourceFile": "witherstormmod-1.20.1-4.2.1-all.jar"
+    },
+    {
       "id": "xaerolib",
       "name": "XaeroLib",
       "version": "1.7.3",
-      "source": "mods/xaeroworldmap-forge-1.20.1-1.47.0.jar",
+      "source": "mods/xaerominimap-forge-1.20.1-26.6.0.jar",
       "nativeSourceFile": "xaerolib-forge-1.20.1-1.7.3.jar",
       "nativeNestedPaths": [
         "META-INF/jarjar/xaerolib-forge-1.20.1-1.7.3.jar"

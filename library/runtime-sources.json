@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "cachePath": "artifacts/rimulib-forge-mc1201-62638cb0.jar",
+      "sizeBytes": 2854014,
+      "sha256": "022ee8eb6225c59ad484e3d2387073034fd3dc455204769800c3e55e64414295",
+      "modIds": [
+        "rimulib"
+      ],
+      "sourceUrl": "https://www.curseforge.com/minecraft/mc-mods/rimulib"
+    }
+  ]
+}

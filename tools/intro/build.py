@@ -180,6 +180,10 @@ for raw,translated in json.loads(Path(__file__).with_name('phrases.json').read_b
     phrases.append(raw+'\t'+key)
 entries['assets/orbitdata/lang/ru_ru.json']=json.dumps(translations,ensure_ascii=False).encode()
 entries['orbit/phrases.tsv']='\n'.join(phrases).encode()
+entries['orbit/OrbitData$WarmupTarget.class']=(args.work/'orbit/OrbitData$WarmupTarget.class').read_bytes()
+import survival
+survival.apply(entries, args.jar.parent)
+survival.shader_pack(args.jar.parent.parent)
 with zipfile.ZipFile(args.jar,'w') as z:
     for n,b in entries.items():
         info=zipfile.ZipInfo(n,(2026,1,1,0,0,0))

@@ -5,20 +5,38 @@
     "recipes": 3,
     "tags": 28
   },
-  "menuMixerVolume": 1.0,
-  "defaultPresetBindings": 44,
+  "menuMixerVolume": 0.4,
+  "defaultPresetBindings": 105,
   "boryaOwners": 1,
   "boryaLanguage": "ru",
   "version": "1.20.1",
   "forge": "47.4.29",
   "java": "17.0.20.1",
-  "payload": 116,
-  "loaded": 128,
-  "distributionSHA256": "cddeae8b8a3dbd62714ce2b1bcc1b7b0c94367c4dd360b860c076ea0d4491c28",
-  "levelBeforeReentry": "93814c4555a6eea6e7194ea1c5b21cfd6325e831d1401c16c948b6d7569683d7",
-  "levelAfterReentry": "e5038f255567d850e452d3a195ccb1d0043e65496250e41cbad487c459f8b7e6",
+  "payload": 176,
+  "loaded": 196,
+  "distributionSHA256": "d923823791bdb948888147bb2b7a05e6640bde3bdfee873353c0fbfb5e67ffdb",
+  "levelBeforeReentry": "5ea57dcbd6c2aa3774c5edee2a45a0f744989c3a055b7b6e3e0ad96612cb1aff",
+  "levelAfterReentry": "1d0f6f1ad1abed5e1fa66a3b3ee598c4375f51458a7f61d0bd5ee59056a330cc",
   "lifecycle": {
     "readyru": {
+      "steamInitialized": true,
+      "registeredItems": 11656,
+      "registeredRecipes": 13718,
+      "survivalRecipes": [
+        "grotesque_steve:brushgray",
+        "grotesque_steve:camera",
+        "grotesque_steve:jeffreyshirt",
+        "grotesque_steve:manualbook",
+        "grotesque_steve:primestatuebust",
+        "grotesque_steve:scrollempty",
+        "grotesque_steve:trashpoop",
+        "grotesque_steve:year_1shirt",
+        "sexmod:tribe_egg",
+        "sexmod:winchester",
+        "siren_head:cross_stick",
+        "tenrings:ten_rings"
+      ],
+      "warmupBeforeIntro": true,
       "backportTypes": {
         "camel_husk": "com.blackgear.vanillabackport.common.level.entities.mob.animal.camel.CamelHusk",
         "parched": "com.blackgear.vanillabackport.common.level.entities.mob.monster.skeleton.Parched",
@@ -98,7 +116,7 @@
         128,
         256
       ],
-      "portraitTiltMatrixRange": 0.11880537199999999,
+      "portraitTiltMatrixRange": 0.118808068,
       "portraitFrames": 240,
       "portraitDelta": 0.0,
       "phone": {
@@ -111,11 +129,11 @@
       },
       "party": {
         "kind": "party_test",
-        "utc": "2026-12-29T20:14:11.323363100Z",
-        "added": 2000,
+        "utc": "2026-12-30T16:34:52.402256900Z",
         "guest": true,
-        "total": 100,
-        "next": true
+        "added": 2000,
+        "next": true,
+        "total": 100
       },
       "respawnHeight": 221,
       "villages": 25,
@@ -126,7 +144,7 @@
         "AGENCY": 20,
         "BARBER": 16
       },
-      "keyboardChords": 106,
+      "keyboardChords": 169,
       "playerBones": [
         "net.minecraft.client.model.geom.ModelPart",
         "net.minecraft.client.model.geom.ModelPart",
@@ -152,10 +170,28 @@
         "minecraft:pale_garden": "(BlockPos{x=1296, y=64, z=-1152}",
         "minecraft:sulfur_caves": "(BlockPos{x=-1392, y=0, z=672}"
       },
-      "logSHA256": "1b6897e572f3f3d290791330f99b4804ecada241524f2d01483d873a8abf7d42",
+      "logSHA256": "7a4b5abb61c7842f97bebc0c60d53c8162193d1743d42d2ed049f2ef228dcab4",
       "errors": 7
     },
     "readyen": {
+      "steamInitialized": true,
+      "registeredItems": 11656,
+      "registeredRecipes": 13718,
+      "survivalRecipes": [
+        "grotesque_steve:brushgray",
+        "grotesque_steve:camera",
+        "grotesque_steve:jeffreyshirt",
+        "grotesque_steve:manualbook",
+        "grotesque_steve:primestatuebust",
+        "grotesque_steve:scrollempty",
+        "grotesque_steve:trashpoop",
+        "grotesque_steve:year_1shirt",
+        "sexmod:tribe_egg",
+        "sexmod:winchester",
+        "siren_head:cross_stick",
+        "tenrings:ten_rings"
+      ],
+      "warmupBeforeIntro": false,
       "backportTypes": {
         "camel_husk": "com.blackgear.vanillabackport.common.level.entities.mob.animal.camel.CamelHusk",
         "parched": "com.blackgear.vanillabackport.common.level.entities.mob.monster.skeleton.Parched",
@@ -235,7 +271,7 @@
         128,
         256
       ],
-      "portraitTiltMatrixRange": 0.118804337,
+      "portraitTiltMatrixRange": 0.45648876400000005,
       "portraitFrames": 240,
       "portraitDelta": 0.0,
       "phone": {
@@ -248,11 +284,11 @@
       },
       "party": {
         "kind": "party_test",
-        "utc": "2026-12-29T20:17:37.230044400Z",
-        "added": 2000,
+        "utc": "2026-12-30T16:38:17.769657500Z",
         "next": true,
         "total": 100,
-        "guest": true
+        "guest": true,
+        "added": 2000
       },
       "respawnHeight": 221,
       "villages": 25,
@@ -263,7 +299,7 @@
         "AGENCY": 20,
         "BARBER": 16
       },
-      "keyboardChords": 106,
+      "keyboardChords": 169,
       "playerBones": [
         "net.minecraft.client.model.geom.ModelPart",
         "net.minecraft.client.model.geom.ModelPart",
@@ -289,19 +325,29 @@
         "minecraft:pale_garden": "(BlockPos{x=1296, y=64, z=-1152}",
         "minecraft:sulfur_caves": "(BlockPos{x=-1392, y=0, z=672}"
       },
-      "logSHA256": "e61b5e4848ab8b21369a729ce46e574bd06569cad233598156259e38c74dd7eb",
-      "errors": 5
+      "logSHA256": "274725f55054c82878edb4bda5949de1fd52fb3b485ba9c16b0409db0a514724",
+      "errors": 9
     }
   },
   "chunksWithIdentifier": {
-    "minecraft:ice_caves": 631,
-    "minecraft:icicle": 164,
-    "minecraft:brittle_ice": 46,
+    "minecraft:ice_caves": 614,
+    "minecraft:icicle": 116,
+    "minecraft:brittle_ice": 39,
     "minecraft:dappled_forest": 114,
-    "minecraft:poplar_log": 41
+    "minecraft:poplar_log": 42
   },
   "skinAndSteamGuest": "NOT RUN",
-  "steamApiInit": "FAIL: Steam client unavailable",
-  "visualReview": "NOT RUN",
+  "steamApiInit": true,
+  "visualReview": {
+    "samples": {
+      "ShaderWarmupScreen": 8,
+      "VideoIntroScreen": 19,
+      "TitleScreen": 16
+    },
+    "distinctMenuBackgrounds": 16,
+    "start": "2026-12-30T16:33:35.415523200Z",
+    "end": "2026-12-30T16:33:46.569654Z",
+    "warmupShaders": 31
+  },
   "gameplayChecks": "Located Trial Chambers, sampled ominous unique loot, automated oak log crafting with redstone and checked biomes and region data. No manual combat, harvest or flight test."
 }

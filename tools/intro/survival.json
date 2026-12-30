@@ -1,0 +1,153 @@
+{
+  "tenrings:ten_rings": [
+    [
+      "NGN",
+      "ESE",
+      "NGN"
+    ],
+    {
+      "S": "minecraft:nether_star",
+      "N": "minecraft:netherite_block",
+      "G": "minecraft:gold_block",
+      "E": "minecraft:echo_shard"
+    }
+  ],
+  "siren_head:cross_stick": [
+    [
+      " P ",
+      "PAP",
+      " S "
+    ],
+    {
+      "P": "minecraft:phantom_membrane",
+      "A": "minecraft:amethyst_shard",
+      "S": "minecraft:stick"
+    }
+  ],
+  "grotesque_steve:camera": [
+    [
+      " R ",
+      "ISI",
+      "CBC"
+    ],
+    {
+      "S": "minecraft:spyglass",
+      "R": "minecraft:redstone",
+      "I": "minecraft:iron_ingot",
+      "C": "minecraft:copper_ingot",
+      "B": "minecraft:black_dye"
+    }
+  ],
+  "grotesque_steve:brushgray": [
+    [
+      " D ",
+      " B ",
+      "   "
+    ],
+    {
+      "B": "minecraft:brush",
+      "D": "minecraft:gray_dye"
+    }
+  ],
+  "grotesque_steve:year_1shirt": [
+    [
+      " G ",
+      "CSC",
+      " R "
+    ],
+    {
+      "S": "grotesque_steve:blueshirt",
+      "G": "minecraft:gold_ingot",
+      "C": "minecraft:candle",
+      "R": "minecraft:red_dye"
+    }
+  ],
+  "grotesque_steve:jeffreyshirt": [
+    [
+      " B ",
+      "WSW",
+      " D "
+    ],
+    {
+      "S": "grotesque_steve:blackshirt",
+      "B": "minecraft:black_dye",
+      "W": "minecraft:white_wool",
+      "D": "minecraft:gray_dye"
+    }
+  ],
+  "grotesque_steve:scrollempty": [
+    [
+      " S ",
+      " P ",
+      " S "
+    ],
+    {
+      "P": "minecraft:paper",
+      "S": "minecraft:stick"
+    }
+  ],
+  "grotesque_steve:manualbook": [
+    [
+      " F ",
+      " B ",
+      " I "
+    ],
+    {
+      "B": "minecraft:book",
+      "F": "minecraft:feather",
+      "I": "minecraft:ink_sac"
+    }
+  ],
+  "grotesque_steve:primestatuebust": [
+    [
+      " S ",
+      "CAC",
+      "BBB"
+    ],
+    {
+      "S": "minecraft:skeleton_skull",
+      "A": "minecraft:amethyst_block",
+      "C": "minecraft:chiseled_stone_bricks",
+      "B": "minecraft:polished_blackstone"
+    }
+  ],
+  "grotesque_steve:trashpoop": [
+    [
+      " R ",
+      " M ",
+      " B "
+    ],
+    {
+      "M": "minecraft:mud",
+      "R": "minecraft:rotten_flesh",
+      "B": "minecraft:brown_dye"
+    }
+  ],
+  "sexmod:winchester": [
+    [
+      "  I",
+      " IC",
+      "WTR"
+    ],
+    {
+      "C": "minecraft:crossbow",
+      "W": "minecraft:dark_oak_planks",
+      "T": "minecraft:tripwire_hook",
+      "R": "minecraft:redstone",
+      "I": "minecraft:iron_ingot"
+    }
+  ],
+  "sexmod:tribe_egg": [
+    [
+      " V ",
+      "GEG",
+      " M "
+    ],
+    {
+      "E": "minecraft:egg",
+      "V": "minecraft:vine",
+      "G": "minecraft:gold_ingot",
+      "M": "minecraft:moss_block"
+    }
+  ]
+}

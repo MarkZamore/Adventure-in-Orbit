@@ -80,7 +80,7 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
         System.out.println("[Orbit] Appearance preset applied to "+node.name);
         return out.toByteArray();
     }
-    private static boolean directMenu, steve;
+    private static boolean directMenu, veilNotice, libIPN, steve, aeroLayers, nativeSet;
     private static void pose(InsnList list,String action){
         String owner="com/mojang/blaze3d/vertex/PoseStack";
         list.add(new VarInsnNode(ALOAD,1));
@@ -134,6 +134,11 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
         litho=pinned("lithostitched-forge-1.20.1-1.4.12.jar","9a35a29c05b4318f90ee71b084c8c3a55c9a755b8643262c54288257f7b62adc");
         party=pinned("mrbeast_rus.jar","74b6cd45d6530643a5cc9fd7f0e352671eed862cb45aa6344dbf69246875bac6");
         emf=pinned("entity_model_features-3.3.17-1.20.1-forge.jar","fbd8bd6035b1773d03d284f183c53c3342fc3a8e18603c455fc15c62d93dafe3");
+        aeroLayers=pinned("create-aeronautics-bundled-1.20.1-1.3.1-port.1.jar","e48f4433ba3546a1cebfc67f0e9ee6775e5e7ce2fc2a319deae11ff31832477d")
+            && pinned("appliedenergistics2-forge-15.4.12.jar","b9c5928893a20d3feb0b4393e2c23d756a16d9abee24d9c14c98e6096d53844d");
+        nativeSet=aeroLayers && pinned("embeddium-0.3.31+mc1.20.1.jar","eed3d1325f2acc2fd4e69bb495e5ccb91d962126ac5330f0582ebc2a3daf47fb");
+        veilNotice=nativeSet && pinned("Veil-forge-1.20.1-1.0.0.296-slim.jar","296c693c659a81b9baa0c778d29a5ab89c56bbb46b5245a3bc2213bd0485f492");
+        libIPN=pinned("libIPN-forge-1.20-4.0.2.jar","cb96fa15eddc74c243677f7f5b6e3ecaa87bb33f4854ae0353646f304058add6");
         steve=pinned("grotesque_steve-1.4.2-forge-1.20.1.jar","7edde5b1506a69a725412769525ba16122b1dd4c38e35f3edc5c015eef3a6f63");
         silentPrompt=pinned("videointro-forge-1.20.1-1.0.1-orbit.jar","e4b6f2012c670bc1b32bce93fdb6c77dc8f44bbbe323ae48eb1cebb3eb32df15");
         customize=pinned("AuraFarm-1.0.0-alpha.jar","16f986f32d95a94fce50e74fc7b524fb6194b580e5470e57631da328cb9ab7b7");
@@ -380,6 +385,128 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
     }
     public byte[] transform(ClassLoader loader,String name,Class<?> type,ProtectionDomain domain,byte[] data) {
         if(name==null)return null;
+        // Gate the render call, not ToastComponent.add, to preserve the queue.
+        if(silentPrompt && name.equals("net/minecraft/client/renderer/GameRenderer")){
+            ClassNode node=new ClassNode();
+            new ClassReader(data).accept(node,0);
+            for(MethodNode m:node.methods)for(var op:m.instructions.toArray()){
+                if(op instanceof MethodInsnNode call && call.getOpcode()==INVOKEVIRTUAL &&
+                        call.owner.equals("net/minecraft/client/gui/components/toasts/ToastComponent") &&
+                        call.name.equals("m_94920_") && call.desc.equals("(Lnet/minecraft/client/gui/GuiGraphics;)V")){
+                    m.instructions.set(op,new MethodInsnNode(INVOKESTATIC,"orbit/OrbitData","drawToasts",
+                            "(L"+call.owner+";"+call.desc.substring(1),false));
+                    ClassWriter writer=new ClassWriter(0);
+                    node.accept(writer);
+                    System.out.println("[Orbit] Loading overlay toast guard installed");
+                    return writer.toByteArray();
+                }
+            }
+        }
+        // Veil queues this incompatibility notice before fonts have loaded.
+        // Keep its Sodium check and report it in the log. Other toasts, including
+        // any subsequent attempts to enable deferred rendering, remain intact.
+        if(veilNotice && name.equals("foundry/veil/VeilClient")){
+            ClassNode node=new ClassNode();
+            new ClassReader(data).accept(node,0);
+            for(MethodNode m:node.methods)if(m.name.equals("lambda$init$2")){
+                for(var op:m.instructions.toArray())if(op instanceof MethodInsnNode call &&
+                        call.getOpcode()==INVOKESTATIC && call.owner.equals("net/minecraft/client/gui/components/toasts/SystemToast") &&
+                        call.name.equals("m_94855_") && call.getPrevious() instanceof FieldInsnNode desc &&
+                        desc.name.equals("UNSUPPORTED_SODIUM_DESC")){
+                    InsnList log=new InsnList();
+                    log.add(new InsnNode(POP2));
+                    log.add(new InsnNode(POP2));
+                    log.add(new FieldInsnNode(GETSTATIC,"java/lang/System","out","Ljava/io/PrintStream;"));
+                    log.add(new LdcInsnNode("[Orbit] Veil deferred rendering unavailable with Embeddium"));
+                    log.add(new MethodInsnNode(INVOKEVIRTUAL,"java/io/PrintStream","println","(Ljava/lang/String;)V",false));
+                    m.instructions.insertBefore(call,log);
+                    m.instructions.remove(call);
+                    ClassWriter writer=new ClassWriter(0);
+                    node.accept(writer);
+                    return writer.toByteArray();
+                }
+            }
+        }
+        // libIPN encodes mouse buttons as button - 100. An unbound key (-1)
+        // otherwise becomes an out-of-range GLFW mouse button (99).
+        if(libIPN && name.equals("org/anti_ad/mc/common/input/GlobalInputHandler")){
+            ClassNode node=new ClassNode();
+            new ClassReader(data).accept(node,0);
+            for(MethodNode m:node.methods)if(m.name.equals("isKeyDown") && m.desc.equals("(IJ)Z")){
+                for(var op:m.instructions.toArray())if(op instanceof IincInsnNode inc && inc.incr==100){
+                    for(var after=op.getNext();after!=null;after=after.getNext()){
+                        if(after instanceof JumpInsnNode branch && branch.getOpcode()==IFLT){
+                            InsnList guard=new InsnList();
+                            guard.add(new VarInsnNode(ILOAD,inc.var));
+                            guard.add(new IntInsnNode(BIPUSH,7)); // GLFW_MOUSE_BUTTON_LAST
+                            guard.add(new JumpInsnNode(IF_ICMPGT,branch.label));
+                            m.instructions.insert(after,guard);
+                            ClassWriter writer=new ClassWriter(0);
+                            node.accept(writer);
+                            System.out.println("[Orbit] Validated IPN mouse range");
+                            return writer.toByteArray();
+                        }
+                    }
+                }
+            }
+        }
+        if(steve && nativeSet && name.equals("net/mde/grotesquesteve/procedures/SteveResetProcedure")){
+            ClassNode node=new ClassNode();
+            new ClassReader(data).accept(node,0);
+            for(MethodNode m:node.methods)if(m.name.equals("findEntityInWorldRange")){
+                for(var op:m.instructions.toArray())if(op instanceof MethodInsnNode call &&
+                        call.name.equals("m_6443_") && call.owner.equals("net/minecraft/world/level/LevelAccessor")){
+                    m.instructions.set(op,new MethodInsnNode(INVOKESTATIC,"orbit/OrbitData","loadedInBox",
+                            "(L"+call.owner+";"+call.desc.substring(1),false));
+                    ClassWriter writer=new ClassWriter(0);
+                    node.accept(writer);
+                    System.out.println("[Orbit] Steve reset uses loaded entities");
+                    return writer.toByteArray();
+                }
+            }
+        }
+        // The 32-entry mask cache cannot index the two extra levitite layers.
+        // Leave vanilla Forge sets in place without disabling the item renderer.
+        if(nativeSet && name.equals("me/jellysquid/mods/sodium/mixin/SodiumMixinPlugin")){
+            ClassNode node=new ClassNode();
+            new ClassReader(data).accept(node,0);
+            for(MethodNode m:node.methods){
+                if(!m.name.equals("isMixinEnabled") || !m.desc.equals("(Ljava/lang/String;)Z"))continue;
+                for(var op:m.instructions.toArray())if(op.getOpcode()==IRETURN){
+                    InsnList check=new InsnList();
+                    check.add(new LdcInsnNode("features.render.model.ChunkRenderTypeSetMixin"));
+                    check.add(new VarInsnNode(ALOAD,1));
+                    check.add(new MethodInsnNode(INVOKEVIRTUAL,"java/lang/String","equals","(Ljava/lang/Object;)Z",false));
+                    check.add(new InsnNode(ICONST_1));
+                    check.add(new InsnNode(IXOR));
+                    check.add(new InsnNode(IAND));
+                    m.instructions.insertBefore(op,check);
+                }
+                System.out.println("[Orbit] Forge chunk layer sets");
+                ClassWriter writer=new ClassWriter(ClassWriter.COMPUTE_MAXS);
+                node.accept(writer);
+                return writer.toByteArray();
+            }
+        }
+        // AE2 enumerates chunk layers before Aeronautics assigns the two new IDs.
+        // Reuse the port's idempotent setup on the render thread before that enumeration.
+        String event="dev/eriksonn/aeronautics/neoforge/events/AeroNeoForgeClientEvents$ModBusEvents";
+        if(aeroLayers && (name.equals(event) || name.equals("appeng/init/client/InitRenderTypes"))){
+            ClassNode node=new ClassNode();
+            new ClassReader(data).accept(node,0);
+            for(MethodNode m:node.methods){
+                if(!m.desc.equals("()V") || (m.access&ACC_STATIC)==0)continue;
+                if(name.equals(event) && m.name.equals("fixChunkRenderTypeSet"))
+                    m.access=(m.access & ~ACC_PRIVATE)|ACC_PUBLIC;
+                else if(!name.equals(event) && m.name.equals("init"))
+                    m.instructions.insert(new MethodInsnNode(INVOKESTATIC,event,"fixChunkRenderTypeSet","()V",false));
+                else continue;
+                System.out.println("[Orbit] Levitite layers: "+name);
+                ClassWriter writer=new ClassWriter(0);
+                node.accept(writer);
+                return writer.toByteArray();
+            }
+        }
         if(customize && name.equals("com/aurafarm/mod/phone/PhoneScreen"))
             return phoneButtons(name,data);
         if(customize && litho && name.equals("dev/worldgen/lithostitched/worldgen/structure/AlternateJigsawGenerator$StructurePoolGenerator"))
@@ -549,7 +676,11 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
                         fade++;
                     }
                     if(!(op instanceof MethodInsnNode call))continue;
-                    switch(call.owner+"."+call.name+call.desc){
+                    // Wither Storm redirects the same panorama draw into a TitleScreen method.
+                    if(call.owner.equals(name) && call.name.endsWith("render_overridePanorama")
+                            && call.desc.equals("(Lnet/minecraft/client/renderer/PanoramaRenderer;FF)V")){
+                        panorama++;
+                    } else switch(call.owner+"."+call.name+call.desc){
                         case "net/minecraft/client/gui/components/LogoRenderer.m_280037_(Lnet/minecraft/client/gui/GuiGraphics;IF)V" -> logo++;
                         case "net/minecraft/client/gui/components/SplashRenderer.m_280672_(Lnet/minecraft/client/gui/GuiGraphics;ILnet/minecraft/client/gui/Font;I)V" -> splash++;
                         case "net/minecraft/client/renderer/PanoramaRenderer.m_110003_(FF)V" -> panorama++;
@@ -567,6 +698,7 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
                     else m.instructions.set(op,new InsnNode(POP));
                 }
             }
+            System.out.println("[Orbit] Title hooks "+logo+" "+splash+" "+panorama+" "+fade+" "+background+" "+widgets);
             if(logo!=1 || splash!=1 || panorama!=1 || fade!=4 || background!=1 || widgets!=1)return null;
             ClassWriter out=new ClassWriter(ClassWriter.COMPUTE_MAXS);
             title.accept(out);

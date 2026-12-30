@@ -60,17 +60,28 @@ def owner_source(stage, jars, filename, owner):
 
 def build_inventory(stage, receipt):
     jars = verified_jars(stage)
+    runtime = json.loads((Path(__file__).parents[1]/'library/runtime-sources.json').read_bytes())['sources']
+    generated = {mid: r for r in runtime for mid in r['modIds']}
     mods = []
     for mod_id, (name, version, filename, owner) in sorted(read_rows(receipt).items()):
         if mod_id in ("minecraft", "forge", "e4steam"):
             continue
-        source, nested = owner_source(stage, jars, filename, owner)
+        if mod_id in generated:
+            # RimuLib selects an embedded build before Forge discovers the mod.
+            pin = generated[mod_id]
+            cache = receipt.parents[2]/'Minecraft/Personal/Instances/Adventure in Orbit/.rimulib-cache'
+            if filename != Path(pin['cachePath']).name or digest(cache/filename) != pin['sha256']:
+                raise ValueError('Unexpected runtime JAR '+filename)
+            source = next(k for k in jars if k.startswith('mods/rimulib-'))
+            nested = ()
+        else:
+            source, nested = owner_source(stage, jars, filename, owner)
         row = {"id": mod_id, "name": name, "version": version, "source": source, "nativeSourceFile": filename}
         if nested:
             row["nativeNestedPaths"] = list(nested)
         mods.append(row)
     return {"schemaVersion": 1, "minecraftVersion": "1.20.1", "loader": FORGE,
-            "upstreamLockSha256": digest(Path(__file__).parent / "distribution-lock.json"), "sourceJars": jars, "mods": mods}
+            "upstreamLockSha256": digest(Path(__file__).parent / "distribution-lock.json"), "runtimeSources": {r["cachePath"]:r["sha256"] for r in runtime}, "sourceJars": jars, "mods": mods}
 
 
 if __name__ == '__main__':

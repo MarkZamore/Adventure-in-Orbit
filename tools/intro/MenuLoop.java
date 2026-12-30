@@ -37,7 +37,9 @@ public final class MenuLoop {
         fade(now);
         if(start==0){start=now;decode(0);}
         long index=(now-start)/40_000_000L;
-        if(pending!=null && pending.isDone() && index>=requested){
+        // The first visible menu draw must already use a loop frame.
+        // All later decodes overlap rendering of the previous frame.
+        if(pending!=null && (texture==null || pending.isDone()) && index>=requested){
             try{
                 NativeImage next=pending.join();
                 pending=null;
@@ -48,7 +50,7 @@ public final class MenuLoop {
                     texture.m_117988_(next);
                     texture.m_117985_();
                 }
-                if(++shown==2 || shown==20)System.out.println("[Orbit] Menu loop uploads="+shown+" frame="+(requested%238+1));
+                if(++shown==1 || shown==2 || shown==20)System.out.println("[Orbit] Menu loop uploads="+shown+" frame="+(requested%238+1));
                 if(requested>=238 && !wrapped){
                     wrapped=true;
                     System.out.println("[Orbit] Menu loop wrapped after "+shown+" uploads");

@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 import urllib.request
+from urllib.parse import quote
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -32,7 +33,18 @@ def export(row,inputs,out):
         elif row.get('suppliedBy'):
             raise FileNotFoundError('Provide original publisher file: '+path.name)
         else:
-            if not row['url'].startswith('https://cdn.modrinth.com/data/'+row['project']+'/versions/'+row['versionId']+'/'):
+            origin=row['origin']
+            if origin=='curseforge':
+                group,number=divmod(int(row['versionId']),1000)
+                expected=f'https://mediafilez.forgecdn.net/files/{group}/{number}/'+quote(path.name)
+            elif origin=='github':
+                expected='https://github.com/kokkas56/'+row['project']+'/releases/download/'+row['version']+'/'+quote(path.name)
+            elif origin=='maven':
+                expected='https://maven.blamejared.com/foundry/veil/Veil-forge-1.20.1/'+row['version']+'/'+quote(path.name)
+            else:
+                prefix='https://cdn.modrinth.com/data/'+row['project']+'/versions/'+row['versionId']+'/'
+                expected=row['url'] if row['url'].startswith(prefix) else None
+            if not expected or row['url']!=expected:
                 raise ValueError('Unexpected project URL')
             with urllib.request.urlopen(row['url'],timeout=90) as response, path.open('xb') as stream:
                 shutil.copyfileobj(response,stream)

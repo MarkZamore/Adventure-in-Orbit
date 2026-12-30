@@ -186,6 +186,29 @@ src=src.replace(anchor,anchor+'''
             ((Executor) server).execute(() -> {
                 try {
                     Object world = method(server.getClass(),"m_129783_").invoke(server);
+                    if(!second)try {
+                        var cl=world.getClass().getClassLoader();
+                        var registries=Class.forName("net.minecraftforge.registries.ForgeRegistries",true,cl);
+                        var registry=Class.forName("net.minecraftforge.registries.IForgeRegistry",true,cl);
+                        var items=registries.getField("ITEMS").get(null);
+                        var keys=registry.getMethod("getKeys").invoke(items);
+                        var all=new java.util.TreeSet<String>();
+                        for(Object id:(Iterable<?>)keys)all.add(id.toString());
+                        java.nio.file.Files.write(evidence.resolve("items.txt"),all);
+                        var manager=method(server.getClass(),"m_129894_").invoke(server);
+                        var recipes=(Iterable<?>)method(manager.getClass(),"m_44051_").invoke(manager);
+                        var recipe=Class.forName("net.minecraft.world.item.crafting.Recipe",true,cl);
+                        var access=Class.forName("net.minecraft.core.RegistryAccess",true,cl);
+                        var lookup=method(server.getClass(),"m_206579_").invoke(server);
+                        var results=new java.util.TreeSet<String>();
+                        for(Object r:recipes){
+                            var id=recipe.getMethod("m_6423_").invoke(r);
+                            var stack=recipe.getMethod("m_8043_",access).invoke(r,lookup);
+                            var item=method(stack.getClass(),"m_41720_").invoke(stack);
+                            results.add(id+" "+registry.getMethod("getKey",Object.class).invoke(items,item));
+                        }
+                        java.nio.file.Files.write(evidence.resolve("recipes.txt"),results);
+                    }catch(Throwable error){error.printStackTrace();}
                     Class<?> pos = Class.forName("net.minecraft.core.BlockPos",false,world.getClass().getClassLoader());
                     Object commands=method(server.getClass(),"m_129892_").invoke(server);
                     Object base=method(server.getClass(),"m_129893_").invoke(server);
@@ -371,6 +394,32 @@ src=src.replace(anchor,anchor+'''
                 }
             });
         }''')
+# Opt-in, short capture of the test client's own render target. Only the QA
+# coordinator can arm it, after startup, by writing capture.flag before ready.
+src=src.replace('private int menuSamples;', '''
+    private long titleTime;
+    private int samples;
+    private boolean captureDone;
+    private int menuSamples;''')
+src=src.replace(anchor,anchor+'''
+        if (!captureDone && Files.isRegularFile(evidence.resolve("capture.flag")) && level==null) {
+            String kind=String.valueOf(className(screen));
+            if(kind.endsWith(".TitleScreen") && overlay==null && titleTime==0)titleTime=System.nanoTime();
+            if(samples<56 && (titleTime==0 || System.nanoTime()-titleTime < 11500000000L)){
+                var target=mc.getMethod("m_91385_");
+                var screenshot=Class.forName("net.minecraft.client.Screenshot",true,mc.getClassLoader());
+                var take=screenshot.getMethod("m_92279_",target.getReturnType());
+                try(var img=(AutoCloseable)take.invoke(null,target.invoke(client))){
+                    String file=String.format(Locale.ROOT,"%02d-%s.png",samples++,screen==null?"null":screen.getClass().getSimpleName());
+                    img.getClass().getMethod("m_85066_",Path.class).invoke(img,evidence.resolve(file));
+                    event("menu_frame",Map.of("file",file,"screen",kind));
+                }
+                return false;
+            }
+            captureDone=true;
+        }''')
+src=src.replace('Thread.sleep(3000);','Thread.sleep(samples>0 && !captureDone ? (titleTime==0 ? 220 : 650) : 3000);')
+src=src.replace('Thread.sleep(250);','Thread.sleep(samples>0 && !captureDone ? 20 : 250);')
 java=out/'QaLifecycleAgent.java'
 java.write_text(src,encoding='utf8')
 jdk=Path(os.environ['JAVA_HOME'])/'bin'

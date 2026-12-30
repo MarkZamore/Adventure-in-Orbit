@@ -74,6 +74,7 @@ with zipfile.ZipFile(next((game/'mods').glob('MCB-*.jar'))) as modern, \
         if kind=='tags':check(not lhs.get('replace') and not rhs.get('replace'),path)
         if kind=='recipes':check(lhs==rhs,path)
 reports={}
+visual={'status':'NOT RUN'}
 for label in ['readyru','readyen']:
     evidence=fixture/'evidence'/label
     log=(evidence/'latest.log').read_text(encoding='utf8',errors='replace')
@@ -99,10 +100,38 @@ for label in ['readyru','readyen']:
     check(any(row.get('playerPresent') and row['levelPresent'] and row['integratedServerPresent'] and row['screenClass']==None for row in rows),label)
     check(read(evidence/'exit.json')['exitCode']==0,'exit')
     check('Menu loop unavailable' not in log,'loop decoder')
+    check('GL_INVALID_OPERATION' not in log and '########## GL ERROR' not in log,'rendering')
+    check('Loading overlay toast guard installed' in log and 'Validated IPN mouse range' in log,'startup guards')
     check('Intro title backdrop: single logo, native widgets' in log and 'Skip prompt hidden' in log, 'menu')
     check('[Orbit] Window icons ready' in (evidence/'console.log').read_text(errors='replace'),'icons')
     check('Mob equipment delegated' in log and '/FATAL]' not in log and 'Parsing error loading recipe' not in log and "Couldn't parse element" not in log and "Couldn't parse data file" not in log,'lifecycle')
     if label=='readyru':
+        stages=['Toast drawing deferred','Shooting Star warmup before intro','Shooting Star warmup returned',
+                'Opening intro screen','Intro finished, opening title screen','Menu loop uploads=1 frame=1',
+                'Menu loop uploads=20','Menu loop wrapped after']
+        order=[log.find(text) for text in stages]
+        check(min(order)>=0 and order==sorted(order), ('intro order',order))
+        check(log.count('Opening intro screen')==log.count('Shooting Star warmup before intro')==1,'intro repeated')
+        check(log.find('Toast drawing resumed')>order[4],'early toast')
+        check('Veil deferred rendering unavailable with Embeddium' in log,'Veil startup notification')
+        check('Warmed 31 spell shaders' in (evidence/'rimulib.log').read_text(encoding='utf8'),'TSS shaders')
+        if (evidence/'capture.flag').exists():
+            from PIL import Image
+            snapshots=[r for r in rows if r['kind']=='menu_frame']
+            names=[r['screen'].split('.')[-1] for r in snapshots]
+            sequence=['ShaderWarmupScreen','VideoIntroScreen','TitleScreen']
+            check(set(names)==set(sequence) and names==sorted(names,key=sequence.index),'unexpected screen sequence')
+            titles=[r for r in snapshots if r['screen'].endswith('.TitleScreen')]
+            backgrounds=set()
+            for title in titles:
+                with Image.open(evidence/title['file']) as image:
+                    # Side of the cave outside buttons, cursor, logo and credits.
+                    w,h=image.size
+                    region=image.crop((w*3//4,h//3,w*9//10,h*4//5))
+                    backgrounds.add(hashlib.sha256(region.tobytes()).hexdigest())
+            check(len(backgrounds)>=5,'static menu')
+            visual=dict(samples={k:names.count(k) for k in sequence},distinctMenuBackgrounds=len(backgrounds),
+                        start=titles[0]['utc'],end=titles[-1]['utc'],warmupShaders=31)
         check('Menu loop uploads=20' in log and 'Menu loop wrapped after' in log,'menu animation')
         check(0<=log.find('Music fade started')<log.find('Resumed vanilla music')<log.find('Music level restored; gain=1.0'),'menu fade')
         mixer=re.search(r'Music mixer restored volume=([0-9.]+)',log)
@@ -110,6 +139,17 @@ for label in ['readyru','readyen']:
         check('Opening intro screen' in log and 'Intro finished, opening title screen' in log and 'Intro audio started' in log,'intro')
     check(all(Path(k).name in log for k in files if k.startswith('resourcepacks/')),'animation resources')
     check((evidence/'native-mods.tsv').read_bytes()==(fixture/'evidence/readyru/native-mods.tsv').read_bytes(),'actual mods changed')
+    native_items=set((evidence/'items.txt').read_text().splitlines())
+    results=dict(line.split(' ',1) for line in (evidence/'recipes.txt').read_text().splitlines())
+    authored=read(root/'tools/intro/survival.json')
+    for item,(_,ingredients) in authored.items():
+        check(item in native_items and set(ingredients.values())<=native_items,item)
+        recipe='orbitdata:survival/'+item.replace(':','/')
+        check(results.get(recipe)==item,recipe)
+        check(not any(word in item for word in ('creative','debug','spawn_egg')),item)
+    check('Caught an error getting an Ingredient' not in log,'JEI ingredient tooltip')
+    check('Aborting entity get for abnormally large AABB' not in log,'Steve lookup')
+    check('Forge chunk layer sets' in log and log.count('Levitite layers:')==2,'Aeronautics layers')
     keys=(evidence/'bindings.txt').read_text().splitlines()
     assigned=[k.partition(':')[2] for k in keys if ':key.keyboard.' in k and not k.endswith('.unknown')]
     check(len(assigned)==len(set(assigned)), 'duplicate keyboard chord')
@@ -162,7 +202,9 @@ for label in ['readyru','readyen']:
     check(len(positions)>=30 and max(positions)-min(positions)<0.01,'portrait '+str(positions[:4]))
     tilt=[float(n) for n in re.findall(r'\[OrbitQA\] portrait [^ ]+ [^ ]+ ([-0-9.Ee+]+)',log)]
     check(len(tilt)==len(positions) and max(tilt)-min(tilt)>0.0001,'no portrait tilt')
-    reports[label]=dict(backportTypes=types,backportItems=items,mounts=rides,spawnEntries=weights,auraLayout=hud,
+    reports[label]=dict(steamInitialized='Steam Networking Messages initialized' in log,registeredItems=len(native_items),registeredRecipes=len(results),survivalRecipes=sorted(authored),
+                        warmupBeforeIntro='Shooting Star warmup before intro' in log,
+                        backportTypes=types,backportItems=items,mounts=rides,spawnEntries=weights,auraLayout=hud,
                         menuLoopWrapped=("Menu loop wrapped after" in log if "Opening intro screen" in log else None),musicRestored=("Music level restored; gain=1.0" in log if "Opening intro screen" in log else None),introBackdrop=True,windowIconSizes=[16,32,48,128,256],portraitTiltMatrixRange=max(tilt)-min(tilt),portraitFrames=len(positions),portraitDelta=max(positions)-min(positions),
                         phone=controls,party=party,respawnHeight=221,villages=len(villages),sites=sites,keyboardChords=len(assigned),playerBones=bones,boryaShared=True,auraMeshVertices=int(mesh[1]),guideCount=0,locale='ru_ru' if label=='readyru' else 'en_us',genes='SUB3',tone=2,hair=3,trialDistance=reward['distance'],heavyCoreDrop=True,crafterPlanks=4,directMenu=True,status='PASS',joined=True,exitCode=0,biomes=probes,
                         logSHA256=sha(evidence/'latest.log'),errors=sum('/ERROR]' in line for line in log.splitlines()))
@@ -186,6 +228,6 @@ check(any(read(f).get('grotesque_steve:grotesque_hello',{}).get('done') for f in
 result=dict(sharedMinecraftData=sharedData,menuMixerVolume=float(mixer[1]),defaultPresetBindings=len(preset),boryaOwners=len({cat['owner'] for cat in cats}),boryaLanguage='ru',version='1.20.1',forge='47.4.29',java='17.0.20.1',payload=len(files),
     loaded=len(read(root/'library/loaded-mods.json')['mods']),distributionSHA256=sha(root/'tools/distribution-lock.json'),
     levelBeforeReentry=(work/'level-hash.txt').read_text().strip().lower(),levelAfterReentry=sha(world/'level.dat'),
-    lifecycle=reports,chunksWithIdentifier=counts,skinAndSteamGuest='NOT RUN',steamApiInit='FAIL: Steam client unavailable',
-    visualReview='NOT RUN',gameplayChecks='Located Trial Chambers, sampled ominous unique loot, automated oak log crafting with redstone and checked biomes and region data. No manual combat, harvest or flight test.')
+    lifecycle=reports,chunksWithIdentifier=counts,skinAndSteamGuest='NOT RUN',steamApiInit=all(r['steamInitialized'] for r in reports.values()),
+    visualReview=visual,gameplayChecks='Located Trial Chambers, sampled ominous unique loot, automated oak log crafting with redstone and checked biomes and region data. No manual combat, harvest or flight test.')
 print(json.dumps(result,indent=2))
