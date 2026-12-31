@@ -25,7 +25,23 @@ src=src.replace(anchor,anchor+'''
         if(priorPlayer!=null && player!=null && player!=priorPlayer && respawnSamples<4){
             var py=player.getClass().getMethod("m_20186_").invoke(player);
             event("respawn_sample",Map.of("screen",String.valueOf(className(screen)),"y",py.toString()));
-            if(screen==null && ++respawnSamples==4)event("respawn_ready",Map.of("y",py.toString()));
+            if(screen==null && ++respawnSamples==2){
+                var cl=mc.getClassLoader();
+                var camera=Class.forName("net.minecraft.client.CameraType",true,cl);
+                var options=mc.getField("f_91066_").get(client);
+                options.getClass().getMethod("m_92157_",camera).invoke(options,camera.getField("FIRST_PERSON").get(null));
+                var type=Class.forName("net.minecraft.client.gui.screens.inventory.InventoryScreen",true,cl);
+                var inventory=type.getConstructor(Class.forName("net.minecraft.world.entity.player.Player",true,cl)).newInstance(player);
+                mc.getMethod("m_91152_",Class.forName("net.minecraft.client.gui.screens.Screen",true,cl)).invoke(client,inventory);
+            }else if(respawnSamples==2 && "net.minecraft.client.gui.screens.inventory.InventoryScreen".equals(className(screen))){
+                var target=mc.getMethod("m_91385_");
+                var take=Class.forName("net.minecraft.client.Screenshot",true,mc.getClassLoader()).getMethod("m_92279_",target.getReturnType());
+                try(var img=(AutoCloseable)take.invoke(null,target.invoke(client))){
+                    img.getClass().getMethod("m_85066_",Path.class).invoke(img,evidence.resolve("inventory.png"));
+                }
+                event("inventory_preview",Map.of("file","inventory.png"));
+                mc.getMethod("m_91152_",Class.forName("net.minecraft.client.gui.screens.Screen",true,mc.getClassLoader())).invoke(client,(Object)null);
+            }else if(respawnSamples==4)event("respawn_ready",Map.of("y",py.toString()));
         }
         if (screen!=null && screen.getClass().getName().equals("com.aurafarm.mod.looks.client.GenesScreen")) {
             Class<?> type=screen.getClass();

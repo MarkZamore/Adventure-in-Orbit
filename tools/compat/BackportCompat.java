@@ -80,7 +80,7 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
         System.out.println("[Orbit] Appearance preset applied to "+node.name);
         return out.toByteArray();
     }
-    private static boolean limbFrames, directMenu, veilNotice, libIPN, steve, aeroLayers, nativeSet;
+    private static boolean previewMarker, limbFrames, directMenu, veilNotice, libIPN, steve, aeroLayers, nativeSet;
     private static void pose(InsnList list,String action){
         String owner="com/mojang/blaze3d/vertex/PoseStack";
         list.add(new VarInsnNode(ALOAD,1));
@@ -148,6 +148,7 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
         libIPN=pinned("libIPN-forge-1.20-4.0.2.jar","cb96fa15eddc74c243677f7f5b6e3ecaa87bb33f4854ae0353646f304058add6");
         steve=pinned("grotesque_steve-1.4.2-forge-1.20.1.jar","7edde5b1506a69a725412769525ba16122b1dd4c38e35f3edc5c015eef3a6f63");
         silentPrompt=pinned("videointro-forge-1.20.1-1.0.1-orbit.jar","e4b6f2012c670bc1b32bce93fdb6c77dc8f44bbbe323ae48eb1cebb3eb32df15");
+        previewMarker=pinned("ronova-forge-1.13.1-mc1.20.1.jar","d614af6b9414f822475a73cf1b44e1321f4b9b612c55e442de4d8f4d0f58bc60");
         limbFrames=pinned("limbbylimb-0.4.2-1.20.1-neoforge.jar","f1887967aec98f3350067b436f121ab54023e73eb46e6c328078fea16bce7ed0");
         customize=pinned("AuraFarm-1.0.0-alpha.jar","16f986f32d95a94fce50e74fc7b524fb6194b580e5470e57631da328cb9ab7b7");
         directMenu = pinned("NeoJenny-forge-1.20.1.jar","c3ce891d048d6f218bafde82cc1b7216b8f115b275a195a093061ec4260d3607");
@@ -516,6 +517,29 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
                     channel.accept(out);
                     System.out.println("[Orbit] Client read deadline 60s");
                     return out.toByteArray();
+                }
+        }
+        // Ronova brackets InventoryScreen.renderEntityInInventory with inGui.
+        // A GUI preview must not inherit the world's body offset or hidden bones.
+        // Only mask the new EntityFrame's copy, leaving the world flag untouched.
+        if(limbFrames && previewMarker && name.equals("fr/limbbylimb/client/render/mc1/EntityFrame")){
+            ClassNode frame=new ClassNode();
+            new ClassReader(data).accept(frame,0);
+            for(MethodNode m:frame.methods)if(m.name.equals("begin"))
+                for(var op:m.instructions.toArray())if(op instanceof FieldInsnNode field &&
+                        field.getOpcode()==GETSTATIC && field.owner.equals(name) && field.name.equals("inLevel") &&
+                        field.desc.equals("Z") && op.getNext() instanceof FieldInsnNode store &&
+                        store.getOpcode()==PUTFIELD && store.name.equals("drawnInLevel")){
+                    var mask=new InsnList();
+                    mask.add(new FieldInsnNode(GETSTATIC,"dev/mian/ronova/client/look/LookKey","inGui","Z"));
+                    mask.add(new InsnNode(ICONST_1));
+                    mask.add(new InsnNode(IXOR));
+                    mask.add(new InsnNode(IAND));
+                    m.instructions.insert(op,mask);
+                    var writer=new ClassWriter(ClassWriter.COMPUTE_MAXS);
+                    frame.accept(writer);
+                    System.out.println("[Orbit] Inventory preview isolated from first-person body");
+                    return writer.toByteArray();
                 }
         }
         if(tonHud && rimu && name.equals("dev/adamko/ton618addition/client/HudRescue")){

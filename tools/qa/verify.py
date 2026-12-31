@@ -14,12 +14,28 @@ def sha(path):
 def check(value,detail):
     if not value:
         raise ValueError(detail)
+def inventory_preview(path):
+    from PIL import Image
+    with Image.open(path) as image:
+        check(image.size==(960,540),image.size)
+        # Interior of the black preview pane, excluding the icon above the head.
+        def sample(top,bottom):
+            xs=[x for x in range(360,450) for y in range(top,bottom)
+                if max(image.getpixel((x,y))[:3])>22]
+            check(len(xs)>100 and min(xs)>360 and max(xs)<449,(path,top,len(xs)))
+            center=(min(xs)+max(xs))/2
+            check(abs(center-405)<=8,(path,top,center))
+            return center
+        return dict(headX=sample(145,177),bodyX=sample(190,216),sha256=sha(path))
 def control_lines(path):
     return sorted(l.strip() for l in path.read_text(encoding='utf-8-sig').splitlines()
                   if l.strip().lstrip('!').startswith('key_'))
 preset=control_lines(root/'launcher/controls-preset.txt')
 check(preset and len(set(l.split(':')[0] for l in preset))==len(preset),'unique preset keys')
 for base in (root,work/'source'):
+    defaults=(base/'launcher/options-default.txt').read_text('utf8').splitlines()
+    check([k for k in defaults if k.startswith('version:')]==['version:3465'] and
+          'lang:ru_ru' in defaults and '!onboardAccessibility:false' in defaults, 'fresh 1.20.1 options')
     check(control_lines(base/'launcher/controls-preset.txt')==preset,'staged preset')
     check(control_lines(base/'launcher/options-default.txt')==preset,'default controls differ from preset')
 checks={}
@@ -102,6 +118,10 @@ for label in labels:
     check(all(r['mapBottom']>0 and r['top']>=r['mapBottom']+12 for r in hud),hud)
     check(any(row.get('playerPresent') and row['levelPresent'] and row['integratedServerPresent'] and row['screenClass']==None for row in rows),label)
     check(read(evidence/'exit.json')['exitCode']==0,'exit')
+    check('Failed to load options' not in log and 'AccessibilityOnboardingScreen' not in str(rows),'first startup')
+    check('[Orbit] Inventory preview isolated from first-person body' in log and
+          any(r['kind']=='inventory_preview' for r in rows),'inventory')
+    preview=inventory_preview(evidence/'inventory.png')
     check('Menu loop unavailable' not in log,'loop decoder')
     check('GL_INVALID_OPERATION' not in log and '########## GL ERROR' not in log,'rendering')
     check('Loading overlay toast guard installed' in log and 'Validated IPN mouse range' in log,'startup guards')
@@ -183,7 +203,7 @@ for label in labels:
         check(expected==set(re.findall(r'kind=([A-Z]+)',village)),village)
     if label=='readyru': first_villages=sorted(villages)
     else: check(first_villages==sorted(villages),'village reentry')
-    check('Empty or non-existent pool: aurafarm:' not in log and 'Failed to load options' not in log, 'pool/options')
+    check('Empty or non-existent pool: aurafarm:' not in log, 'pool')
     check("key_key.grotesque_steve.configbutton:key.keyboard.u" in keys and
           "key_key.grotesque_steve.open_manual:key.keyboard.f8" in keys, "Grotesque Steve shortcuts")
     for key in (root/'launcher/controls-preset.txt').read_text().splitlines():
@@ -283,6 +303,7 @@ for label in labels:
     reports[label]=dict(steamInitialized='Steam Networking Messages initialized' in log,registeredItems=len(native_items),registeredRecipes=len(results),survivalRecipes=sorted(authored),
                         warmupBeforeIntro='Shooting Star warmup before intro' in log,
                         initialTerrainReady=True,firstPersonHeadGuard=True,skeletonTexture=skeleton[0],
+                        inventoryPreview=preview,
                         castFrames=castHashes,spellSamples=spells,atomicCameraFocused=foreground,simulatedFocus=simulated,auraEditAfterScene=int(serial),editCommand=any(r["kind"]=="edit_command" for r in rows),patFrames=[sha(evidence/f'pat-{ms}.png') for ms in (190,420,750,1250)],
                         rightHudGap=spacing['top']-spacing['bottom'],cameraFrames=[sha(evidence/r['file']) for r in shots],
                         backportTypes=types,backportItems=items,mounts=rides,spawnEntries=weights,auraLayout=hud,

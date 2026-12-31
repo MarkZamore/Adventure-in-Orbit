@@ -5,7 +5,7 @@ import argparse,subprocess,os
 from pathlib import Path
 parser=argparse.ArgumentParser()
 parser.add_argument("work",type=Path)
-parser.add_argument("test",choices=["fx","wand"])
+parser.add_argument("test",choices=["fx","wand","preview"])
 args=parser.parse_args()
 d=args.work.resolve()
 if not d.is_relative_to(Path("artifacts/agent-runs").resolve()):
@@ -37,7 +37,46 @@ __TEST__
         }
 """)
 
-if args.test=="wand":
+if args.test=="preview":
+    a=a.replace('gamemode creative @p','gamemode survival @p').replace('tp @p 0 160 0 0 30','time set day').replace('weapon.mainhand with tss:stellar_remote','armor.head with minecraft:air')
+    a=a.replace('event("client_state", state);', """event("client_state", state);
+        if(freshWorld!=null && screen!=null && screen.getClass().getName().endsWith(".AccessibilityOnboardingScreen") && overlay==null){
+            event("unexpected_onboarding",Map.of("screen",screen.getClass().getName()));
+            screen.getClass().getMethod("m_7379_").invoke(screen);
+            return false;
+        }""")
+    test="""                for(int ms:new int[]{5500,6900,7600,8900,9900,11000,11900,13200,14300,15500,16500,17400})
+                    CompletableFuture.delayedExecutor(ms,TimeUnit.MILLISECONDS,(Executor)client).execute(()->{
+                        try{
+                            var view=Class.forName("net.minecraft.client.gui.screens.Screen",true,cl);
+                            var change=mc.getMethod("m_91152_",view);
+                            if(ms==5500 || ms==9900 || ms==14300){
+                                var type=Class.forName("net.minecraft.client.gui.screens.inventory.InventoryScreen",true,cl);
+                                change.invoke(client,type.getConstructor(Class.forName("net.minecraft.world.entity.player.Player",true,cl)).newInstance(player));
+                            }else if(ms==7600 || ms==11900 || ms==16500){
+                                change.invoke(client,(Object)null);
+                                var opt=mc.getField("f_91066_").get(client);
+                                var camera=Class.forName("net.minecraft.client.CameraType",true,cl);
+                                opt.getClass().getMethod("m_92157_",camera).invoke(opt,camera.getField(ms==7600?"THIRD_PERSON_FRONT":"FIRST_PERSON").get(null));
+                                if(ms==11900)((Executor)server).execute(()->{
+                                    try{
+                                        Object commands=method(server.getClass(),"m_129892_").invoke(server);
+                                        Object base=method(server.getClass(),"m_129893_").invoke(server);
+                                        commands.getClass().getMethod("m_230957_",base.getClass(),String.class).invoke(commands,base,"item replace entity @p armor.head with aurafarm:paper_bag");
+                                    }catch(Exception ex){ex.printStackTrace();}
+                                });
+                            }else{
+                                var target=mc.getMethod("m_91385_");
+                                var take=Class.forName("net.minecraft.client.Screenshot",true,cl).getMethod("m_92279_",target.getReturnType());
+                                try(var img=(AutoCloseable)take.invoke(null,target.invoke(client))){
+                                    img.getClass().getMethod("m_85066_",Path.class).invoke(img,evidence.resolve("inventory-"+ms+".png"));
+                                }
+                            }
+                            event("inventory",Map.of("ms",ms));
+                        }catch(Exception ex){ex.printStackTrace();}
+                    });
+"""
+elif args.test=="wand":
     a=a.replace('tss:stellar_remote','godwand:god_wand')
     test="""                String[] modes={"spatial","singularity","drill","nova","cannon","atomic","fuga","gate","purple","dominion","sword","ice","crimson","enuma","ki","void"};
                 for(int i=0;i<modes.length;i++)for(int delay:new int[]{0,250,1300,3100,4300}){

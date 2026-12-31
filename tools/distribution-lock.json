@@ -16,8 +16,8 @@
   },
   {
     "path": "config/lanminecraft/orbit-compat.jar",
-    "sizeBytes": 53709,
-    "sha256": "5ddd7ea93ca75c57ec372cde9a74523d2aba7364fa8c46cc751ef017496a1fda"
+    "sizeBytes": 54608,
+    "sha256": "d1e13649c2c81baaf5ee800f42e7cb9904a14dc1290b3a419cd95d736257721a"
   },
   {
     "path": "config/log4j2.xml",
@@ -56,8 +56,8 @@
   },
   {
     "path": "launcher/options-default.txt",
-    "sizeBytes": 7254,
-    "sha256": "855a9e7be3d8fffc59d5e2946e1e4b75fa2357022d38f1b1eea1cedff3185acb"
+    "sizeBytes": 7267,
+    "sha256": "242634a56a484c6d2412b683497006c19761e0e3643ff89fda8062374a66f0da"
   },
   {
     "path": "launcher/pack-owned.txt",
