@@ -16,7 +16,7 @@ src=Path('tools/ForgeRuntimeQa/QaLifecycleAgent.java').read_text(encoding='utf8'
 src=src.replace('optionsType.getDeclaredMethod("m_247394_").invoke(null)', 'optionsType.getConstructor(long.class,boolean.class,boolean.class).newInstance(-1693753585317500188L,true,false)')
 anchor='event("client_state", state);'
 if src.count(anchor)!=1: raise ValueError('Unrecognized instrumentation')
-src=src.replace('private int menuSamples;', 'private int menuSamples; private boolean located; private volatile int nextProbe; private volatile Object priorPlayer; private int respawnSamples;')
+src=src.replace('private int menuSamples;', 'private int menuSamples; private boolean located; private volatile int nextProbe; private int filmWait; private volatile Object priorPlayer; private int respawnSamples;')
 src=src.replace(anchor,anchor+'''
         if(player!=null && "net.minecraft.client.gui.screens.PauseScreen".equals(className(screen))){
             mc.getMethod("m_91152_",Class.forName("net.minecraft.client.gui.screens.Screen",true,mc.getClassLoader())).invoke(client,(Object)null);
@@ -35,6 +35,177 @@ src=src.replace(anchor,anchor+'''
             var pick=type.getDeclaredMethod("pick",int.class);
             pick.setAccessible(true);pick.invoke(screen,0);
             event("appearance_submit",Map.of("tone",2,"hair",3));
+        }
+        if(nextProbe==1 && filmWait++<7)return false;
+        if (screen==null && player!=null && located && nextProbe>=2 && nextProbe<=5) {
+            var cl=mc.getClassLoader();
+            var options=mc.getField("f_91066_").get(client);
+            var camera=Class.forName("net.minecraft.client.CameraType",true,cl);
+            var set=options.getClass().getMethod("m_92157_",camera);
+            var target=mc.getMethod("m_91385_");
+            var screenshot=Class.forName("net.minecraft.client.Screenshot",true,cl);
+            var take=screenshot.getMethod("m_92279_",target.getReturnType());
+            if (nextProbe==4 || nextProbe==2) {
+                var looks=Class.forName("fr.limbbylimb.client.gore.BodyLooks",true,cl);
+                var look=looks.getMethod("of",UUID.class).invoke(null,new UUID(0x0000000100000002L,0x0000000300000004L));
+                var texture=look.getClass().getMethod("texture").invoke(look);
+                event("skeleton_texture",Map.of("file",texture.toString(),"phase",nextProbe));
+            }
+            if(nextProbe==2)CompletableFuture.delayedExecutor(12000,TimeUnit.MILLISECONDS,(Executor)server).execute(()->{
+                try{
+                    Object commands=method(server.getClass(),"m_129892_").invoke(server);
+                    Object base=method(server.getClass(),"m_129893_").invoke(server);
+                    var run=commands.getClass().getMethod("m_230957_",base.getClass(),String.class);
+                    // The companion can kill a hostile mob during the camera tests.
+                    run.invoke(commands,base,"execute unless entity @e[tag=OrbitQaSkel] run summon minecraft:skeleton 3 221 -4 {Tags:[OrbitQaSkel],NoAI:1b}");
+                    run.invoke(commands,base,"data merge entity @e[tag=OrbitQaSkel,limit=1] {Invulnerable:0b}");
+                    var killed=run.invoke(commands,base,"damage @e[tag=OrbitQaSkel,limit=1] 100 minecraft:player_attack by @p");
+                    event("skeleton_damage",Map.of("success",killed));
+                    // Rank and cooldown differ on reentry. Use the native server
+                    // command path when this kill did not start an edit.
+                    Object world=method(server.getClass(),"m_129783_").invoke(server);
+                    var sl=Class.forName("net.minecraft.server.level.ServerLevel",true,cl);
+                    Object real=((List<?>)sl.getMethod("m_6907_").invoke(world)).get(0);
+                    var sp=Class.forName("net.minecraft.server.level.ServerPlayer",true,cl);
+                    var edits=Class.forName("com.aurafarm.mod.edit.EditServer",true,cl);
+                    if(!(boolean)edits.getMethod("active",sp).invoke(null,real)){
+                        var reason=Class.forName("com.aurafarm.mod.edit.Edits$Reason",true,cl);
+                        var text=Class.forName("net.minecraft.network.chat.Component",true,cl);
+                        var title=text.getMethod("m_237113_",String.class).invoke(null,"Orbit QA");
+                        var start=edits.getDeclaredMethod("start",sp,reason,text,text,int.class,String.class,String.class);
+                        start.setAccessible(true);
+                        start.invoke(null,real,reason.getField("COMMAND").get(null),title,title,0xffffff,"","s40");
+                        event("edit_command",Map.of("sent",true));
+                    }
+                }catch(Exception ex){ex.printStackTrace();}
+            });
+            String filename="paper-bag-"+nextProbe+".png";
+            try(var img=(AutoCloseable)take.invoke(null,target.invoke(client))){
+                img.getClass().getMethod("m_85066_",Path.class).invoke(img,evidence.resolve(filename));
+            }
+            event("paper_bag_frame",Map.of("file",filename,"camera",options.getClass().getMethod("m_92176_").invoke(options).toString()));
+            if(nextProbe==5 || nextProbe==3) {
+                player.getClass().getMethod("m_146926_",float.class).invoke(player,0f);
+                player.getClass().getMethod("m_146922_",float.class).invoke(player,nextProbe==5?5f:0f);
+            }
+            if(nextProbe==5){
+                var packet=Class.forName("com.manolitodev.senorbestia.net.Net$Hud",true,cl);
+                long now=(long)level.getClass().getMethod("m_46467_").invoke(level);
+                var mission=packet.getConstructor(String.class,String.class,String.class,boolean.class,int.class,long.class,int.class,boolean.class,int.class,int.class,String.class)
+                    .newInstance("ЗАДАНИЕ","Беги к дому за миллион","minecraft:compass",false,1,now+2400L,2400,true,171,0,"к особняку");
+                var panel=Class.forName("com.manolitodev.senorbestia.client.Hud",true,cl);
+                var money=Class.forName("com.manolitodev.senorbestia.net.Net$Dinero",true,cl);
+                panel.getMethod("dinero",money).invoke(null,money.getConstructor(int.class,int.class).newInstance(1000000,0));
+                var show=panel.getMethod("estado",packet);
+                show.invoke(null,mission);
+                for(int ms=100;ms<=3000;ms+=100)CompletableFuture.delayedExecutor(ms,TimeUnit.MILLISECONDS,(Executor)client).execute(()->{
+                    try{show.invoke(null,mission);}catch(Exception ex){ex.printStackTrace();}
+                });
+            }
+            if(nextProbe==4){
+                var orbit=Class.forName("orbit.OrbitData",true,cl);
+                var bottom=orbit.getDeclaredField("rightBottom");bottom.setAccessible(true);
+                event("hud_spacing",Map.of("top",orbit.getMethod("rightHudTop").invoke(null),"bottom",bottom.getInt(null)));
+                var manager=Class.forName("net.lopymine.patpat.client.manager.PatPatClientManager",true,cl);
+                var config=Class.forName("net.lopymine.patpat.client.config.resourcepack.PlayerConfig",true,cl);
+                var living=Class.forName("net.minecraft.world.entity.LivingEntity",true,cl);
+                var cow=Class.forName("net.minecraft.world.entity.animal.Cow",true,cl);
+                var pat=manager.getMethod("pat",living,config);
+                for(Object mob:(Iterable<?>)level.getClass().getMethod("m_104735_").invoke(level)){
+                    if(cow.isInstance(mob)){
+                        var animation=pat.invoke(null,mob,config.getMethod("currentSession").invoke(null));
+                        event("patpat",Map.of("entity",mob.toString(),"animation",animation!=null));
+                        break;
+                    }
+                }
+                for(int ms:new int[]{190,420,750})java.util.concurrent.CompletableFuture.delayedExecutor(ms,java.util.concurrent.TimeUnit.MILLISECONDS,(Executor)client).execute(()->{
+                    try(var img=(AutoCloseable)take.invoke(null,target.invoke(client))){
+                        img.getClass().getMethod("m_85066_",Path.class).invoke(img,evidence.resolve("pat-"+ms+".png"));
+                    }catch(Exception ex){ex.printStackTrace();}
+                });
+            }
+            if(nextProbe==3)set.invoke(options,camera.getField("THIRD_PERSON_FRONT").get(null));
+            if(nextProbe==2){
+                set.invoke(options,camera.getField("FIRST_PERSON").get(null));
+                var rings=Class.forName("dev.tenrings.RingsClient",true,cl);
+                var cast=Class.forName("dev.tenrings.TenRings$Cast",true,cl);
+                var ctor=cast.getDeclaredConstructors()[0];ctor.setAccessible(true);
+                var receive=rings.getDeclaredMethod("receive",cast);receive.setAccessible(true);
+                var vec=Class.forName("net.minecraft.world.phys.Vec3",true,cl).getConstructor(double.class,double.class,double.class);
+                var owner=player.getClass().getMethod("m_20148_").invoke(player);
+                var source=vec.newInstance(0d,221d,0d);
+                var dest=vec.newInstance(0d,221d,35d);
+                for(int ms:new int[]{10400,11900,13300,14500,16400,17900})CompletableFuture.delayedExecutor(ms,TimeUnit.MILLISECONDS,(Executor)client).execute(()->{
+                    try{
+                        String root="cyou.rimuru.rimulib.mc1201.client.";
+                        var film=Class.forName(root+"api.FilmApi",true,cl);
+                        var director=Class.forName(root+"cinematic.CutsceneDirector",true,cl);
+                        var atomic=Class.forName("net.godwand.client.AtomicRenderer",true,cl);
+                        var fx=Class.forName("net.godwand.network.AtomicFxPayload",true,cl);
+                        var cameraFx=Class.forName("net.godwand.client.AtomicCinematic",true,cl);
+                        if(ms==10400){
+                            var entity=Class.forName("net.minecraft.world.entity.Entity",true,cl);
+                            var vector=vec.getDeclaringClass();
+                            var subject=film.getMethod("follow",entity,vector).invoke(null,player,dest);
+                            var rail=film.getMethod("rail",List.class,List.class,float.class).invoke(null,
+                                List.of(vec.newInstance(-4d,224d,3d),vec.newInstance(3d,224d,4d)),List.of(source,source),65f);
+                            var shot=film.getMethod("cut",int.class,int.class,Class.forName(root+"cinematic.Shot$Path",true,cl)).invoke(null,0,140,rail);
+                            var movie=film.getMethod("film",Class.forName(root+"cinematic.Subject",true,cl),String.class,String.class,int.class,List.class)
+                                .invoke(null,subject,"Orbit QA","",140,List.of(shot));
+                            film.getMethod("play",movie.getClass()).invoke(null,movie);
+                        }
+                        if(ms==14500){
+                            director.getMethod("clearAll").invoke(null);
+                            long start=(long)level.getClass().getMethod("m_46467_").invoke(level);
+                            var packet=fx.getConstructors()[0].newInstance(player.getClass().getMethod("m_19879_").invoke(player),start,0d,221d,0d,fx.getField("CHARGE").getInt(null),0L);
+                            atomic.getMethod("receive",fx).invoke(null,packet);
+                        }
+                        var dispatcher=mc.getMethod("m_91290_").invoke(client);
+                        var view=dispatcher.getClass().getField("f_114358_").get(dispatcher);
+                        event("spell_camera",Map.of("ms",ms,"busy",Class.forName("orbit.OrbitData",true,cl).getMethod("sceneBusy").invoke(null),"eye",view.getClass().getMethod("m_90583_").invoke(view).toString(),
+                            "player",player.getClass().getMethod("m_20182_").invoke(player).toString(),
+                            "shared",film.getMethod("everyone").invoke(null),
+                            "rimu",film.getMethod("active").invoke(null),"atomic",cameraFx.getMethod("active").invoke(null),
+                            "focused",mc.getMethod("m_91302_").invoke(client)));
+                        if(ms!=10400 && ms!=14500)try(var img=(AutoCloseable)take.invoke(null,target.invoke(client))){
+                            img.getClass().getMethod("m_85066_",Path.class).invoke(img,evidence.resolve("spell-"+ms+".png"));
+                        }
+                        if(ms==17900){
+                            atomic.getMethod("reset").invoke(null);
+                            cameraFx.getMethod("reset").invoke(null);
+                        }
+                    }catch(Exception ex){ex.printStackTrace();}
+                });
+                var remote=new UUID(47L,92L);
+                var orbit=Class.forName("orbit.OrbitData",true,cl);
+                var viewing=orbit.getMethod("viewingCast");
+                var dismiss=rings.getDeclaredMethod("dismiss");dismiss.setAccessible(true);
+                var cinema=rings.getDeclaredField("cinema");cinema.setAccessible(true);
+                var own=rings.getDeclaredField("own");own.setAccessible(true);
+                // Both paths enter the mod's packet handler. No destructive cast in the test world.
+                receive.invoke(null,ctor.newInstance(42L,owner,180,true,false,0f,source,dest));
+                receive.invoke(null,ctor.newInstance(43L,remote,180,false,false,0f,source,dest));
+                event("film_priority",Map.of("local",!(boolean)viewing.invoke(null)));
+                receive.invoke(null,ctor.newInstance(43L,remote,-1,false,false,0f,source,dest));
+                for(int ms:new int[]{3500,5200,7500,9500})CompletableFuture.delayedExecutor(ms,TimeUnit.MILLISECONDS,(Executor)client).execute(()->{
+                    try(var img=(AutoCloseable)take.invoke(null,target.invoke(client))){
+                        var current=own.get(null);
+                        var frame=current.getClass().getDeclaredField("frame");frame.setAccessible(true);
+                        event("tenrings",Map.of("ms",ms,"busy",orbit.getMethod("sceneBusy").invoke(null),"cinema",cinema.getBoolean(null),"guest",viewing.invoke(null),"frame",frame.getFloat(current)));
+                        img.getClass().getMethod("m_85066_",Path.class).invoke(img,evidence.resolve("cast-"+ms+".png"));
+                        if(ms==5200){
+                            receive.invoke(null,ctor.newInstance(42L,owner,-1,true,false,0f,source,dest));
+                            receive.invoke(null,ctor.newInstance(44L,remote,170,false,false,0f,source,dest));
+                        }
+                        if(ms==9500){
+                            dismiss.invoke(null);
+                            event("viewer_exit",Map.of("worldEffectKept",own.get(null)!=null,"hudRestored",!cinema.getBoolean(null)));
+                            receive.invoke(null,ctor.newInstance(44L,remote,-1,false,false,0f,source,dest));
+                        }
+                    }catch(Exception ex){ex.printStackTrace();}
+                });
+            }
+
         }
         if (player != null && server != null && level != null && screen == null && (!located || nextProbe>0 && --nextProbe==0)) {
             boolean second=located; located = true;
@@ -256,6 +427,8 @@ src=src.replace(anchor,anchor+'''
                         cmd.applyAsInt("forceload remove 0 0");
                         cmd.applyAsInt("spawnpoint @p 0 221 0");
                         cmd.applyAsInt("gamerule doImmediateRespawn true");
+                        cmd.applyAsInt("item replace entity @p armor.head with minecraft:air");
+                        cmd.applyAsInt("kill @e[tag=OrbitQaPat]");
                         priorPlayer=player;
                         cmd.applyAsInt("tp @p 768 230 768");
                         cmd.applyAsInt("kill @p");
@@ -387,6 +560,13 @@ src=src.replace(anchor,anchor+'''
                     int input=cmd.applyAsInt("item replace block 0 240 0 container.0 with minecraft:oak_log");
                     cmd.applyAsInt("setblock 0 241 0 minecraft:redstone_block");
                     event("crafter_input",Map.of("placed",placed,"input",input));
+                    cmd.applyAsInt("summon minecraft:skeleton 3 221 -4 {UUID:[I;1,2,3,4],Tags:[OrbitQaSkel],Invulnerable:1b,PersistenceRequired:1b,NoAI:1b,Silent:1b,Fire:-200s}");
+                    cmd.applyAsInt("effect give @e[tag=OrbitQaSkel] minecraft:fire_resistance 180 0 true");
+                    int bag=cmd.applyAsInt("item replace entity @p armor.head with aurafarm:paper_bag");
+                    event("paper_bag",Map.of("equipped",bag));
+                    cmd.applyAsInt("tp @p 0.5 221 0.5 0 70");
+                    cmd.applyAsInt("item replace entity @p weapon.mainhand with minecraft:air");
+                    cmd.applyAsInt("summon minecraft:cow 0.5 221 3.0 {NoAI:1b,Silent:1b,Tags:[OrbitQaPat]}");
                     nextProbe=5;
                 } catch(Throwable e) {
                     try { event("biome_probe_error",Map.of("error",e.toString())); }

@@ -80,7 +80,7 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
         System.out.println("[Orbit] Appearance preset applied to "+node.name);
         return out.toByteArray();
     }
-    private static boolean directMenu, veilNotice, libIPN, steve, aeroLayers, nativeSet;
+    private static boolean limbFrames, directMenu, veilNotice, libIPN, steve, aeroLayers, nativeSet;
     private static void pose(InsnList list,String action){
         String owner="com/mojang/blaze3d/vertex/PoseStack";
         list.add(new VarInsnNode(ALOAD,1));
@@ -132,6 +132,9 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
             System.out.println("[Orbit] Window icons ready");
         }
         litho=pinned("lithostitched-forge-1.20.1-1.4.12.jar","9a35a29c05b4318f90ee71b084c8c3a55c9a755b8643262c54288257f7b62adc");
+        rimu=pinned("rimulib-1.4.6-forge.jar","1fea5ab45efe019f72f812ea08249b209c718fdd67fe211bcaedac035472765e");
+        rings=pinned("tenrings-forge-1.20.1-0.18.0.jar","f5434c9dc4e2853550929d9ef4a7d5bf33485c1e28793760da22386f0ee350ae");
+        flux=pinned("AppliedFlux-1.20-1.3.7-forge.jar","7673b0e44ee5f247fe224c09b8178f500a01a96e7d07baa77a4a5a110462eaea");
         party=pinned("mrbeast_rus.jar","74b6cd45d6530643a5cc9fd7f0e352671eed862cb45aa6344dbf69246875bac6");
         emf=pinned("entity_model_features-3.3.17-1.20.1-forge.jar","fbd8bd6035b1773d03d284f183c53c3342fc3a8e18603c455fc15c62d93dafe3");
         aeroLayers=pinned("create-aeronautics-bundled-1.20.1-1.3.1-port.1.jar","e48f4433ba3546a1cebfc67f0e9ee6775e5e7ce2fc2a319deae11ff31832477d")
@@ -141,6 +144,7 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
         libIPN=pinned("libIPN-forge-1.20-4.0.2.jar","cb96fa15eddc74c243677f7f5b6e3ecaa87bb33f4854ae0353646f304058add6");
         steve=pinned("grotesque_steve-1.4.2-forge-1.20.1.jar","7edde5b1506a69a725412769525ba16122b1dd4c38e35f3edc5c015eef3a6f63");
         silentPrompt=pinned("videointro-forge-1.20.1-1.0.1-orbit.jar","e4b6f2012c670bc1b32bce93fdb6c77dc8f44bbbe323ae48eb1cebb3eb32df15");
+        limbFrames=pinned("limbbylimb-0.4.2-1.20.1-neoforge.jar","f1887967aec98f3350067b436f121ab54023e73eb46e6c328078fea16bce7ed0");
         customize=pinned("AuraFarm-1.0.0-alpha.jar","16f986f32d95a94fce50e74fc7b524fb6194b580e5470e57631da328cb9ab7b7");
         directMenu = pinned("NeoJenny-forge-1.20.1.jar","c3ce891d048d6f218bafde82cc1b7216b8f115b275a195a093061ec4260d3607");
         if(pinned("tiny_takeover_backport-forge-1.20.1-1.8.4.jar","6490334c82861e89ddce6ef8261f026718efa0089230a94052b1ff6dcf3e705b")
@@ -221,7 +225,7 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
         System.out.println("[Orbit] Shared entities: "+name+" changes="+changes);
         return out.toByteArray();
     }
-    private static boolean party,emf,litho;
+    private static boolean party,emf,litho,flux,rings,rimu;
     private static final String STORY="com/manolitodev/senorbestia/story/", S="L"+STORY+"Story;",
         P="Lnet/minecraft/server/level/ServerPlayer;", L="Lnet/minecraft/server/level/ServerLevel;";
     private static MethodInsnNode team(String name,String desc){
@@ -383,8 +387,113 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
         System.out.println("[Orbit] Aura Farm empty reel button guard");
         return writer.toByteArray();
     }
+    private static final String RINGS="dev/tenrings/RingsClient", CAST="dev/tenrings/TenRings$Cast";
+    private static MethodInsnNode watching(){
+        return new MethodInsnNode(INVOKESTATIC,"orbit/OrbitData","viewingCast","()Z",false);
+    }
+    private static byte[] ringsFilm(String name,byte[] data){
+        ClassNode node=new ClassNode();
+        new ClassReader(data).accept(node,0);
+        int changes=0;
+        for(MethodNode m:node.methods){
+            InsnList code=m.instructions;
+            if(m.name.equals("cinema") && name.endsWith("/PlayerCast")){
+                // Do not reuse the last actor mesh when a distant caster is untracked.
+                InsnList clear=new InsnList();
+                clear.add(new VarInsnNode(ALOAD,1));
+                clear.add(new InsnNode(ICONST_0));
+                clear.add(new InsnNode(ACONST_NULL));
+                clear.add(new InsnNode(ICONST_0));
+                clear.add(new MethodInsnNode(INVOKEVIRTUAL,"dev/tenrings/Stage","actor","(I[FI)V",false));
+                code.insert(clear);
+            }
+            if(m.name.equals("render") && name.equals(RINGS)){
+                LabelNode draw=new LabelNode();
+                InsnList gate=new InsnList();
+                gate.add(new VarInsnNode(ALOAD,0));
+                gate.add(new FieldInsnNode(GETSTATIC,RINGS,"cinema","Z"));
+                gate.add(new MethodInsnNode(INVOKESTATIC,"orbit/OrbitData","deferFilm",
+                        "(Lnet/minecraftforge/client/event/RenderLevelStageEvent;Z)Z",false));
+                gate.add(new JumpInsnNode(IFEQ,draw));
+                gate.add(new InsnNode(RETURN));
+                gate.add(draw);
+                gate.add(new FrameNode(F_SAME,0,null,0,null));
+                code.insert(gate);
+                changes++;
+            }
+            if(m.name.equals("dismiss")){
+                LabelNode local=new LabelNode();
+                InsnList gate=new InsnList();
+                gate.add(watching());
+                gate.add(new JumpInsnNode(IFEQ,local));
+                gate.add(new MethodInsnNode(INVOKESTATIC,RINGS,"leave","()V",false));
+                gate.add(new InsnNode(RETURN));
+                gate.add(local);
+                gate.add(new FrameNode(F_SAME,0,null,0,null));
+                code.insert(gate);
+                changes++;
+            }
+            for(AbstractInsnNode n:code.toArray()){
+                // The final local-player branch selects the film, after the mod's
+                // normal preview, near-viewer, duplicate and cancellation filters.
+                if(m.name.equals("receive") && n instanceof VarInsnNode v && v.var==2 && v.getOpcode()==ILOAD
+                        && n.getNext().getOpcode()==IFEQ && n.getNext().getNext() instanceof IntInsnNode sharp && sharp.operand==1920){
+                    InsnList select=new InsnList();
+                    select.add(new FieldInsnNode(GETSTATIC,RINGS,"own","L"+RINGS+"$Show;"));
+                    select.add(new VarInsnNode(ALOAD,0));
+                    select.add(new MethodInsnNode(INVOKEVIRTUAL,CAST,"owner","()Ljava/util/UUID;",false));
+                    select.add(new VarInsnNode(ALOAD,0));
+                    select.add(new MethodInsnNode(INVOKEVIRTUAL,CAST,"burst","()Z",false));
+                    select.add(new FieldInsnNode(GETSTATIC,"dev/tenrings/TenRings","SHOW_FILM","Lnet/minecraftforge/common/ForgeConfigSpec$BooleanValue;"));
+                    select.add(new MethodInsnNode(INVOKEVIRTUAL,"net/minecraftforge/common/ForgeConfigSpec$BooleanValue","get","()Ljava/lang/Object;",false));
+                    select.add(new TypeInsnNode(CHECKCAST,"java/lang/Boolean"));
+                    select.add(new MethodInsnNode(INVOKEVIRTUAL,"java/lang/Boolean","booleanValue","()Z",false));
+                    select.add(new MethodInsnNode(INVOKESTATIC,"orbit/OrbitData","selectFilm","(ZLjava/lang/Object;Ljava/util/UUID;ZZ)Z",false));
+                    code.insert(n,select);
+                    changes++;
+                }
+                // Keep the remote clock and authoritative burst packet even in film mode.
+                if(m.name.equals("render") && n instanceof JumpInsnNode branch && n.getOpcode()==IF_ACMPNE
+                        && n.getPrevious() instanceof FieldInsnNode f && f.name.equals("own")
+                        && f.getPrevious() instanceof VarInsnNode show && show.var==10){
+                    code.insert(n,new JumpInsnNode(IFNE,branch.label));
+                    code.insert(n,watching());
+                    changes++;
+                }
+                if(m.name.equals("cinema")){
+                    if(n instanceof FieldInsnNode f && f.name.equals("f_91074_")){
+                        code.set(n,new MethodInsnNode(INVOKESTATIC,"orbit/OrbitData","filmActor",
+                            "(Lnet/minecraft/client/Minecraft;)Lnet/minecraft/client/player/AbstractClientPlayer;",false));
+                        changes++;
+                    }
+                    if(n instanceof FrameNode frame && frame.local!=null)
+                        java.util.Collections.replaceAll(frame.local,"net/minecraft/client/player/LocalPlayer","net/minecraft/client/player/AbstractClientPlayer");
+                }
+            }
+        }
+        System.out.println("[Orbit] Film hooks "+name+" "+changes);
+        ClassWriter out=new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        node.accept(out);
+        return out.toByteArray();
+    }
     public byte[] transform(ClassLoader loader,String name,Class<?> type,ProtectionDomain domain,byte[] data) {
         if(name==null)return null;
+        // RimuLib already owns this switch. Set the fallback only, so an explicit
+        // local preference (including false) always takes precedence.
+        if(rimu && name.equals("cyou/rimuru/rimulib/mc1201/client/cinematic/CutsceneDirector")){
+            ClassNode node=new ClassNode();
+            new ClassReader(data).accept(node,0);
+            for(MethodNode m:node.methods)if(m.name.equals("load"))
+                for(var op:m.instructions.toArray())if(op instanceof LdcInsnNode k &&
+                    "cutscenes.everyone".equals(k.cst) && k.getNext().getOpcode()==ICONST_0){
+                    m.instructions.set(k.getNext(),new InsnNode(ICONST_1));
+                    ClassWriter writer=new ClassWriter(0);
+                    node.accept(writer);
+                    System.out.println("[Orbit] RimuLib shared films by default");
+                    return writer.toByteArray();
+                }
+        }
+        if(rings && (name.equals(RINGS) || name.equals("dev/tenrings/PlayerCast")))return ringsFilm(name,data);
         // Gate the render call, not ToastComponent.add, to preserve the queue.
         if(silentPrompt && name.equals("net/minecraft/client/renderer/GameRenderer")){
             ClassNode node=new ClassNode();
@@ -517,6 +626,54 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
             return gameHooks(name,data);
         if(name.equals(TYPES) || name.equals(ITEMS) || name.equals(MCB+"ModEvents") || name.equals(MCB+"client/ClientEvents"))
             return sharedTypes(name,data);
+        // JEI can request cell tooltips before Forge fires the common config event.
+        // Start with the mod's own default. The normal config callback replaces it.
+        if(flux && name.equals("com/glodblock/github/appflux/config/AFConfig")){
+            ClassNode node=new ClassNode();
+            new ClassReader(data).accept(node,0);
+            for(MethodNode m:node.methods)if(m.name.equals("<clinit>")){
+                InsnList init=new InsnList();
+                init.add(new LdcInsnNode(4194304));
+                init.add(new FieldInsnNode(PUTSTATIC,name,"fluxPerByte","I"));
+                m.instructions.insert(init);
+            }
+            ClassWriter out=new ClassWriter(ClassWriter.COMPUTE_MAXS);
+            node.accept(out);
+            return out.toByteArray();
+        }
+        if(customize && party && name.equals("com/manolitodev/senorbestia/client/Hud")){
+            ClassNode node=new ClassNode();
+            new ClassReader(data).accept(node,0);
+            for(MethodNode m:node.methods){
+                if(m.name.equals("render")){
+                    InsnList reset=new InsnList();
+                    reset.add(new InsnNode(FCONST_0));
+                    reset.add(new InsnNode(FCONST_0));
+                    reset.add(new MethodInsnNode(INVOKESTATIC,"orbit/OrbitData","measureRightHud","(FF)V",false));
+                    m.instructions.insert(reset);
+                }
+                if(!m.name.equals("dineroTarjeta") || !m.desc.endsWith(";IFJFF)V"))continue;
+                // Both mission branches pass the next available Y in slot 5.
+                // The cash card returns early when hidden, otherwise stores its height in slot 11.
+                InsnList top=new InsnList();
+                top.add(new VarInsnNode(FLOAD,5));
+                top.add(new InsnNode(FCONST_0));
+                top.add(new MethodInsnNode(INVOKESTATIC,"orbit/OrbitData","measureRightHud","(FF)V",false));
+                m.instructions.insert(top);
+                for(AbstractInsnNode n:m.instructions.toArray()){
+                    if(n instanceof VarInsnNode v && v.var==11 && v.getOpcode()==FSTORE){
+                        InsnList bottom=new InsnList();
+                        bottom.add(new VarInsnNode(FLOAD,5));
+                        bottom.add(new VarInsnNode(FLOAD,11));
+                        bottom.add(new MethodInsnNode(INVOKESTATIC,"orbit/OrbitData","measureRightHud","(FF)V",false));
+                        m.instructions.insert(n,bottom);
+                    }
+                }
+            }
+            ClassWriter out=new ClassWriter(ClassWriter.COMPUTE_MAXS);
+            node.accept(out);
+            return out.toByteArray();
+        }
         if(customize && (name.equals("com/aurafarm/mod/client/HudLayout$Frame") || name.equals("com/aurafarm/mod/client/Hud"))){
             ClassNode node=new ClassNode();
             new ClassReader(data).accept(node,0);
@@ -525,7 +682,7 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
                 for(AbstractInsnNode n:code.toArray()){
                     if(m.name.equals("<init>") && n instanceof FieldInsnNode field && field.getOpcode()==PUTFIELD
                         && (field.name.equals("rightY") || field.name.equals("leftY")))
-                        if(field.name.equals("rightY"))code.set(n.getPrevious(),new IntInsnNode(BIPUSH,72));
+                        if(field.name.equals("rightY"))code.set(n.getPrevious(),new MethodInsnNode(INVOKESTATIC,"orbit/OrbitData","rightHudTop","()I",false));
                         else{
                             code.insertBefore(n,new MethodInsnNode(INVOKESTATIC,"orbit/OrbitData","minimapOffset","()I",false));
                             code.insertBefore(n,new InsnNode(IADD));
@@ -739,12 +896,103 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
                 return out.toByteArray();
             }
         }
+        if(customize && "com/aurafarm/mod/edit/client/EditClient".equals(name)){
+            ClassNode client=new ClassNode();
+            new ClassReader(data).accept(client,0);
+            for(MethodNode m:client.methods){
+                if(m.name.equals("start") && m.desc.equals("(Lcom/aurafarm/mod/edit/Edits$Start;)V")){
+                    InsnList gate=new InsnList();
+                    LabelNode play=new LabelNode();
+                    gate.add(new VarInsnNode(ALOAD,0));
+                    gate.add(new MethodInsnNode(INVOKESTATIC,"orbit/OrbitData","queueEdit",
+                            "(Lcom/aurafarm/mod/edit/Edits$Start;)Z",false));
+                    gate.add(new JumpInsnNode(IFEQ,play));
+                    gate.add(new InsnNode(RETURN));
+                    gate.add(play);
+                    gate.add(new FrameNode(F_SAME,0,null,0,null));
+                    m.instructions.insert(gate);
+                }
+                if(m.name.equals("cut") && m.desc.equals("(Z)V"))
+                    m.instructions.insert(new MethodInsnNode(INVOKESTATIC,"orbit/OrbitData","cancelEdits","()V",false));
+            }
+            ClassWriter out=new ClassWriter(ClassWriter.COMPUTE_MAXS);
+            client.accept(out);
+            return out.toByteArray();
+        }
+        // Aura's edit runs after Camera.setup. Use its no-frame branch while a
+        // spell controls the camera, retaining the reset at the start of angles.
+        if(customize && "com/aurafarm/mod/edit/client/EditCamera".equals(name)){
+            ClassNode camera=new ClassNode();
+            new ClassReader(data).accept(camera,0);
+            int changes=0;
+            for(MethodNode m:camera.methods)if(m.name.equals("angles") || m.name.equals("fov")){
+                for(var op:m.instructions.toArray())if(op instanceof JumpInsnNode skip && op.getOpcode()==IFNULL){
+                    InsnList guard=new InsnList();
+                    guard.add(new MethodInsnNode(INVOKESTATIC,"orbit/OrbitData","sceneBusy","()Z",false));
+                    guard.add(new JumpInsnNode(IFNE,skip.label));
+                    m.instructions.insert(op,guard);
+                    changes++;
+                    break;
+                }
+            }
+            if(changes==2){
+                ClassWriter out=new ClassWriter(ClassWriter.COMPUTE_MAXS);
+                camera.accept(out);
+                System.out.println("[Orbit] Spell camera priority installed");
+                return out.toByteArray();
+            }
+        }
+        if(customize && limbFrames && "com/aurafarm/mod/drip/client/Wear".equals(name)){
+            // Skip only HEAD mesh parts, using the original loop continuation.
+            // Leave the vanilla helmet overlay and every other bone alone.
+            ClassNode wear=new ClassNode();
+            new ClassReader(data).accept(wear,0);
+            for(MethodNode m:wear.methods)if(m.name.equals("draw")){
+                LabelNode next=null;
+                for(var op:m.instructions.toArray())if(op instanceof LabelNode label){
+                    var real=op.getNext();
+                    while(real!=null && real.getOpcode()<0)real=real.getNext();
+                    if(real instanceof IincInsnNode inc && inc.var==24 && inc.incr==1)next=label;
+                }
+                if(next==null)continue;
+                for(var op:m.instructions.toArray())if(op instanceof VarInsnNode store &&
+                        store.getOpcode()==ASTORE && store.var==25 && op.getPrevious().getOpcode()==AALOAD){
+                    InsnList guard=new InsnList();
+                    guard.add(new VarInsnNode(ALOAD,4));
+                    guard.add(new VarInsnNode(ALOAD,25));
+                    guard.add(new FieldInsnNode(GETFIELD,"com/aurafarm/mod/drip/client/WearMesh$Part",
+                            "bone","Lcom/aurafarm/mod/drip/client/WearMesh$Bone;"));
+                    guard.add(new MethodInsnNode(INVOKESTATIC,"orbit/OrbitData","hideOwnGear",
+                            "(Lnet/minecraft/world/entity/Entity;Ljava/lang/Object;)Z",false));
+                    guard.add(new JumpInsnNode(IFNE,next));
+                    m.instructions.insert(op,guard);
+                    ClassWriter out=new ClassWriter(ClassWriter.COMPUTE_MAXS);
+                    wear.accept(out);
+                    System.out.println("[Orbit] Aura wear frame guard installed");
+                    return out.toByteArray();
+                }
+            }
+        }
         if(customize && "com/aurafarm/mod/skin/client/HeadLayer".equals(name)){
             ClassNode layer=new ClassNode();
             new ClassReader(data).accept(layer,0);
             for(MethodNode method:layer.methods)if(method.name.equals("render"))
                 for(AbstractInsnNode op:method.instructions.toArray())
                     if(op instanceof MethodInsnNode call && call.name.equals("seen") && call.desc.endsWith("Lorg/joml/Matrix4f;)V")){
+                        if(limbFrames){
+                            LabelNode draw=new LabelNode();
+                            InsnList guard=new InsnList();
+                            guard.add(new VarInsnNode(ALOAD,4));
+                            guard.add(new VarInsnNode(ALOAD,0));
+                            guard.add(new FieldInsnNode(GETFIELD,name,"portrait","Z"));
+                            guard.add(new MethodInsnNode(INVOKESTATIC,"orbit/OrbitData","hideOwnHead",
+                                    "(Lnet/minecraft/world/entity/Entity;Z)Z",false));
+                            guard.add(new JumpInsnNode(IFEQ,draw));
+                            guard.add(new InsnNode(RETURN));
+                            guard.add(draw);
+                            guard.add(new FrameNode(F_SAME,0,null,0,null));
+                            method.instructions.insert(guard);
+                        }
                         InsnList align=new InsnList();
                         align.add(new InsnNode(DUP));
                         align.add(new VarInsnNode(ALOAD,0));

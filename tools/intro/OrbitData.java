@@ -22,6 +22,7 @@ public final class OrbitData {
         }
         if (waitingForMenu) System.out.println("[Orbit] Toast drawing resumed");
         waitingForMenu = false;
+        showHands(graphics);
         toasts.m_94920_(graphics);
     }
 
@@ -75,6 +76,242 @@ public final class OrbitData {
         }
         return matches;
     }
+    // Ten Rings distributes casts to nearby clients already. Borrow the camera,
+    // never the caster's authority to signal an impact or cancel the attack.
+    private static java.util.UUID guestCast;
+    public static boolean selectFilm(boolean local, Object current, java.util.UUID caster, boolean burst, boolean enabled){
+        if(local){guestCast=null;return true;}
+        if(current!=null || burst || !enabled)return false;
+        guestCast=caster;
+        return true;
+    }
+    public static boolean viewingCast(){return guestCast!=null;}
+    public static net.minecraft.client.player.AbstractClientPlayer filmActor(Minecraft mc){
+        if(guestCast==null)return mc.f_91074_;
+        if(mc.f_91073_!=null && mc.f_91073_.m_46003_(guestCast) instanceof net.minecraft.client.player.AbstractClientPlayer actor)
+            return actor;
+        return null;
+    }
+
+    // Post effects can replace the completed world color buffer. Finish the
+    // directed scene just before the HUD, keeping the original stage and timer.
+    private static net.minecraftforge.client.event.RenderLevelStageEvent pendingFilm;
+    private static boolean presenting;
+    public static boolean deferFilm(net.minecraftforge.client.event.RenderLevelStageEvent e,boolean cinema){
+        if(presenting || e.getStage()!=net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_LEVEL)return false;
+        pendingFilm=null;
+        if(!cinema || Minecraft.m_91087_().f_91066_.f_92062_)return false;
+        pendingFilm=e;
+        return true;
+    }
+    @SubscribeEvent(priority=net.minecraftforge.eventbus.api.EventPriority.HIGHEST,receiveCanceled=true)
+    public static void presentFilm(net.minecraftforge.client.event.RenderGuiEvent.Pre event){
+        if(pendingFilm==null)return;
+        var stage=pendingFilm;
+        pendingFilm=null;
+        presenting=true;
+        try{dev.tenrings.RingsClient.render(stage);}
+        finally{presenting=false;}
+    }
+
+    // Allow the spell packet and its first camera frame to arrive before
+    // starting the edit. Do not start the music or advance the edit offscreen.
+    private static final java.util.ArrayDeque<com.aurafarm.mod.edit.Edits.Start> edits=new java.util.ArrayDeque<>();
+    private static com.aurafarm.mod.edit.Edits.Start replay;
+    private static int quietTicks;
+    private static boolean waited;
+    private static java.lang.reflect.Field ringsCinema;
+    public static boolean sceneBusy(){
+        var mc=Minecraft.m_91087_();
+        if(mc.f_91074_==null)return false;
+        if(mc.f_91080_!=null && mc.f_91080_.getClass().getName().equals(
+                "com.benji.netherman.client.gui.AzazelHumanCutsceneScreen"))return true;
+        if((mc.m_91288_() instanceof net.minecraft.world.entity.decoration.ArmorStand && world.borya.client.BoryaClient.selected()!=null)
+                || cyou.rimuru.rimulib.mc1201.client.api.FilmApi.active()
+                || net.godwand.api.client.GodWandClientApi.isCutsceneActive()
+                || com.fqkeh.illusioner.client.encounter.VictoryCinematic.active()
+                || fr.limbbylimb.client.camera.VictimCamera.isActive())return true;
+        try{
+            if(ringsCinema==null){
+                ringsCinema=dev.tenrings.RingsClient.class.getDeclaredField("cinema");
+                ringsCinema.setAccessible(true);
+            }
+            return ringsCinema.getBoolean(null);
+        }catch(ReflectiveOperationException ex){
+            throw new IllegalStateException("Review Ten Rings camera flag",ex);
+        }
+    }
+    public static boolean queueEdit(com.aurafarm.mod.edit.Edits.Start packet){
+        if(packet==replay || Minecraft.m_91087_().f_91074_==null)return false;
+        if(edits.isEmpty())quietTicks=0;
+        if(edits.stream().noneMatch(p->p.serial()==packet.serial()))edits.addLast(packet);
+        return true;
+    }
+    public static void cancelEdits(){
+        edits.clear();
+        quietTicks=0;
+        waited=false;
+    }
+    @SubscribeEvent
+    public static void playEdit(net.minecraftforge.event.TickEvent.ClientTickEvent event){
+        if(event.phase!=net.minecraftforge.event.TickEvent.Phase.END || edits.isEmpty())return;
+        var player=Minecraft.m_91087_().f_91074_;
+        if(player==null || !player.m_6084_()){cancelEdits();return;}
+        if(sceneBusy()){
+            if(!waited)System.out.println("[Orbit] Aura edit waiting for scene "+edits.peek().serial());
+            waited=true;
+            quietTicks=0;
+            return;
+        }
+        if(com.aurafarm.mod.edit.client.EditClient.playing() || ++quietTicks<4)return;
+        replay=edits.removeFirst();
+        quietTicks=0;
+        try{
+            if(waited)System.out.println("[Orbit] Aura edit after scene "+replay.serial());
+            waited=false;
+            com.aurafarm.mod.edit.client.EditClient.start(replay);
+        }finally{replay=null;}
+    }
+
+    // Forge skips PatPat's shouldShowName hook for labels replaced by Aura Farm.
+    // Keep the mod's live animation and draw the lost sprite after world effects.
+    private static boolean reportedPat;
+    private static final java.util.Map<Integer,Float> hiddenLabels=new java.util.HashMap<>();
+    @SubscribeEvent
+    public static void clearLabels(net.minecraftforge.event.TickEvent.RenderTickEvent e){
+        if(e.phase==net.minecraftforge.event.TickEvent.Phase.START)hiddenLabels.clear();
+    }
+    @SubscribeEvent(priority=net.minecraftforge.eventbus.api.EventPriority.LOWEST)
+    public static void patLabel(net.minecraftforge.client.event.RenderNameTagEvent event){
+        if(event.getResult()==net.minecraftforge.eventbus.api.Event.Result.DENY
+                && !net.lopymine.patpat.client.manager.PatPatClientManager.PAT_ENTITIES.isEmpty()){
+            hiddenLabels.put(event.getEntity().m_19879_(),
+                Math.abs(com.mojang.blaze3d.systems.RenderSystem.getProjectionMatrix().m11()));
+        }
+    }
+    private static void showHands(net.minecraft.client.gui.GuiGraphics g){
+        var mc=Minecraft.m_91087_();
+        var player=mc.f_91074_;
+        if(player==null || mc.f_91066_.f_92062_ || hiddenLabels.isEmpty())return;
+        var camera=mc.m_91290_().f_114358_;
+        if(camera==null)return;
+        for(var pat:net.lopymine.patpat.client.manager.PatPatClientManager.PAT_ENTITIES.values()){
+            var living=pat.getEntity();
+            if(living==null || living==player || living.m_20145_())continue;
+            var focal=hiddenLabels.get(living.m_19879_());
+            if(focal==null || !player.m_142582_(living))continue;
+            var eye=camera.m_90583_();
+            var at=living.m_20318_(mc.m_91296_());
+            var delta=new org.joml.Vector3f((float)(at.f_82479_-eye.f_82479_),
+                (float)(at.f_82480_-eye.f_82480_)+living.m_20206_()+0.18f,(float)(at.f_82481_-eye.f_82481_));
+            new org.joml.Quaternionf(camera.m_253121_()).conjugate().transform(delta);
+            // Camera in 1.20.1 looks along +Z, with +X to its left.
+            if(delta.z<=0.1f)continue;
+            float scale=focal/(2f*delta.z);
+            var animation=pat.getAnimation();
+            int frames=animation.getFrameConfig().totalFrames();
+            int index=pat.getCurrentFrame();
+            int w=g.m_280182_(),h=g.m_280206_();
+            int size=Math.max(1,Math.round(h*scale*0.85f));
+            int x=Math.round(w*.5f-h*scale*delta.x)-size/2;
+            int y=Math.round(h*.5f-h*scale*delta.y)-size/2;
+            com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+            com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
+            com.mojang.blaze3d.systems.RenderSystem.disableDepthTest();
+            try{
+                g.m_280411_(animation.getTexture(),x,y,size,size,(float)index,0f,1,1,frames,1);
+            }finally{
+                com.mojang.blaze3d.systems.RenderSystem.enableDepthTest();
+                com.mojang.blaze3d.systems.RenderSystem.disableBlend();
+            }
+            if(!reportedPat)System.out.println("[Orbit] PatPat on hidden label "+x+","+y+" size="+size+" "+animation.getTexture());
+            reportedPat=true;
+        }
+    }
+
+    // BodyLooks.of falls back to a player skin if no rendered model was
+    // recorded. Cache the vanilla shape before a skeleton can die off camera.
+    // Limb by Limb can replace it later with the actual rendered variant.
+    private static fr.limbbylimb.client.gore.BodyShape boneShape;
+    @SubscribeEvent
+    public static void skeletonLook(net.minecraftforge.event.entity.EntityJoinLevelEvent event) {
+        if (!event.getLevel().m_5776_()) return;
+        var entity = event.getEntity();
+        String type;
+        if (entity.getClass() == net.minecraft.world.entity.monster.Skeleton.class) type = "skeleton";
+        else if (entity instanceof net.minecraft.world.entity.monster.Stray) type = "stray";
+        else if (entity instanceof net.minecraft.world.entity.monster.WitherSkeleton) type = "wither_skeleton";
+        else return;
+        var owner = entity.m_20148_();
+        if (fr.limbbylimb.client.gore.BodyLooks.drawnShape(owner) != null) return;
+        if (boneShape == null) {
+            var model = new net.minecraft.client.model.SkeletonModel<>(
+                    net.minecraft.client.model.SkeletonModel.m_170942_().m_171564_());
+            var parts = fr.limbbylimb.client.mob.mc1.MobParts.of(model);
+            var shape = fr.limbbylimb.client.gore.ModelShapes.of(parts.body(), parts::part);
+            if (shape == null) return;
+            boneShape = shape.of(fr.limbbylimb.limb.BodyKind.BONE);
+        }
+        fr.limbbylimb.client.gore.BodyLooks.record(owner,
+                new net.minecraft.resources.ResourceLocation("minecraft", "textures/entity/skeleton/" + type + ".png"),
+                boneShape);
+    }
+
+    // EntityFrame identifies the body pass, unlike the global camera setting
+    // which is also first-person while drawing portraits and inventory previews.
+    private static boolean reportedHead, reportedGear;
+    public static boolean hideOwnHead(net.minecraft.world.entity.Entity entity, boolean portrait) {
+        if (portrait || entity != Minecraft.m_91087_().f_91074_) return false;
+        var frame = fr.limbbylimb.client.render.mc1.EntityFrame.of(entity);
+        if (frame == null || !frame.firstPersonBody) return false;
+        if (!reportedHead) System.out.println("[Orbit] First-person Aura head skipped");
+        reportedHead = true;
+        return true;
+    }
+    public static boolean hideOwnGear(net.minecraft.world.entity.Entity entity, Object bone) {
+        if (!(bone instanceof Enum<?> part) || !part.name().equals("HEAD") || !hideOwnHead(entity, false)) return false;
+        if (!reportedGear) System.out.println("[Orbit] First-person Aura headwear skipped");
+        reportedGear = true;
+        return true;
+    }
+
+    private static long loginStart;
+    private static boolean positioned;
+    private static net.minecraft.client.gui.screens.ReceivingLevelScreen joining;
+    @SubscribeEvent
+    public static void joinTick(net.minecraftforge.event.TickEvent.ClientTickEvent event) {
+        if (loginStart == 0 || event.phase != net.minecraftforge.event.TickEvent.Phase.END) return;
+        var mc = Minecraft.m_91087_();
+        var player = mc.f_91074_;
+        if (player == null || mc.f_91073_ == null || !player.m_6084_()) {
+            loginStart = 0;
+            joining = null;
+            return;
+        }
+        var pos = player.m_20183_();
+        boolean ready = positioned && mc.f_91073_.m_46805_(pos)
+                && (player.m_5833_() || mc.f_91060_.m_202430_(pos));
+        if (ready || System.nanoTime() - loginStart >= 30_000_000_000L) {
+            System.out.println("[Orbit] Login terrain ready=" + ready);
+            loginStart = 0;
+            if (joining != null && mc.f_91080_ == joining) joining.m_7379_();
+            joining = null;
+        } else if (mc.f_91080_ == null) {
+            // Only cover the gap left when a mod replaces the vanilla loading
+            // screen. Do not replace character creation or disconnect screens.
+            joining = new net.minecraft.client.gui.screens.ReceivingLevelScreen();
+            mc.m_91152_(joining);
+        }
+    }
+    @SubscribeEvent
+    public static void onLeave(ClientPlayerNetworkEvent.LoggingOut event) {
+        loginStart = 0;
+        cancelEdits();
+        guestCast=null;
+        pendingFilm=null;
+        rightBottom=0;
+        joining = terrain = null;
+    }
     private static net.minecraft.client.gui.screens.ReceivingLevelScreen terrain;
     public static void waitForTerrain(){
         var mc=Minecraft.m_91087_();
@@ -87,6 +324,7 @@ public final class OrbitData {
         }
     }
     public static void positionArrived(){
+        positioned = true;
         if(terrain!=null && Minecraft.m_91087_().f_91080_==terrain){
             terrain.m_202375_();
             System.out.println("[Orbit] Position received for respawn");
@@ -95,6 +333,14 @@ public final class OrbitData {
     }
     // Xaero reports its footprint in GUI pixels, rounded down. Re-read it every frame
     // to cover screen resize, F11, GUI scale changes and changes to minimap settings.
+    // MrBeast scales the mission stack with the GUI height, including optional timer and cash.
+    private static int rightBottom;
+    public static void measureRightHud(float y,float height){
+        rightBottom=(int)Math.ceil(y+height);
+    }
+    public static int rightHudTop(){
+        return Math.max(72,rightBottom+6);
+    }
     public static int minimapOffset(){
         var module=xaero.hud.minimap.BuiltInHudModules.MINIMAP;
         var map=module.getCurrentSession();
@@ -155,6 +401,9 @@ public final class OrbitData {
     }
     @SubscribeEvent
     public static void onJoin(ClientPlayerNetworkEvent.LoggingIn event) {
+        loginStart = System.nanoTime();
+        positioned = false;
+        joining = null;
         var options=Minecraft.m_91087_().f_91066_;
         options.m_92157_(CameraType.FIRST_PERSON);
         System.out.println("[Orbit] Camera at login "+options.m_92176_());

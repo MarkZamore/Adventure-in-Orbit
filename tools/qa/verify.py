@@ -152,7 +152,16 @@ for label in ['readyru','readyen']:
     check('Forge chunk layer sets' in log and log.count('Levitite layers:')==2,'Aeronautics layers')
     keys=(evidence/'bindings.txt').read_text().splitlines()
     assigned=[k.partition(':')[2] for k in keys if ':key.keyboard.' in k and not k.endswith('.unknown')]
+    missingKeys=('keypad','home','end','page.up','page.down','insert','right.control','pause','print.screen','scroll.lock')
+    check(not any(k.startswith('key.keyboard.'+x) for k in assigned for x in missingKeys),'laptop keys')
+    reserved={'left.alt','b:CONTROL','z:ALT','r:ALT','w:CONTROL','a:CONTROL','s:CONTROL','d:CONTROL',
+              'w:SHIFT','a:SHIFT','s:SHIFT','d:SHIFT'}
+    check(not set(assigned).intersection('key.keyboard.'+key for key in reserved),'reserved keyboard chord')
     check(len(assigned)==len(set(assigned)), 'duplicate keyboard chord')
+    if label=='readyru':
+        initialBindings=sorted(keys)
+    else:
+        check(initialBindings==sorted(keys),'bindings changed on restart')
     phone=next(row for row in rows if row['kind']=='phone_controls')
     controls={k:phone[k] for k in ('empty','baseline','cancel','home','wheel','swipe')}
     check(all(controls.values()) and 'Aura Farm empty reel button guard' in log,controls)
@@ -189,6 +198,45 @@ for label in ['readyru','readyen']:
     check(any(r['kind']=='crafter_output' and r['success']>0 for r in rows), "crafting")
     check(any(row['kind']=='manualbooks' and row['count']==0 for row in rows),'guide')
     check('GrotesqueMessageProcedure hooks=5' in log and 'CompanionRenderer hooks=2' in log,'mod hooks')
+    check('[Orbit] Login terrain ready=true' in log,'initial terrain')
+    check(all('First-person Aura '+part+' skipped' in log for part in ('head','headwear')),'first person')
+    check(any(r['kind']=='paper_bag' and r['equipped']==1 for r in rows),'headwear')
+    shots=[r for r in rows if r['kind']=='paper_bag_frame']
+    check(len(shots)==4 and {s['camera'] for s in shots}=={'FIRST_PERSON','THIRD_PERSON_FRONT'},shots)
+    check(all((evidence/r['file']).stat().st_size>1024 for r in shots),'camera captures')
+    skeleton=[r['file'] for r in rows if r['kind']=='skeleton_texture']
+    check(skeleton==['minecraft:textures/entity/skeleton/skeleton.png']*2,skeleton)
+    check(any(r['kind']=='skeleton_damage' and r['success']==1 for r in rows),'skeleton')
+    spacing=next(r for r in rows if r['kind']=='hud_spacing')
+    check('[Orbit] PatPat on hidden label' in log and any(r['kind']=='patpat' and r['animation'] for r in rows),'PatPat')
+    check('Ten Rings effect stopped' not in log,'Ten Rings')
+    check(any(r['kind']=='film_priority' and r['local'] for r in rows),'local cast priority')
+    check(any(r['kind']=='viewer_exit' and r['worldEffectKept'] and r['hudRestored'] for r in rows),'guest exit')
+    films=[r for r in rows if r['kind']=='tenrings']
+    check([r['guest'] for r in films]==[False,False,True,True] and all(r['cinema'] and r['busy'] for r in films),films)
+    for first,last in (films[:2],films[2:]):
+        check(last['frame']>first['frame'],'Ten Rings playback')
+    castHashes=[sha(evidence/('cast-'+str(r['ms'])+'.png')) for r in films]
+    check(len(set(castHashes))==4,'Ten Rings images')
+    spells=[r for r in rows if r['kind']=='spell_camera']
+    check('Spell camera priority installed' in log,'camera priority')
+    check(len(spells)==6 and all(r['shared'] for r in spells),spells)
+    for mode,times in [('rimu',(11900,13300)),('atomic',(16400,17900))]:
+        samples=[r for r in spells if r['ms'] in times]
+        check(len(samples)==2 and all(r[mode] and r['busy'] for r in samples),samples)
+        check(len({sha(evidence/('spell-'+str(ms)+'.png')) for ms in times})==2,mode)
+    rail=[tuple(map(float,r['eye'].strip('()').split(','))) for r in spells if r['ms'] in (11900,13300)]
+    check(all(abs(pos[1]-224)<0.01 for pos in rail) and rail[0]!=rail[1],rail)
+    queued=re.search(r'\[Orbit\] Aura edit waiting for scene (\d+)',log)
+    check(queued,'missing Aura Farm request during film')
+    serial=queued[1]
+    resumed=log.find('[Orbit] Aura edit after scene '+serial,queued.end())
+    track=re.search(r'\[aura\] edit track [^\n]+ #'+serial+r'\b',log)
+    check(track and queued.start()<log.rfind('[Forge Runtime QA] spell_camera')<resumed<track.start(),
+          'Aura Farm soundtrack must begin after both films')
+    check('RimuLib shared films by default' in log,'shared film hook')
+    check({'skeletonsfeardogs','creepersfearcats'}<={m['id'] for m in read(root/'library/loaded-mods.json')['mods']},'animal mods')
+    check(spacing['bottom']>0 and spacing['top']>=spacing['bottom']+6,spacing)
     check('HUD spacing com/aurafarm/mod/client/HudLayout$Frame' in log,'HUD')
     phrase='Пойдём в другое место / §4УБИРАЙСЯ.' if label=='readyru' else 'Lets go somewhere else / §4GET OUT.'
     check('[OrbitQA] localized '+phrase in log,phrase)
@@ -204,6 +252,9 @@ for label in ['readyru','readyen']:
     check(len(tilt)==len(positions) and max(tilt)-min(tilt)>0.0001,'no portrait tilt')
     reports[label]=dict(steamInitialized='Steam Networking Messages initialized' in log,registeredItems=len(native_items),registeredRecipes=len(results),survivalRecipes=sorted(authored),
                         warmupBeforeIntro='Shooting Star warmup before intro' in log,
+                        initialTerrainReady=True,firstPersonHeadGuard=True,skeletonTexture=skeleton[0],
+                        castFrames=castHashes,spellSamples=spells,auraEditAfterScene=int(serial),editCommand=any(r["kind"]=="edit_command" for r in rows),patFrames=[sha(evidence/f'pat-{ms}.png') for ms in (190,420,750)],
+                        rightHudGap=spacing['top']-spacing['bottom'],cameraFrames=[sha(evidence/r['file']) for r in shots],
                         backportTypes=types,backportItems=items,mounts=rides,spawnEntries=weights,auraLayout=hud,
                         menuLoopWrapped=("Menu loop wrapped after" in log if "Opening intro screen" in log else None),musicRestored=("Music level restored; gain=1.0" in log if "Opening intro screen" in log else None),introBackdrop=True,windowIconSizes=[16,32,48,128,256],portraitTiltMatrixRange=max(tilt)-min(tilt),portraitFrames=len(positions),portraitDelta=max(positions)-min(positions),
                         phone=controls,party=party,respawnHeight=221,villages=len(villages),sites=sites,keyboardChords=len(assigned),playerBones=bones,boryaShared=True,auraMeshVertices=int(mesh[1]),guideCount=0,locale='ru_ru' if label=='readyru' else 'en_us',genes='SUB3',tone=2,hair=3,trialDistance=reward['distance'],heavyCoreDrop=True,crafterPlanks=4,directMenu=True,status='PASS',joined=True,exitCode=0,biomes=probes,
