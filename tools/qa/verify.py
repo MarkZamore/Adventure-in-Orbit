@@ -27,6 +27,36 @@ def inventory_preview(path):
             check(abs(center-405)<=8,(path,top,center))
             return center
         return dict(headX=sample(145,177),bodyX=sample(190,216),sha256=sha(path))
+def gear_probe(evidence):
+    from PIL import Image
+    rows=[json.loads(line) for line in (evidence/'observations.jsonl').read_text().splitlines()]
+    summons=[r for r in rows if r['kind']=='setup' and r['cmd'].startswith('summon villager')]
+    check(len(summons)==5 and all(r['result']==1 for r in summons),'villager fixture')
+    check(read(evidence/'exit.json')['exitCode']==0,'gear client exit')
+    log=(evidence/'latest.log').read_text('utf8',errors='replace')
+    check('First-person helmet guard installed' in log and '/FATAL]' not in log,'helmet guard')
+    counts={}
+    for ms in (3500,13200,17400):
+        with Image.open(evidence/f'inventory-{ms}.png') as image:
+            check(image.size==(960,540),image.size)
+            # Iron and diamond interiors both obscure the warm villager skins.
+            n=sum(r>g>b and r-b>28 for x in range(170,665) for y in range(250,337)
+                  for r,g,b in [image.getpixel((x,y))[:3]])
+            check(n>1500,('helmet blocks view',ms,n))
+            counts[str(ms)]=n
+    # The fixed camera faces the taiga child. Check the eyes and the empty band
+    # between its head and nameplate where detached folded sleeves used to float.
+    with Image.open(evidence/'inventory-17400.png') as image:
+        eyes=sum(g>r+40 and g>b+40 for x in range(428,530) for y in range(312,345)
+                 for r,g,b in [image.getpixel((x,y))[:3]])
+        sleeves=sum(r>b+22 and r>=g for x in range(420,540) for y in range(208,239)
+                    for r,g,b in [image.getpixel((x,y))[:3]])
+        check(eyes>80 and sleeves<150,('baby villager',eyes,sleeves))
+    previews=[inventory_preview(evidence/f'inventory-{ms}.png') for ms in (6900,11000,15500)]
+    with Image.open(evidence/'inventory-15500.png') as image:
+        check(sum(g-r>55 and b-r>55 for x in range(370,440) for y in range(145,178)
+                  for r,g,b in [image.getpixel((x,y))[:3]])>100,'missing diamond helmet')
+    return dict(eyePixels=eyes,floatingSleevePixels=sleeves,visiblePixels=counts,previews=previews,thirdPerson=sha(evidence/'inventory-8900.png'))
 def control_lines(path):
     return sorted(l.strip() for l in path.read_text(encoding='utf-8-sig').splitlines()
                   if l.strip().lstrip('!').startswith('key_'))
@@ -56,6 +86,10 @@ check(len(files)==len(distribution),'Duplicate payload')
 ipn=read(game/'config/inventoryprofilesnext/inventoryprofiles.json')
 check(all(ipn['AutoRefillSettings'][k]['value'] is False for k in ('refill_before_tool_break','refill_armor')), 'IPN durability')
 check(ipn['GuiSettings']['continuous_crafting_checkbox_value']=='UNCHECKED' and ipn['GuiSettings']['continuous_crafting_saved_value'] is False,'IPN crafting')
+skin='assets/minecraft/textures/entity/villager/villager_baby.png'
+with zipfile.ZipFile(game/'resourcepacks/Orbit-Veil.zip') as overlay, \
+     zipfile.ZipFile(next((game/'mods').glob('tiny_takeover_backport-*.jar'))) as tiny:
+    check(overlay.read(skin)==tiny.read(skin),'Tiny Takeover villager skin')
 compat='config/lanminecraft/orbit-compat.jar'
 check(sha(game/compat)==files[compat],'installed compatibility agent')
 with zipfile.ZipFile(game/compat) as icons:
@@ -333,4 +367,6 @@ result=dict(sharedMinecraftData=sharedData,menuMixerVolume=float(mixer[1]),defau
     levelBeforeReentry=(work/'level-hash.txt').read_text().strip().lower(),levelAfterReentry=sha(world/'level.dat'),
     lifecycle=reports,chunksWithIdentifier=counts,skinAndSteamGuest='NOT RUN',steamApiInit=all(r['steamInitialized'] for r in reports.values()),
     visualReview=visual,gameplayChecks='Located Trial Chambers, sampled ominous unique loot, automated oak log crafting with redstone and checked biomes and region data. No manual combat, harvest or flight test.')
+if (fixture/'evidence/after').exists():
+    result['gear']=gear_probe(fixture/'evidence/after')
 print(json.dumps(result,indent=2))

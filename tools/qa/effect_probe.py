@@ -5,7 +5,7 @@ import argparse,subprocess,os
 from pathlib import Path
 parser=argparse.ArgumentParser()
 parser.add_argument("work",type=Path)
-parser.add_argument("test",choices=["fx","wand","preview"])
+parser.add_argument("test",choices=["fx","wand","preview","gear"])
 args=parser.parse_args()
 d=args.work.resolve()
 if not d.is_relative_to(Path("artifacts/agent-runs").resolve()):
@@ -37,16 +37,28 @@ __TEST__
         }
 """)
 
-if args.test=="preview":
-    a=a.replace('gamemode creative @p','gamemode survival @p').replace('tp @p 0 160 0 0 30','time set day').replace('weapon.mainhand with tss:stellar_remote','armor.head with minecraft:air')
+if args.test in ("preview","gear"):
+    if args.test=="gear":
+        import json
+        commands=['gamemode survival @p','time set day','fill -6 219 -6 6 219 6 stone',
+                  'tp @p 0 220 0 0 18','item replace entity @p armor.head with minecraft:iron_helmet']
+        for x,biome in enumerate(('plains','desert','taiga','snow','plains'),-2):
+            age=0 if x==2 else -24000
+            commands.append('summon villager %d 220 2.6 {Age:%d,NoAI:1b,Silent:1b,Rotation:[180f,0f],'
+                            'VillagerData:{level:1,profession:"minecraft:none",type:"minecraft:%s"}}'%(x,age,biome))
+        setup='"gamemode creative @p","tp @p 0 160 0 0 30","item replace entity @p weapon.mainhand with tss:stellar_remote"'
+        assert setup in a
+        a=a.replace(setup,json.dumps(commands)[1:-1])
+    else:
+        a=a.replace('gamemode creative @p','gamemode survival @p').replace('tp @p 0 160 0 0 30','time set day').replace('weapon.mainhand with tss:stellar_remote','armor.head with minecraft:air')
     a=a.replace('event("client_state", state);', """event("client_state", state);
         if(freshWorld!=null && screen!=null && screen.getClass().getName().endsWith(".AccessibilityOnboardingScreen") && overlay==null){
             event("unexpected_onboarding",Map.of("screen",screen.getClass().getName()));
             screen.getClass().getMethod("m_7379_").invoke(screen);
             return false;
         }""")
-    test="""                for(int ms:new int[]{5500,6900,7600,8900,9900,11000,11900,13200,14300,15500,16500,17400})
-                    CompletableFuture.delayedExecutor(ms,TimeUnit.MILLISECONDS,(Executor)client).execute(()->{
+    test="""                for(int ms:new int[]{3500,5500,6900,7600,8900,9900,11000,11900,13200,14300,15500,16500,17400})
+                    CompletableFuture.delayedExecutor(ms+6000,TimeUnit.MILLISECONDS,(Executor)client).execute(()->{
                         try{
                             var view=Class.forName("net.minecraft.client.gui.screens.Screen",true,cl);
                             var change=mc.getMethod("m_91152_",view);
@@ -76,6 +88,8 @@ if args.test=="preview":
                         }catch(Exception ex){ex.printStackTrace();}
                     });
 """
+    if args.test=="gear":
+        test=test.replace("aurafarm:paper_bag","minecraft:diamond_helmet")
 elif args.test=="wand":
     a=a.replace('tss:stellar_remote','godwand:god_wand')
     test="""                String[] modes={"spatial","singularity","drill","nova","cannon","atomic","fuga","gate","purple","dominion","sword","ice","crimson","enuma","ki","void"};

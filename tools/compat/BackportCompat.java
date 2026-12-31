@@ -519,6 +519,60 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
                     return out.toByteArray();
                 }
         }
+        // Restore Tiny Takeover's folded arms pivot before Limb by Limb chooses
+        // folded or separate arms. Never touch the adult model or limb visibility.
+        if(limbFrames && name.equals("fr/limbbylimb/client/mob/mc1/MobModels")){
+            ClassNode models=new ClassNode();
+            new ClassReader(data).accept(models,0);
+            String baby="com/evandev/tiny_takeover_backport/client/model/BabyVillagerModel";
+            String part="net/minecraft/client/model/geom/ModelPart";
+            for(MethodNode m:models.methods)if(m.name.equals("draw") && m.desc.startsWith("(Lnet/minecraft/client/model/EntityModel;")){
+                LabelNode done=new LabelNode();
+                InsnList pose=new InsnList();
+                pose.add(new VarInsnNode(ALOAD,0));
+                pose.add(new TypeInsnNode(INSTANCEOF,baby));
+                pose.add(new JumpInsnNode(IFEQ,done));
+                pose.add(new VarInsnNode(ALOAD,0));
+                pose.add(new TypeInsnNode(CHECKCAST,baby));
+                pose.add(new MethodInsnNode(INVOKEVIRTUAL,baby,"m_142109_","()L"+part+";",false));
+                pose.add(new LdcInsnNode("arms"));
+                pose.add(new MethodInsnNode(INVOKEVIRTUAL,part,"m_171324_","(Ljava/lang/String;)L"+part+";",false));
+                pose.add(new MethodInsnNode(INVOKEVIRTUAL,part,"m_233569_","()V",false));
+                pose.add(done);
+                pose.add(new FrameNode(F_SAME,0,null,0,null));
+                m.instructions.insert(pose);
+                ClassWriter out=new ClassWriter(ClassWriter.COMPUTE_MAXS);
+                models.accept(out);
+                System.out.println("[Orbit] Baby villager arm pivot restored");
+                return out.toByteArray();
+            }
+        }
+        // Vanilla makes the helmet visible again when selecting the armor slot.
+        // Keep chest/legs/boots and all preview and remote-player passes intact.
+        if(customize && limbFrames && name.equals("net/minecraft/client/renderer/entity/layers/HumanoidArmorLayer")){
+            ClassNode armor=new ClassNode();
+            new ClassReader(data).accept(armor,0);
+            for(MethodNode m:armor.methods)if(m.name.equals("m_117118_") &&
+                    m.desc.equals("(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/EquipmentSlot;ILnet/minecraft/client/model/HumanoidModel;)V")){
+                InsnList guard=new InsnList();
+                LabelNode draw=new LabelNode();
+                guard.add(new VarInsnNode(ALOAD,4));
+                guard.add(new FieldInsnNode(GETSTATIC,"net/minecraft/world/entity/EquipmentSlot","HEAD","Lnet/minecraft/world/entity/EquipmentSlot;"));
+                guard.add(new JumpInsnNode(IF_ACMPNE,draw));
+                guard.add(new VarInsnNode(ALOAD,3));
+                guard.add(new InsnNode(ICONST_0));
+                guard.add(new MethodInsnNode(INVOKESTATIC,"orbit/OrbitData","hideOwnHead","(Lnet/minecraft/world/entity/Entity;Z)Z",false));
+                guard.add(new JumpInsnNode(IFEQ,draw));
+                guard.add(new InsnNode(RETURN));
+                guard.add(draw);
+                guard.add(new FrameNode(F_SAME,0,null,0,null));
+                m.instructions.insert(guard);
+                ClassWriter out=new ClassWriter(ClassWriter.COMPUTE_MAXS);
+                armor.accept(out);
+                System.out.println("[Orbit] First-person helmet guard installed");
+                return out.toByteArray();
+            }
+        }
         // Ronova brackets InventoryScreen.renderEntityInInventory with inGui.
         // A GUI preview must not inherit the world's body offset or hidden bones.
         // Only mask the new EntityFrame's copy, leaving the world flag untouched.

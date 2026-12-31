@@ -73,6 +73,12 @@ def shader_pack(pack):
                             b'#extension GL_ARB_shading_language_420pack : enable\n' + veil.read(compute))
 
 
+    # FA Extensions supplies a skin for a different baby mesh at the same path.
+    # Reuse the matching skin from the pinned backport above FA in pack order.
+    skin = 'assets/minecraft/textures/entity/villager/villager_baby.png'
+    with zipfile.ZipFile(mods / 'tiny_takeover_backport-forge-1.20.1-1.8.4.jar') as tiny:
+        entries[skin] = tiny.read(skin)
+
     with zipfile.ZipFile(pack / 'resourcepacks/Orbit-Veil.zip', 'w') as archive:
         for name, data in entries.items():
             info = zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0))

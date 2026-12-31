@@ -16,8 +16,8 @@
   },
   {
     "path": "config/lanminecraft/orbit-compat.jar",
-    "sizeBytes": 54608,
-    "sha256": "d1e13649c2c81baaf5ee800f42e7cb9904a14dc1290b3a419cd95d736257721a"
+    "sizeBytes": 56395,
+    "sha256": "ff67017e4c8d1b83ae537f7f74e232505b6939d8af5cddcb939effd8e00f52bc"
   },
   {
     "path": "config/log4j2.xml",
@@ -901,8 +901,8 @@
   },
   {
     "path": "resourcepacks/Orbit-Veil.zip",
-    "sizeBytes": 3267,
-    "sha256": "7c232dec539d380a16c3495fc269941825286c51f1ed0cf69fb2fd73e50af61a"
+    "sizeBytes": 3870,
+    "sha256": "4989e305114e565ea71a3e95da094f5fa76e316ee72569fef426297775842f36"
   },
   {
     "path": "shaderpacks/Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip",

@@ -5,7 +5,7 @@
     "type": "forge",
     "version": "47.4.29"
   },
-  "upstreamLockSha256": "95e686dc942132ea8a50d98ad52000c7e12d34bd4e8a4d94bc992efd43d77af4",
+  "upstreamLockSha256": "cdd8f26122eac76773944bfd5c04358f7c99b694940ea11bff2f1b28374d9800",
   "runtimeSources": {
     "artifacts/rimulib-forge-mc1201-62638cb0.jar": "022ee8eb6225c59ad484e3d2387073034fd3dc455204769800c3e55e64414295"
   },
