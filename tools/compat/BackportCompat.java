@@ -126,12 +126,16 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
         m.instructions.insertBefore(blit,code);
     }
     public static void premain(String args, Instrumentation agent) throws Exception {
+        // Forge exposes the server read deadline, but the client still uses a literal.
+        System.getProperties().putIfAbsent("forge.readTimeout","60");
         Path icons=Path.of(BackportCompat.class.getProtectionDomain().getCodeSource().getLocation().toURI());
         if(Files.isRegularFile(icons)){
             System.setProperty("lanminecraft.window.icons",icons.toString());
             System.out.println("[Orbit] Window icons ready");
         }
         litho=pinned("lithostitched-forge-1.20.1-1.4.12.jar","9a35a29c05b4318f90ee71b084c8c3a55c9a755b8643262c54288257f7b62adc");
+        tonHud=pinned("TON-618-Addition-1.1.3-Forge-1.20.1.jar","40c91c1a93b30bb7a031fc4083f07552fbad1b1368eb35785adcd1b8d20f38e8");
+        wand=pinned("godwand-forge-1.20.1-1.12.1.jar","74f9ff97b1876300b06739784d528bd8ae79f1ffd4442d4d239823fea26206c8");
         rimu=pinned("rimulib-1.4.6-forge.jar","1fea5ab45efe019f72f812ea08249b209c718fdd67fe211bcaedac035472765e");
         rings=pinned("tenrings-forge-1.20.1-0.18.0.jar","f5434c9dc4e2853550929d9ef4a7d5bf33485c1e28793760da22386f0ee350ae");
         flux=pinned("AppliedFlux-1.20-1.3.7-forge.jar","7673b0e44ee5f247fe224c09b8178f500a01a96e7d07baa77a4a5a110462eaea");
@@ -225,7 +229,7 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
         System.out.println("[Orbit] Shared entities: "+name+" changes="+changes);
         return out.toByteArray();
     }
-    private static boolean party,emf,litho,flux,rings,rimu;
+    private static boolean party,emf,litho,flux,rings,rimu,wand,tonHud;
     private static final String STORY="com/manolitodev/senorbestia/story/", S="L"+STORY+"Story;",
         P="Lnet/minecraft/server/level/ServerPlayer;", L="Lnet/minecraft/server/level/ServerLevel;";
     private static MethodInsnNode team(String name,String desc){
@@ -478,6 +482,114 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
     }
     public byte[] transform(ClassLoader loader,String name,Class<?> type,ProtectionDomain domain,byte[] data) {
         if(name==null)return null;
+        if(name.equals("net/minecraft/server/network/ServerGamePacketListenerImpl")){
+            ClassNode listener=new ClassNode();
+            new ClassReader(data).accept(listener,0);
+            for(MethodNode m:listener.methods)if(m.name.equals("m_9933_") && m.desc.equals("()V"))
+                for(var op:m.instructions.toArray())if(op instanceof LdcInsnNode n && Long.valueOf(15000L).equals(n.cst)
+                        && op.getNext().getOpcode()==LCMP && op.getPrevious().getOpcode()==LSUB){
+                    // Vanilla shares the threshold between sending and timing out.
+                    // Only extend an outstanding request: 15 s + pending * 30 s.
+                    var extra=new InsnList();
+                    extra.add(new VarInsnNode(ALOAD,0));
+                    extra.add(new FieldInsnNode(GETFIELD,name,"f_9748_","Z"));
+                    extra.add(new InsnNode(I2L));
+                    extra.add(new LdcInsnNode(30000L));
+                    extra.add(new InsnNode(LMUL));
+                    extra.add(new InsnNode(LADD));
+                    m.instructions.insert(op,extra);
+                    ClassWriter out=new ClassWriter(ClassWriter.COMPUTE_MAXS);
+                    listener.accept(out);
+                    System.out.println("[Orbit] Keepalive interval 15s, reply deadline 45s");
+                    return out.toByteArray();
+                }
+        }
+        if(name.equals("net/minecraft/network/Connection$1")){
+            ClassNode channel=new ClassNode();
+            new ClassReader(data).accept(channel,0);
+            for(MethodNode m:channel.methods)for(var op:m.instructions.toArray())
+                if(op instanceof MethodInsnNode call && call.owner.equals("io/netty/handler/timeout/ReadTimeoutHandler")
+                        && call.name.equals("<init>") && call.desc.equals("(I)V")
+                        && op.getPrevious() instanceof IntInsnNode seconds && seconds.operand==30){
+                    seconds.operand=60;
+                    ClassWriter out=new ClassWriter(0);
+                    channel.accept(out);
+                    System.out.println("[Orbit] Client read deadline 60s");
+                    return out.toByteArray();
+                }
+        }
+        if(tonHud && rimu && name.equals("dev/adamko/ton618addition/client/HudRescue")){
+            // RimuLib 1.4.6 needs the same GuiGraphics and partial tick as render().
+            ClassNode hud=new ClassNode();
+            new ClassReader(data).accept(hud,0);
+            for(MethodNode m:hud.methods)if(m.name.equals("rescue") && (m.access&ACC_STATIC)!=0 &&
+                    m.desc.equals("(Lnet/minecraft/client/gui/GuiGraphics;F)V"))
+                for(var op:m.instructions.toArray())if(op instanceof MethodInsnNode call &&
+                        call.getOpcode()==INVOKESTATIC && call.name.equals("beforeHud") && call.desc.equals("()V") &&
+                        call.owner.equals("cyou/rimuru/rimulib/mc1201/client/magic/WhiteSpace")){
+                    m.instructions.insertBefore(call,new VarInsnNode(ALOAD,0));
+                    m.instructions.insertBefore(call,new VarInsnNode(FLOAD,1));
+                    call.desc=m.desc;
+                    ClassWriter writer=new ClassWriter(ClassWriter.COMPUTE_MAXS);
+                    hud.accept(writer);
+                    System.out.println("[Orbit] TON 618 Addition HUD adapted to RimuLib 1.4.6");
+                    return writer.toByteArray();
+                }
+        }
+        if(wand && (name.equals("net/godwand/client/GodWandPostFxManager") ||
+                name.equals("net/godwand/client/AtomicPostFx") || name.equals("net/godwand/client/DominionPostFx"))){
+            ClassNode fx=new ClassNode();
+            new ClassReader(data).accept(fx,0);
+            // God Wand 1.12.1 selects a separate scaled bloom chain for types 3/4.
+            // Its final pass returns black on the pack framebuffer. Keep the same
+            // godwand_impact shader, matrices and uniforms via the full-size chain.
+            if(name.endsWith("/GodWandPostFxManager")){
+                for(MethodNode m:fx.methods)if(m.name.equals("renderFrame"))
+                    for(var op:m.instructions.toArray())if(op instanceof VarInsnNode store &&
+                            store.getOpcode()==ISTORE && store.var==8){
+                        var useImpact=new InsnList();
+                        useImpact.add(new InsnNode(POP));
+                        useImpact.add(new InsnNode(ICONST_0));
+                        m.instructions.insertBefore(store,useImpact);
+                    }
+            }
+            for(MethodNode m:fx.methods)if(m.name.equals("renderAfterWorld") && m.desc.equals("()V")){
+                InsnList gate=new InsnList();
+                var paint=new LabelNode();
+                gate.add(new InsnNode(name.endsWith("AtomicPostFx")?ICONST_2:name.endsWith("DominionPostFx")?ICONST_4:ICONST_1));
+                gate.add(new MethodInsnNode(INVOKESTATIC,"orbit/OrbitData","deferWand","(I)Z",false));
+                gate.add(new JumpInsnNode(IFEQ,paint));
+                gate.add(new InsnNode(RETURN));
+                gate.add(paint);
+                gate.add(new FrameNode(F_SAME,0,null,0,null));
+                m.instructions.insert(gate);
+                ClassWriter writer=new ClassWriter(ClassWriter.COMPUTE_MAXS);
+                fx.accept(writer);
+                System.out.println("[Orbit] Wand composite hook "+name);
+                return writer.toByteArray();
+            }
+        }
+        if(rimu && name.equals("cyou/rimuru/rimulib/mc1201/client/render/PostFx")){
+            ClassNode fx=new ClassNode();
+            new ClassReader(data).accept(fx,0);
+            for(MethodNode m:fx.methods)if(m.name.equals("render") && m.desc.equals("(Lnet/minecraft/client/Camera;F)V")){
+                InsnList gate=new InsnList();
+                var paint=new LabelNode();
+                gate.add(new VarInsnNode(ALOAD,0));
+                gate.add(new VarInsnNode(FLOAD,1));
+                gate.add(new MethodInsnNode(INVOKESTATIC,"orbit/OrbitData","deferSpell",
+                        "(Lnet/minecraft/client/Camera;F)Z",false));
+                gate.add(new JumpInsnNode(IFEQ,paint));
+                gate.add(new InsnNode(RETURN));
+                gate.add(paint);
+                gate.add(new FrameNode(F_SAME,0,null,0,null));
+                m.instructions.insert(gate);
+                ClassWriter writer=new ClassWriter(ClassWriter.COMPUTE_MAXS);
+                fx.accept(writer);
+                System.out.println("[Orbit] Spell composite hook installed");
+                return writer.toByteArray();
+            }
+        }
         // RimuLib already owns this switch. Set the fallback only, so an explicit
         // local preference (including false) always takes precedence.
         if(rimu && name.equals("cyou/rimuru/rimulib/mc1201/client/cinematic/CutsceneDirector")){

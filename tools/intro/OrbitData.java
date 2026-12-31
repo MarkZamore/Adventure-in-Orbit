@@ -97,6 +97,53 @@ public final class OrbitData {
     // directed scene just before the HUD, keeping the original stage and timer.
     private static net.minecraftforge.client.event.RenderLevelStageEvent pendingFilm;
     private static boolean presenting;
+    private static net.minecraft.client.Camera spellCamera;
+    private static float spellPartial;
+    private static java.lang.reflect.Method spellRender;
+    private static boolean drawingSpell, reportedSpell;
+    private static int wandPasses;
+    private static boolean drawingWand;
+    public static boolean deferWand(int pass){
+        if(drawingWand || Minecraft.m_91087_().f_91066_.f_92062_ ||
+                net.godwand.client.AtomicPostFx.shaderPackActive())return false;
+        wandPasses|=pass;
+        return true;
+    }
+    private static void finishWand(){
+        int passes=wandPasses;
+        if(passes==0)return;
+        wandPasses=0;
+        drawingWand=true;
+        try{
+            if((passes&1)!=0)net.godwand.client.GodWandPostFxManager.renderAfterWorld();
+            if((passes&2)!=0)net.godwand.client.AtomicPostFx.renderAfterWorld();
+            if((passes&4)!=0)net.godwand.client.DominionPostFx.renderAfterWorld();
+        }finally{drawingWand=false;}
+    }
+    public static boolean deferSpell(net.minecraft.client.Camera camera,float partial){
+        if(drawingSpell)return false;
+        spellCamera=null;
+        if(!cyou.rimuru.rimulib.mc1201.client.api.FilmApi.active()
+                || Minecraft.m_91087_().f_91066_.f_92062_)return false;
+        spellCamera=camera;
+        spellPartial=partial;
+        return true;
+    }
+    private static void finishSpell(){
+        if(spellCamera==null)return;
+        var camera=spellCamera;
+        spellCamera=null;
+        drawingSpell=true;
+        try{
+            if(spellRender==null)spellRender=Class.forName("cyou.rimuru.rimulib.mc1201.client.render.PostFx")
+                    .getMethod("render",net.minecraft.client.Camera.class,float.class);
+            spellRender.invoke(null,camera,spellPartial);
+            if(!reportedSpell)System.out.println("[Orbit] Spell composite before HUD");
+            reportedSpell=true;
+        }catch(ReflectiveOperationException ex){
+            throw new IllegalStateException("Review RimuLib 1.4.6 PostFx",ex);
+        }finally{drawingSpell=false;}
+    }
     public static boolean deferFilm(net.minecraftforge.client.event.RenderLevelStageEvent e,boolean cinema){
         if(presenting || e.getStage()!=net.minecraftforge.client.event.RenderLevelStageEvent.Stage.AFTER_LEVEL)return false;
         pendingFilm=null;
@@ -106,6 +153,8 @@ public final class OrbitData {
     }
     @SubscribeEvent(priority=net.minecraftforge.eventbus.api.EventPriority.HIGHEST,receiveCanceled=true)
     public static void presentFilm(net.minecraftforge.client.event.RenderGuiEvent.Pre event){
+        finishWand();
+        finishSpell();
         if(pendingFilm==null)return;
         var stage=pendingFilm;
         pendingFilm=null;
@@ -173,32 +222,39 @@ public final class OrbitData {
         }finally{replay=null;}
     }
 
-    // Forge skips PatPat's shouldShowName hook for labels replaced by Aura Farm.
-    // Keep the mod's live animation and draw the lost sprite after world effects.
+    // The name tag event can be suppressed entirely. Track rendered mobs even
+    // when another renderer bypasses the name tag hook used by PatPat.
     private static boolean reportedPat;
-    private static final java.util.Map<Integer,Float> hiddenLabels=new java.util.HashMap<>();
+    private static final java.util.Map<Integer,Float> patTargets=new java.util.HashMap<>();
     @SubscribeEvent
     public static void clearLabels(net.minecraftforge.event.TickEvent.RenderTickEvent e){
-        if(e.phase==net.minecraftforge.event.TickEvent.Phase.START)hiddenLabels.clear();
+        if(e.phase==net.minecraftforge.event.TickEvent.Phase.START){patTargets.clear();spellCamera=null;wandPasses=0;}
+    }
+    private static void trackPat(net.minecraft.world.entity.Entity entity){
+        var pats=net.lopymine.patpat.client.manager.PatPatClientManager.PAT_ENTITIES;
+        if(!pats.isEmpty() && pats.containsKey(entity.m_20148_())){
+            patTargets.put(entity.m_19879_(),
+                Math.abs(com.mojang.blaze3d.systems.RenderSystem.getProjectionMatrix().m11()));
+        }
+    }
+    @SubscribeEvent
+    public static void patMob(net.minecraftforge.client.event.RenderLivingEvent.Post<?,?> event){
+        if(!(event.getEntity() instanceof net.minecraft.world.entity.player.Player))trackPat(event.getEntity());
     }
     @SubscribeEvent(priority=net.minecraftforge.eventbus.api.EventPriority.LOWEST)
     public static void patLabel(net.minecraftforge.client.event.RenderNameTagEvent event){
-        if(event.getResult()==net.minecraftforge.eventbus.api.Event.Result.DENY
-                && !net.lopymine.patpat.client.manager.PatPatClientManager.PAT_ENTITIES.isEmpty()){
-            hiddenLabels.put(event.getEntity().m_19879_(),
-                Math.abs(com.mojang.blaze3d.systems.RenderSystem.getProjectionMatrix().m11()));
-        }
+        if(event.getResult()==net.minecraftforge.eventbus.api.Event.Result.DENY)trackPat(event.getEntity());
     }
     private static void showHands(net.minecraft.client.gui.GuiGraphics g){
         var mc=Minecraft.m_91087_();
         var player=mc.f_91074_;
-        if(player==null || mc.f_91066_.f_92062_ || hiddenLabels.isEmpty())return;
+        if(player==null || mc.f_91066_.f_92062_ || patTargets.isEmpty())return;
         var camera=mc.m_91290_().f_114358_;
         if(camera==null)return;
         for(var pat:net.lopymine.patpat.client.manager.PatPatClientManager.PAT_ENTITIES.values()){
             var living=pat.getEntity();
             if(living==null || living==player || living.m_20145_())continue;
-            var focal=hiddenLabels.get(living.m_19879_());
+            var focal=patTargets.get(living.m_19879_());
             if(focal==null || !player.m_142582_(living))continue;
             var eye=camera.m_90583_();
             var at=living.m_20318_(mc.m_91296_());
@@ -224,7 +280,7 @@ public final class OrbitData {
                 com.mojang.blaze3d.systems.RenderSystem.enableDepthTest();
                 com.mojang.blaze3d.systems.RenderSystem.disableBlend();
             }
-            if(!reportedPat)System.out.println("[Orbit] PatPat on hidden label "+x+","+y+" size="+size+" "+animation.getTexture());
+            if(!reportedPat)System.out.println("[Orbit] PatPat sprite "+x+","+y+" size="+size+" "+animation.getTexture());
             reportedPat=true;
         }
     }
@@ -306,6 +362,8 @@ public final class OrbitData {
     @SubscribeEvent
     public static void onLeave(ClientPlayerNetworkEvent.LoggingOut event) {
         loginStart = 0;
+        spellCamera=null;
+        wandPasses=0;
         cancelEdits();
         guestCast=null;
         pendingFilm=null;

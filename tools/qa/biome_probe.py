@@ -115,10 +115,16 @@ src=src.replace(anchor,anchor+'''
                     if(cow.isInstance(mob)){
                         var animation=pat.invoke(null,mob,config.getMethod("currentSession").invoke(null));
                         event("patpat",Map.of("entity",mob.toString(),"animation",animation!=null));
+                        // Repeat the actual pat during first-join chunk uploads, which may
+                        // consume the duration of a single animation before the next frame.
+                        for(int delay:new int[]{550,1100})CompletableFuture.delayedExecutor(delay,TimeUnit.MILLISECONDS,(Executor)client).execute(()->{
+                            try{pat.invoke(null,mob,config.getMethod("currentSession").invoke(null));}
+                            catch(Exception ex){ex.printStackTrace();}
+                        });
                         break;
                     }
                 }
-                for(int ms:new int[]{190,420,750})java.util.concurrent.CompletableFuture.delayedExecutor(ms,java.util.concurrent.TimeUnit.MILLISECONDS,(Executor)client).execute(()->{
+                for(int ms:new int[]{190,420,750,1250})java.util.concurrent.CompletableFuture.delayedExecutor(ms,java.util.concurrent.TimeUnit.MILLISECONDS,(Executor)client).execute(()->{
                     try(var img=(AutoCloseable)take.invoke(null,target.invoke(client))){
                         img.getClass().getMethod("m_85066_",Path.class).invoke(img,evidence.resolve("pat-"+ms+".png"));
                     }catch(Exception ex){ex.printStackTrace();}
@@ -135,6 +141,11 @@ src=src.replace(anchor,anchor+'''
                 var owner=player.getClass().getMethod("m_20148_").invoke(player);
                 var source=vec.newInstance(0d,221d,0d);
                 var dest=vec.newInstance(0d,221d,35d);
+                // Optional QA fixture input for an unattended client. Do not move
+                // the user's OS focus. Restore Minecraft's flag after the sample.
+                var focusField=mc.getDeclaredField("f_91022_");focusField.setAccessible(true);
+                boolean simulateFocus=Files.exists(evidence.resolve("simulate-focus.flag"));
+                boolean[] priorFocus={false};
                 for(int ms:new int[]{10400,11900,13300,14500,16400,17900})CompletableFuture.delayedExecutor(ms,TimeUnit.MILLISECONDS,(Executor)client).execute(()->{
                     try{
                         String root="cyou.rimuru.rimulib.mc1201.client.";
@@ -155,6 +166,11 @@ src=src.replace(anchor,anchor+'''
                             film.getMethod("play",movie.getClass()).invoke(null,movie);
                         }
                         if(ms==14500){
+                            if(simulateFocus){
+                                priorFocus[0]=focusField.getBoolean(client);
+                                event("atomic_focus_input",Map.of("original",priorFocus[0],"simulated",true));
+                                focusField.setBoolean(client,true);
+                            }
                             director.getMethod("clearAll").invoke(null);
                             long start=(long)level.getClass().getMethod("m_46467_").invoke(level);
                             var packet=fx.getConstructors()[0].newInstance(player.getClass().getMethod("m_19879_").invoke(player),start,0d,221d,0d,fx.getField("CHARGE").getInt(null),0L);
@@ -175,6 +191,9 @@ src=src.replace(anchor,anchor+'''
                             cameraFx.getMethod("reset").invoke(null);
                         }
                     }catch(Exception ex){ex.printStackTrace();}
+                    finally{if(ms==17900 && simulateFocus){
+                        try{focusField.setBoolean(client,priorFocus[0]);}catch(Exception ex){ex.printStackTrace();}
+                    }}
                 });
                 var remote=new UUID(47L,92L);
                 var orbit=Class.forName("orbit.OrbitData",true,cl);

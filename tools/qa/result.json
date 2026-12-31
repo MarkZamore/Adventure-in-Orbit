@@ -6,22 +6,22 @@
     "tags": 28
   },
   "menuMixerVolume": 1.0,
-  "defaultPresetBindings": 119,
+  "defaultPresetBindings": 140,
   "boryaOwners": 1,
   "boryaLanguage": "ru",
   "version": "1.20.1",
   "forge": "47.4.29",
   "java": "17.0.20.1",
-  "payload": 178,
-  "loaded": 198,
-  "distributionSHA256": "e13ebee95cffb1df58631453fcdc8902ed4a2e53f0d919e02dc0dd83897a49a2",
-  "levelBeforeReentry": "99d8db9efc4ef3c1d8c65c42c288924c670d92ec8b53ff988b625d930006f6d4",
-  "levelAfterReentry": "4d4df1f43cf7e905c7456d5b31aece2922b5df26ea81b4f59075a859aaf8e7a7",
+  "payload": 184,
+  "loaded": 204,
+  "distributionSHA256": "c744235cfe13cedcc60394d7a0573f270c7af054e6686a2e511e0008796fa88e",
+  "levelBeforeReentry": "6bd0a9b767fec583acd9cef289d58e2550f3ffaf351198ce0d650638f844ed77",
+  "levelAfterReentry": "d30923c8b5bae1233f0fa803ff0d8d4aa6aec6f608c5850c7b604d6b812fbcca",
   "lifecycle": {
     "readyru": {
       "steamInitialized": true,
-      "registeredItems": 11656,
-      "registeredRecipes": 13718,
+      "registeredItems": 11713,
+      "registeredRecipes": 13722,
       "survivalRecipes": [
         "grotesque_steve:brushgray",
         "grotesque_steve:camera",
@@ -41,98 +41,101 @@
       "firstPersonHeadGuard": true,
       "skeletonTexture": "minecraft:textures/entity/skeleton/skeleton.png",
       "castFrames": [
-        "bd2897e023d35d6c035798932714f9707a1f3d3157af481feaead5f3de06d1ca",
-        "96a45fee2f4e3f686424a8bdd07dc78c043026056b9148f9f0a38ab928cc0fc1",
-        "50049f2e81c0fcb718dab66581e6493680be761e0d8ac1b5237dcf496fe6e90d",
-        "a0e0594899d88d679019705bd3f7e735443a280fd74907b953ad35d60d6c3366"
+        "3a79f9e90c69d02c957ca88a502ae6d33750d5434858f51684acf66a504f4b5c",
+        "d7769eecd7b9495559521f211985b7f3b7ccb9cb5148348629ece12b988da02a",
+        "e9ad70fe1b83b68acd9d7cf4ea3161aa96bb8e0db7137bd6d66b17572677329b",
+        "8583cab7bc6cdea6afb361adf3c4543bab22d62bee0de916fcda412f53a9de45"
       ],
       "spellSamples": [
         {
           "kind": "spell_camera",
-          "utc": "2026-12-31T09:36:00.837158300Z",
-          "rimu": false,
-          "eye": "(-2.226949065037056, 222.61999988555908, 1.5324596831777861)",
-          "player": "(-2.226949065037056, 221.0, 1.5324596831777861)",
-          "shared": true,
-          "ms": 10400,
-          "focused": true,
+          "utc": "2026-12-31T10:59:56.097307200Z",
           "busy": false,
+          "focused": false,
+          "ms": 10400,
+          "shared": true,
+          "player": "(0.7090540779702018, 221.0, 0.7091060791855133)",
+          "eye": "(0.7090540779702018, 222.61999988555908, 0.7091060791855133)",
+          "rimu": false,
           "atomic": false
         },
         {
           "kind": "spell_camera",
-          "utc": "2026-12-31T09:36:02.334036400Z",
-          "rimu": true,
-          "eye": "(-3.69781320402736, 224.0, 3.043169542281806)",
-          "player": "(-2.226949065037056, 221.0, 1.5324596831777861)",
-          "shared": true,
+          "utc": "2026-12-31T10:59:57.596018800Z",
+          "busy": true,
+          "focused": false,
           "ms": 11900,
-          "focused": true,
-          "busy": true,
-          "atomic": false
-        },
-        {
-          "kind": "spell_camera",
-          "utc": "2026-12-31T09:36:03.736067500Z",
+          "shared": true,
+          "player": "(0.7090540779702018, 221.0, 0.7091060791855133)",
+          "eye": "(-3.7135303423136925, 224.0, 3.0409242368123293)",
           "rimu": true,
-          "eye": "(-1.900654483165739, 224.0, 3.2999065024048946)",
-          "player": "(-2.226949065037056, 221.0, 1.5324596831777861)",
-          "shared": true,
-          "ms": 13300,
-          "focused": true,
-          "busy": true,
           "atomic": false
         },
         {
           "kind": "spell_camera",
-          "utc": "2026-12-31T09:36:04.945878100Z",
-          "rimu": false,
-          "eye": "(1.1306019716331197, 224.0, 3.732943138804732)",
-          "player": "(-2.226949065037056, 221.0, 1.5324596831777861)",
+          "utc": "2026-12-31T10:59:58.990501100Z",
+          "busy": true,
+          "focused": false,
+          "ms": 13300,
           "shared": true,
+          "player": "(0.7090540779702018, 221.0, 0.7091060791855133)",
+          "eye": "(-1.9871849583158778, 224.0, 3.2875450059548745)",
+          "rimu": true,
+          "atomic": false
+        },
+        {
+          "kind": "spell_camera",
+          "utc": "2026-12-31T11:00:00.196217900Z",
+          "busy": false,
+          "focused": false,
           "ms": 14500,
-          "focused": true,
-          "busy": true,
-          "atomic": true
+          "shared": true,
+          "player": "(0.7090540779702018, 221.0, 0.7091060791855133)",
+          "eye": "(1.0484761352657679, 224.0, 3.7212108764665386)",
+          "rimu": false,
+          "atomic": false
         },
         {
           "kind": "spell_camera",
-          "utc": "2026-12-31T09:36:06.832192300Z",
-          "rimu": false,
-          "eye": "(-7.585799553960752, 221.6, 5.698854999291816)",
-          "player": "(-2.226949065037056, 221.0, 1.5324596831777861)",
-          "shared": true,
+          "utc": "2026-12-31T11:00:02.096122500Z",
+          "busy": false,
+          "focused": false,
           "ms": 16400,
-          "focused": true,
-          "busy": true,
-          "atomic": true
+          "shared": true,
+          "player": "(0.7090540779702018, 221.0, 0.7091060791855133)",
+          "eye": "(0.7090540779702018, 222.61999988555908, 0.7091060791855133)",
+          "rimu": false,
+          "atomic": false
         },
         {
           "kind": "spell_camera",
-          "utc": "2026-12-31T09:36:08.332959Z",
-          "rimu": false,
-          "eye": "(-4.978928127700002, 224.04266099343897, 6.79537831715999)",
-          "player": "(-2.226949065037056, 221.0, 1.5324596831777861)",
-          "shared": true,
+          "utc": "2026-12-31T11:00:03.599241700Z",
+          "busy": false,
+          "focused": false,
           "ms": 17900,
-          "focused": true,
-          "busy": true,
-          "atomic": true
+          "shared": true,
+          "player": "(0.7090540779702018, 221.0, 0.7091060791855133)",
+          "eye": "(1.190121277550692, 222.50365418838464, 3.4488068149352307)",
+          "rimu": false,
+          "atomic": false
         }
       ],
+      "atomicCameraFocused": false,
+      "simulatedFocus": false,
       "auraEditAfterScene": 1,
       "editCommand": true,
       "patFrames": [
-        "43fe415775430e85fea3f3fed9aec9f0c43ded84a897f3581ba1d23e097502d9",
-        "a0c13374238d8e9955258324f4ccdfe7bb27169dd6525338d80987e3b952047f",
-        "a62a4340d9e78fd49527d89d1b525599ff1aaa75bea188a656165c6258d7e05a"
+        "fa35a6d891a95cc61cbe4aaa460fa57efff1d22c465c3d7b377f2f3cbc03fd27",
+        "5bf5d7048e76c8b3392dc2bd957be7bcccaa6a1909c5df071513ea8a08b67d3b",
+        "0ac7f4e5ca5e1e0f87e68ad5c083532b71a63cef93848046db25bbb16a4cf73e",
+        "1ccf51334c64dea1425cce9c222249be1f6948277cd63716bc9816434b326427"
       ],
       "rightHudGap": 6,
       "cameraFrames": [
-        "59b604e715bb83ef5450b9d57383b4691cdf067336b3120ab4c01c3953e7f6df",
-        "4f732ca4489e8f1ad2eaa55ea9997dd0ae98f4a60a285b84d8e6d063b475d654",
-        "ff6303956d64781935ea1cc0c7d6b571b4ea5398a6707c9a4f5c7083d5d26cd1",
-        "a64bc9b7e93e0ad4a5d1007324682f335ff74c9990b992fc5f05825beed9a67e"
+        "6f3e04202b2ed8dce52eecd8f4699f896040e0ef3aa9b042c06614d803d0d116",
+        "28a998142b413ce852bd0d067461f69e292ba12cc9f744714371c66724f3d7f5",
+        "2cf8c35b5ce89b5d461f73d94614e102bf5798f7051a222a9450ba652b9c4105",
+        "e93b9b3d9a441e62d9c08e4089757309f23c3660e14ee7ec4df60998f8848598"
       ],
       "backportTypes": {
         "camel_husk": "com.blackgear.vanillabackport.common.level.entities.mob.animal.camel.CamelHusk",
@@ -213,7 +216,7 @@
         128,
         256
       ],
-      "portraitTiltMatrixRange": 0.11880945,
+      "portraitTiltMatrixRange": 0.118809356,
       "portraitFrames": 240,
       "portraitDelta": 0.0,
       "phone": {
@@ -226,11 +229,11 @@
       },
       "party": {
         "kind": "party_test",
-        "utc": "2026-12-31T09:35:14.549641600Z",
-        "guest": true,
-        "added": 2000,
+        "utc": "2026-12-31T10:59:06.046476300Z",
+        "total": 100,
         "next": true,
-        "total": 100
+        "added": 2000,
+        "guest": true
       },
       "respawnHeight": 221,
       "villages": 25,
@@ -241,7 +244,7 @@
         "AGENCY": 20,
         "BARBER": 16
       },
-      "keyboardChords": 169,
+      "keyboardChords": 190,
       "playerBones": [
         "net.minecraft.client.model.geom.ModelPart",
         "net.minecraft.client.model.geom.ModelPart",
@@ -267,13 +270,13 @@
         "minecraft:pale_garden": "(BlockPos{x=1296, y=64, z=-1152}",
         "minecraft:sulfur_caves": "(BlockPos{x=-1392, y=0, z=672}"
       },
-      "logSHA256": "0940aceb954bfaea014ae7d4b9b76bbfa497a8dde6a0e721137f627ce7616702",
-      "errors": 10
+      "logSHA256": "ba73c47f8d875471e7cbff23898cfff917123e5b9f1033569c367f9f499569e8",
+      "errors": 7
     },
     "readyen": {
       "steamInitialized": true,
-      "registeredItems": 11656,
-      "registeredRecipes": 13718,
+      "registeredItems": 11713,
+      "registeredRecipes": 13722,
       "survivalRecipes": [
         "grotesque_steve:brushgray",
         "grotesque_steve:camera",
@@ -293,98 +296,101 @@
       "firstPersonHeadGuard": true,
       "skeletonTexture": "minecraft:textures/entity/skeleton/skeleton.png",
       "castFrames": [
-        "1b451e9a9aa8ba14ac94d25599efe2a7bdb79e84c60d46847fd4aaf210f95a23",
-        "2e79a5e67457c16805825637416ea70e8af434b95818c9217119bb3ebee19e3e",
-        "29a51a6ae1cd6439f6de7e677e6d7601e0adce53059e37b47cf3249ab23aa289",
-        "b9c7798a0c119b7e00c2e2efd945395ce440be7d27c0cd3af27834962c566f5c"
+        "a7015966739a7bd30fef3d8bb91090e992835b5b93221ff8a9f12a4fffe19319",
+        "117c0ed1ff4d66e82c47f262e52a1d5f7991ac22531b6f6f096caac85ec0a2f9",
+        "5c7d50900fc980e2d4ed7e23058d6b3d29d226e0b515e93d546c6f9593821809",
+        "cc96597cda5fdbb7a2e36a50a489271a81f6acd98d922dd000d82ce181f1a07a"
       ],
       "spellSamples": [
         {
           "kind": "spell_camera",
-          "utc": "2026-12-31T09:38:51.325959Z",
-          "focused": true,
+          "utc": "2026-12-31T11:03:05.340942100Z",
           "busy": false,
           "atomic": false,
           "rimu": false,
-          "eye": "(-2.5326531488498287, 222.61999988555908, -1.7509239841228137)",
-          "player": "(-2.5326531488498287, 221.0, -1.7509239841228137)",
+          "eye": "(0.5, 222.61999988555908, 0.5)",
+          "player": "(0.5, 221.0, 0.5)",
           "shared": true,
-          "ms": 10400
+          "ms": 10400,
+          "focused": false
         },
         {
           "kind": "spell_camera",
-          "utc": "2026-12-31T09:38:52.819118700Z",
-          "focused": true,
+          "utc": "2026-12-31T11:03:06.834208400Z",
           "busy": true,
           "atomic": false,
           "rimu": true,
-          "eye": "(-3.6989609232993055, 224.0, 3.0430055823858133)",
-          "player": "(-2.5326531488498287, 221.0, -1.7509239841228137)",
+          "eye": "(-3.7227076319689036, 224.0, 3.0396131954330134)",
+          "player": "(0.5, 221.0, 0.5)",
           "shared": true,
-          "ms": 11900
+          "ms": 11900,
+          "focused": false
         },
         {
           "kind": "spell_camera",
-          "utc": "2026-12-31T09:38:54.221080100Z",
-          "focused": true,
+          "utc": "2026-12-31T11:03:08.237089900Z",
           "busy": true,
           "atomic": false,
           "rimu": true,
-          "eye": "(-1.9049496393944823, 224.0, 3.2992929086579306)",
-          "player": "(-2.5326531488498287, 221.0, -1.7509239841228137)",
+          "eye": "(-1.9933925830695305, 224.0, 3.2866582024186384)",
+          "player": "(0.5, 221.0, 0.5)",
           "shared": true,
-          "ms": 13300
+          "ms": 13300,
+          "focused": false
         },
         {
           "kind": "spell_camera",
-          "utc": "2026-12-31T09:38:55.416304500Z",
-          "focused": true,
-          "busy": true,
-          "atomic": true,
+          "utc": "2026-12-31T11:03:09.435672800Z",
+          "busy": false,
+          "atomic": false,
           "rimu": false,
-          "eye": "(1.0983773459584403, 224.0, 3.728339620851205)",
-          "player": "(-2.5326531488498287, 221.0, -1.7509239841228137)",
+          "eye": "(1.015996863235106, 224.0, 3.716570980462158)",
+          "player": "(0.5, 221.0, 0.5)",
           "shared": true,
-          "ms": 14500
+          "ms": 14500,
+          "focused": false
         },
         {
           "kind": "spell_camera",
-          "utc": "2026-12-31T09:38:57.317357900Z",
-          "focused": true,
-          "busy": true,
-          "atomic": true,
+          "utc": "2026-12-31T11:03:11.335601300Z",
+          "busy": false,
+          "atomic": false,
           "rimu": false,
-          "eye": "(-7.891240503936494, 221.6, 2.429844504187673)",
-          "player": "(-2.5326531488498287, 221.0, -1.7509239841228137)",
+          "eye": "(0.5, 222.61999988555908, 0.5)",
+          "player": "(0.5, 221.0, 0.5)",
           "shared": true,
-          "ms": 16400
+          "ms": 16400,
+          "focused": false
         },
         {
           "kind": "spell_camera",
-          "utc": "2026-12-31T09:38:58.817070800Z",
-          "focused": true,
-          "busy": true,
-          "atomic": true,
+          "utc": "2026-12-31T11:03:12.834464400Z",
+          "busy": false,
+          "atomic": false,
           "rimu": false,
-          "eye": "(-5.239288448257561, 224.20769280188082, 3.593571155573094)",
-          "player": "(-2.5326531488498287, 221.0, -1.7509239841228137)",
+          "eye": "(-0.757334527291152, 222.38228019255178, -1.5123369895700582)",
+          "player": "(0.5, 221.0, 0.5)",
           "shared": true,
-          "ms": 17900
+          "ms": 17900,
+          "focused": false
         }
       ],
+      "atomicCameraFocused": false,
+      "simulatedFocus": false,
       "auraEditAfterScene": 1,
       "editCommand": true,
       "patFrames": [
-        "0b4b553af424cc0fa467ac5502a1c209439d052ca539fdfe09a40a1a03c0d4ce",
-        "fb75dc2f74397108cc74f59894457d21799225ab0cc609e6ed5af185afd961b7",
-        "bbcbee0b03aa141cfcc82f6b0a206dc15aa3a7abab4be682c86bede7273d3a46"
+        "a3ee76dd5dd1c0ef6c78d9bf8bdd3ade0c1f3e026dd3bc085c149957e58045b3",
+        "b66013f3aa3515580f0e65875ee5f6538f9bf2e93062d0cc7eab7d3b75b9df95",
+        "ae20d50deb3348a2bdd69b934964182c9cd937b07e3b0476599ac1692a51a115",
+        "4a56af8918b81a5676680120f0f6e4e013a7a7084c000c09a3befcfa0887b9da"
       ],
       "rightHudGap": 6,
       "cameraFrames": [
-        "8467811b190b1d5764b069733e16616ccfd37bf2da9e66a5b7784084493365e4",
-        "5ab8eddb4ff6a614360a1b71cf7d170e92bdad01e2d691d01ebf3ca59fcb2d25",
-        "cdebbf94e2048d18c1da66d62e80af8102e0bf678e2d1e7b66502103456b9323",
-        "31a850bd512d951f8e71d215e0fab1d981177795c67a38a665c52f4f9c0e8852"
+        "cfaf9814f1810cba8c3f2fb1ad30253a2171ed5f4e7f186351770a13767643a8",
+        "5670f503caf3573294c1905d3cf4a81481c018e139b926b5635b69e9815bba98",
+        "4e1524fd18493c0aeb0cd8e7544d8e6d441b03dfb78b900e25a3d7ee7f8072e9",
+        "79293296c61e2e31b4b86322e2d2e72dc05681518eeadf1497006ec968aec10f"
       ],
       "backportTypes": {
         "camel_husk": "com.blackgear.vanillabackport.common.level.entities.mob.animal.camel.CamelHusk",
@@ -465,7 +471,7 @@
         128,
         256
       ],
-      "portraitTiltMatrixRange": 0.118804504,
+      "portraitTiltMatrixRange": 0.118812986,
       "portraitFrames": 240,
       "portraitDelta": 0.0,
       "phone": {
@@ -478,7 +484,7 @@
       },
       "party": {
         "kind": "party_test",
-        "utc": "2026-12-31T09:38:22.926848700Z",
+        "utc": "2026-12-31T11:02:38.014393400Z",
         "total": 100,
         "guest": true,
         "added": 2000,
@@ -493,7 +499,7 @@
         "AGENCY": 20,
         "BARBER": 16
       },
-      "keyboardChords": 169,
+      "keyboardChords": 190,
       "playerBones": [
         "net.minecraft.client.model.geom.ModelPart",
         "net.minecraft.client.model.geom.ModelPart",
@@ -519,13 +525,268 @@
         "minecraft:pale_garden": "(BlockPos{x=1296, y=64, z=-1152}",
         "minecraft:sulfur_caves": "(BlockPos{x=-1392, y=0, z=672}"
       },
-      "logSHA256": "0ee30e59d5247300eacd32a14cacfabc5e8353f173b75560ecdb453a706be109",
+      "logSHA256": "b0831a37571700cf394ec44881d119d37bcf4a7b4c46bfc3a4dfa84a771e9fc8",
       "errors": 7
+    },
+    "atomic": {
+      "steamInitialized": true,
+      "registeredItems": 11713,
+      "registeredRecipes": 13722,
+      "survivalRecipes": [
+        "grotesque_steve:brushgray",
+        "grotesque_steve:camera",
+        "grotesque_steve:jeffreyshirt",
+        "grotesque_steve:manualbook",
+        "grotesque_steve:primestatuebust",
+        "grotesque_steve:scrollempty",
+        "grotesque_steve:trashpoop",
+        "grotesque_steve:year_1shirt",
+        "sexmod:tribe_egg",
+        "sexmod:winchester",
+        "siren_head:cross_stick",
+        "tenrings:ten_rings"
+      ],
+      "warmupBeforeIntro": false,
+      "initialTerrainReady": true,
+      "firstPersonHeadGuard": true,
+      "skeletonTexture": "minecraft:textures/entity/skeleton/skeleton.png",
+      "castFrames": [
+        "233d010556f234483e720fc629ba73655f837b0953fd4ab40fe52f1335f5ffef",
+        "18e2cee6472dcba91d2e306d767dbc51aa7c583fad34b53f5eba68673283b907",
+        "33dd8ee716fc3ad8569b7865b82dc17a72658d4e9502602e2b1594283cb97918",
+        "925eb47f50d4305b5f3f6838a6f0ab3d3f91607ff4b899f12f84d21941dbc019"
+      ],
+      "spellSamples": [
+        {
+          "kind": "spell_camera",
+          "utc": "2026-12-31T11:06:27.621258600Z",
+          "player": "(-1.8995137453336621, 221.0, -2.5558333835819003)",
+          "eye": "(-1.8995137453336621, 222.61999988555908, -2.5558333835819003)",
+          "rimu": false,
+          "atomic": false,
+          "busy": false,
+          "focused": true,
+          "ms": 10400,
+          "shared": true
+        },
+        {
+          "kind": "spell_camera",
+          "utc": "2026-12-31T11:06:29.117285900Z",
+          "player": "(-1.8995137453336621, 221.0, -2.5558333835819003)",
+          "eye": "(-3.6995336610350185, 224.0, 3.0429237627092824)",
+          "rimu": true,
+          "atomic": false,
+          "busy": true,
+          "focused": true,
+          "ms": 11900,
+          "shared": true
+        },
+        {
+          "kind": "spell_camera",
+          "utc": "2026-12-31T11:06:30.519391900Z",
+          "player": "(-1.8995137453336621, 221.0, -2.5558333835819003)",
+          "eye": "(-1.907094826216099, 224.0, 3.2989864533977)",
+          "rimu": true,
+          "atomic": false,
+          "busy": true,
+          "focused": true,
+          "ms": 13300,
+          "shared": true
+        },
+        {
+          "kind": "spell_camera",
+          "utc": "2026-12-31T11:06:31.714966400Z",
+          "player": "(-1.8995137453336621, 221.0, -2.5558333835819003)",
+          "eye": "(1.098376498148376, 224.0, 3.7283394997354833)",
+          "rimu": false,
+          "atomic": true,
+          "busy": true,
+          "focused": true,
+          "ms": 14500,
+          "shared": true
+        },
+        {
+          "kind": "spell_camera",
+          "utc": "2026-12-31T11:06:33.617101700Z",
+          "player": "(-1.8995137453336621, 221.0, -2.5558333835819003)",
+          "eye": "(-7.258101047639273, 221.6, 1.6249356374881474)",
+          "rimu": false,
+          "atomic": true,
+          "busy": true,
+          "focused": true,
+          "ms": 16400,
+          "shared": true
+        },
+        {
+          "kind": "spell_camera",
+          "utc": "2026-12-31T11:06:35.116704400Z",
+          "player": "(-1.8995137453336621, 221.0, -2.5558333835819003)",
+          "eye": "(-4.6061461051498815, 224.20770347117914, 2.7886669484687108)",
+          "rimu": false,
+          "atomic": true,
+          "busy": true,
+          "focused": true,
+          "ms": 17900,
+          "shared": true
+        }
+      ],
+      "atomicCameraFocused": true,
+      "simulatedFocus": true,
+      "auraEditAfterScene": 1,
+      "editCommand": true,
+      "patFrames": [
+        "c4f279981e69078cd8d09930d6f9c6375292780061c0c74f6109bb5067373e2a",
+        "3bb3481b94b26c0f2391fd8c988604f9647e91f6fc0e2149aaa72fe9c5c81177",
+        "20eb5e70e5458b21714994f4daba57c06d5ce6993dc49c045f353b5c8e4bbef0",
+        "47e72dd8a97ca6bb4aeb9ff03ec6a319b7c6b8f8aecd91bc9623d7d499da99a1"
+      ],
+      "rightHudGap": 6,
+      "cameraFrames": [
+        "0d222a8d2b434b525d0b1e052428ce742f23a4ce8e63a3d2f01336785501e1d4",
+        "5e75fff09d4121b36d20376a7409d8da00ed767d36dc7968e98f0c518de6f9c5",
+        "5f70194138fdc35d19045b92272d8e6bfae6f0170a1b31fd61475aea3fa59404",
+        "e2201422dd72cb1e7f97f99a6008fcdd1b09e2cf0ca8df48c4cdad695b0d6def"
+      ],
+      "backportTypes": {
+        "camel_husk": "com.blackgear.vanillabackport.common.level.entities.mob.animal.camel.CamelHusk",
+        "parched": "com.blackgear.vanillabackport.common.level.entities.mob.monster.skeleton.Parched",
+        "nautilus": "com.blackgear.vanillabackport.common.level.entities.mob.animal.nautilus.Nautilus",
+        "zombie_nautilus": "com.blackgear.vanillabackport.common.level.entities.mob.animal.nautilus.ZombieNautilus",
+        "bogged": "com.moderncontentbackport.entity.BoggedEntity",
+        "breeze": "com.moderncontentbackport.entity.breeze.BreezeEntity",
+        "husk": "net.minecraft.world.entity.monster.Husk",
+        "drowned": "net.minecraft.world.entity.monster.Drowned"
+      },
+      "backportItems": {
+        "CAMEL_HUSK_SPAWN_EGG": "net.minecraftforge.common.ForgeSpawnEggItem",
+        "PARCHED_SPAWN_EGG": "net.minecraftforge.common.ForgeSpawnEggItem",
+        "NAUTILUS_SPAWN_EGG": "net.minecraftforge.common.ForgeSpawnEggItem",
+        "ZOMBIE_NAUTILUS_SPAWN_EGG": "net.minecraftforge.common.ForgeSpawnEggItem",
+        "COPPER_NAUTILUS_ARMOR": "com.blackgear.vanillabackport.common.level.items.NautilusArmorItem",
+        "IRON_NAUTILUS_ARMOR": "com.blackgear.vanillabackport.common.level.items.NautilusArmorItem",
+        "GOLDEN_NAUTILUS_ARMOR": "com.blackgear.vanillabackport.common.level.items.NautilusArmorItem",
+        "DIAMOND_NAUTILUS_ARMOR": "com.blackgear.vanillabackport.common.level.items.NautilusArmorItem",
+        "NETHERITE_NAUTILUS_ARMOR": "com.blackgear.vanillabackport.common.registries.items.ModItems$2",
+        "IRON_SPEAR": "com.moderncontentbackport.item.SpearItem"
+      },
+      "mounts": {
+        "husk": "com.blackgear.vanillabackport.common.level.entities.mob.animal.camel.CamelHusk",
+        "drowned": "com.blackgear.vanillabackport.common.level.entities.mob.animal.nautilus.ZombieNautilus"
+      },
+      "spawnEntries": {
+        "desert": 1,
+        "ocean": 1,
+        "cold_ocean": 1,
+        "plains": 1
+      },
+      "auraLayout": [
+        {
+          "scale": 1,
+          "top": 184,
+          "mapBottom": 166
+        },
+        {
+          "scale": 2,
+          "top": 101,
+          "mapBottom": 83
+        },
+        {
+          "scale": 3,
+          "top": 74,
+          "mapBottom": 55
+        },
+        {
+          "scale": 4,
+          "top": 60,
+          "mapBottom": 41
+        },
+        {
+          "scale": 5,
+          "top": 52,
+          "mapBottom": 33
+        },
+        {
+          "scale": 6,
+          "top": 46,
+          "mapBottom": 27
+        },
+        {
+          "scale": 1,
+          "top": 184,
+          "mapBottom": 166
+        }
+      ],
+      "menuLoopWrapped": null,
+      "musicRestored": null,
+      "introBackdrop": true,
+      "windowIconSizes": [
+        16,
+        32,
+        48,
+        128,
+        256
+      ],
+      "portraitTiltMatrixRange": 0.118810584,
+      "portraitFrames": 240,
+      "portraitDelta": 0.0,
+      "phone": {
+        "empty": true,
+        "baseline": true,
+        "cancel": true,
+        "home": true,
+        "wheel": true,
+        "swipe": true
+      },
+      "party": {
+        "kind": "party_test",
+        "utc": "2026-12-31T11:06:00.501335600Z",
+        "added": 2000,
+        "guest": true,
+        "total": 100,
+        "next": true
+      },
+      "respawnHeight": 221,
+      "villages": 25,
+      "sites": {
+        "PICKUP": 21,
+        "CLINIC": 19,
+        "GYM": 17,
+        "AGENCY": 20,
+        "BARBER": 16
+      },
+      "keyboardChords": 190,
+      "playerBones": [
+        "net.minecraft.client.model.geom.ModelPart",
+        "net.minecraft.client.model.geom.ModelPart",
+        "net.minecraft.client.model.geom.ModelPart"
+      ],
+      "boryaShared": true,
+      "auraMeshVertices": 3600,
+      "guideCount": 0,
+      "locale": "en_us",
+      "genes": "SUB3",
+      "tone": 2,
+      "hair": 3,
+      "trialDistance": 418,
+      "heavyCoreDrop": true,
+      "crafterPlanks": 4,
+      "directMenu": true,
+      "status": "PASS",
+      "joined": true,
+      "exitCode": 0,
+      "biomes": {
+        "minecraft:ice_caves": "(BlockPos{x=48, y=0, z=0}",
+        "minecraft:dappled_forest": "(BlockPos{x=1152, y=48, z=-1104}",
+        "minecraft:pale_garden": "(BlockPos{x=1296, y=64, z=-1152}",
+        "minecraft:sulfur_caves": "(BlockPos{x=-1392, y=0, z=672}"
+      },
+      "logSHA256": "aae8912b21981d19428ebac745b1f564a006d2fa1301439355c503fc56937ff9",
+      "errors": 10
     }
   },
   "chunksWithIdentifier": {
-    "minecraft:ice_caves": 673,
-    "minecraft:icicle": 137,
+    "minecraft:ice_caves": 654,
+    "minecraft:icicle": 132,
     "minecraft:brittle_ice": 56,
     "minecraft:dappled_forest": 114,
     "minecraft:poplar_log": 42

@@ -2,7 +2,7 @@
 
 Самостоятельная сборка для Minecraft Java 1.20.1 на Forge 47.4.29 и Java 17. В библиотеке LANMinecraft её можно найти в разделе «Приключения и кампании». Начните новый мир. Не открывайте сохранения Better Vanilla 26.3 в старой версии игры.
 
-В основе [Better Vanilla](https://github.com/MarkZamore/Better-Vanilla/tree/c6b553d24a9caa1bba59184a3316c9d64f0bcd8b). В состав входят 156 корневых JAR, наборы Fresh Animations, исправления Veil и три шейдерпака. Forge загрузил 198 компонентов сборки без учёта игры, Forge и e4steam.
+В основе [Better Vanilla](https://github.com/MarkZamore/Better-Vanilla/tree/c6b553d24a9caa1bba59184a3316c9d64f0bcd8b). В состав входят 162 корневых JAR, наборы Fresh Animations, исправления Veil и три шейдерпака. Forge загрузил 204 компонента сборки без учёта игры, Forge и e4steam.
 
 ## Камера и спутник
 
@@ -34,7 +34,7 @@ Ten Rings показывает сцену владельцу и зрителям
 
 ## Управление
 
-Для первого запуска и кнопки применения пресета в лаунчере используется один [список из 119 назначений](launcher/controls-preset.txt). Уже настроенные клавиши можно обновить этой кнопкой.
+Для первого запуска и кнопки применения пресета в лаунчере используется один [список из 140 строк](launcher/controls-preset.txt). Уже настроенные клавиши можно обновить этой кнопкой.
 
 | Действие | Клавиши |
 | --- | --- |
@@ -46,6 +46,12 @@ Ten Rings показывает сцену владельцу и зрителям
 | Беспроводной терминал AE2 | Alt+A |
 | Режим Mekanism и режимы брони | Ctrl+N, Ctrl+1…4 |
 | Меню навыков и атаки The Shooting Star | Shift+H, Shift+1…5 |
+| SA Series, Halley, Luna, SA‑03, Proxima, Stellar Convergence, Gravitia | Shift+7, 8, 9, 0, минус, равно (удерживайте Shift) |
+| Ronova, применение, колесо и выбор цели | Shift+C, Shift+X, Shift+V |
+| SS-21 Quasar и Quasar Jets | Shift+запятая, Shift+точка |
+| TON 618 и Last Light | Alt+[ и Alt+] |
+| Catastrophe, Helios, Singularity, Andromeda, Eclipse | Ctrl и одна из клавиш ; ' / или Ё |
+| Catastrophe, Big Crunch, World Devourer, Extinction, Orbital Throw | Alt и одна из клавиш ; ' / или Ё |
 | Десять колец и колесо God Wand | Alt+T, Alt+Y |
 | Limb by Limb и захват | Alt+X, Alt+C |
 | Skin Deep и маскировка | Alt+V, Alt+B |
@@ -75,6 +81,8 @@ python -B "$PACK/tools/notices.py" "$WORK/source" "$WORK/notices"
 ```
 
 При смене модов перепроверьте конфликты и обновите список загруженных компонентов по native-mods.tsv. Версию адаптера нужно сверить до запуска. Для повторной сборки слоя совместимости выполните tools/compat/build.py с каталогом для промежуточных классов.
+
+TON 618 Addition 1.1.3 добавляет Last Light. Для Quasar Jets установлен SS-21 Quasar 1.10.0. Автор предупреждает, что в Minecraft 1.20.1 во время катсцены иногда пропадает обратный отсчёт. Условия открытия способностей в дереве The Shooting Star сохраняются.
 
 ## Приёмка
 

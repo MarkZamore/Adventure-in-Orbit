@@ -75,7 +75,10 @@ with zipfile.ZipFile(next((game/'mods').glob('MCB-*.jar'))) as modern, \
         if kind=='recipes':check(lhs==rhs,path)
 reports={}
 visual={'status':'NOT RUN'}
-for label in ['readyru','readyen']:
+labels=['readyru','readyen']
+if (fixture/'evidence/atomic').is_dir():
+    labels.append('atomic')
+for label in labels:
     evidence=fixture/'evidence'/label
     log=(evidence/'latest.log').read_text(encoding='utf8',errors='replace')
     rows=[json.loads(line) for line in (evidence/'observations.jsonl').read_text().splitlines()]
@@ -114,7 +117,7 @@ for label in ['readyru','readyen']:
         check(log.count('Opening intro screen')==log.count('Shooting Star warmup before intro')==1,'intro repeated')
         check(log.find('Toast drawing resumed')>order[4],'early toast')
         check('Veil deferred rendering unavailable with Embeddium' in log,'Veil startup notification')
-        check('Warmed 31 spell shaders' in (evidence/'rimulib.log').read_text(encoding='utf8'),'TSS shaders')
+        check('Warmed 42 spell shaders' in (evidence/'rimulib.log').read_text(encoding='utf8'),'TSS shaders')
         if (evidence/'capture.flag').exists():
             from PIL import Image
             snapshots=[r for r in rows if r['kind']=='menu_frame']
@@ -131,7 +134,7 @@ for label in ['readyru','readyen']:
                     backgrounds.add(hashlib.sha256(region.tobytes()).hexdigest())
             check(len(backgrounds)>=5,'static menu')
             visual=dict(samples={k:names.count(k) for k in sequence},distinctMenuBackgrounds=len(backgrounds),
-                        start=titles[0]['utc'],end=titles[-1]['utc'],warmupShaders=31)
+                        start=titles[0]['utc'],end=titles[-1]['utc'],warmupShaders=42)
         check('Menu loop uploads=20' in log and 'Menu loop wrapped after' in log,'menu animation')
         check(0<=log.find('Music fade started')<log.find('Resumed vanilla music')<log.find('Music level restored; gain=1.0'),'menu fade')
         mixer=re.search(r'Music mixer restored volume=([0-9.]+)',log)
@@ -198,6 +201,10 @@ for label in ['readyru','readyen']:
     check(any(r['kind']=='crafter_output' and r['success']>0 for r in rows), "crafting")
     check(any(row['kind']=='manualbooks' and row['count']==0 for row in rows),'guide')
     check('GrotesqueMessageProcedure hooks=5' in log and 'CompanionRenderer hooks=2' in log,'mod hooks')
+    check('[Orbit] Keepalive interval 15s, reply deadline 45s' in log, 'keepalive')
+    check('[Orbit] Spell composite hook installed' in log, 'RimuLib PostFx')
+    check(all('[Orbit] Wand composite hook net/godwand/client/'+n in log
+              for n in ('GodWandPostFxManager','AtomicPostFx','DominionPostFx')), 'God Wand PostFx')
     check('[Orbit] Login terrain ready=true' in log,'initial terrain')
     check(all('First-person Aura '+part+' skipped' in log for part in ('head','headwear')),'first person')
     check(any(r['kind']=='paper_bag' and r['equipped']==1 for r in rows),'headwear')
@@ -208,7 +215,7 @@ for label in ['readyru','readyen']:
     check(skeleton==['minecraft:textures/entity/skeleton/skeleton.png']*2,skeleton)
     check(any(r['kind']=='skeleton_damage' and r['success']==1 for r in rows),'skeleton')
     spacing=next(r for r in rows if r['kind']=='hud_spacing')
-    check('[Orbit] PatPat on hidden label' in log and any(r['kind']=='patpat' and r['animation'] for r in rows),'PatPat')
+    check('[Orbit] PatPat sprite' in log and any(r['kind']=='patpat' and r['animation'] for r in rows),'PatPat')
     check('Ten Rings effect stopped' not in log,'Ten Rings')
     check(any(r['kind']=='film_priority' and r['local'] for r in rows),'local cast priority')
     check(any(r['kind']=='viewer_exit' and r['worldEffectKept'] and r['hudRestored'] for r in rows),'guest exit')
@@ -221,21 +228,44 @@ for label in ['readyru','readyen']:
     spells=[r for r in rows if r['kind']=='spell_camera']
     check('Spell camera priority installed' in log,'camera priority')
     check(len(spells)==6 and all(r['shared'] for r in spells),spells)
+    # AtomicCinematic.active() requires Minecraft.m_91302_(). The unfocused
+    # case must release the camera after RimuLib. Require a focused run as well.
+    focus={r['focused'] for r in spells if r['ms']>=14500}
+    check(len(focus)==1, 'window focus changed during Atomic')
+    foreground=focus.pop()
+    simulated=any(r['kind']=='atomic_focus_input' and r['simulated'] for r in rows)
+    check(simulated==(label=='atomic') and (not simulated or foreground), 'Atomic focus fixture')
     for mode,times in [('rimu',(11900,13300)),('atomic',(16400,17900))]:
         samples=[r for r in spells if r['ms'] in times]
-        check(len(samples)==2 and all(r[mode] and r['busy'] for r in samples),samples)
+        if mode=='atomic' and not foreground:
+            check(len(samples)==2 and all(not r['atomic'] and not r['busy'] for r in spells if r['ms']>=14500),spells)
+        else:
+            check(len(samples)==2 and all(r[mode] and r['busy'] for r in samples),samples)
         check(len({sha(evidence/('spell-'+str(ms)+'.png')) for ms in times})==2,mode)
     rail=[tuple(map(float,r['eye'].strip('()').split(','))) for r in spells if r['ms'] in (11900,13300)]
     check(all(abs(pos[1]-224)<0.01 for pos in rail) and rail[0]!=rail[1],rail)
+    check('[SS21] Joined tss:stellar_remote' in log and "Quasar Jets joined TON 618's menu" in log,
+          'SS-21 and Quasar Jets registration')
+    check('[Orbit] TON 618 Addition HUD adapted to RimuLib 1.4.6' in log and
+          "Couldn't draw RimuLib's menu" not in log and 'NoSuchMethodError' not in log, 'TON 618 HUD')
+    check('[Orbit] Spell composite before HUD' in log, 'missing spell composite')
     queued=re.search(r'\[Orbit\] Aura edit waiting for scene (\d+)',log)
     check(queued,'missing Aura Farm request during film')
     serial=queued[1]
     resumed=log.find('[Orbit] Aura edit after scene '+serial,queued.end())
     track=re.search(r'\[aura\] edit track [^\n]+ #'+serial+r'\b',log)
-    check(track and queued.start()<log.rfind('[Forge Runtime QA] spell_camera')<resumed<track.start(),
-          'Aura Farm soundtrack must begin after both films')
+    marks=[m.start() for m in re.finditer(r'\[Forge Runtime QA\] spell_camera',log)]
+    check(len(marks)==6 and track and queued.start()<marks[3]<resumed<track.start(), 'Aura before RimuLib exit')
+    if foreground:
+        check(marks[-1]<resumed,'Aura before Atomic exit')
+    else:
+        check(track.start()<marks[4], 'Aura did not resume after unfocused Atomic declined the camera')
     check('RimuLib shared films by default' in log,'shared film hook')
     check({'skeletonsfeardogs','creepersfearcats'}<={m['id'] for m in read(root/'library/loaded-mods.json')['mods']},'animal mods')
+    expected={'shooting_star_ss21':'1.10.0+forge','galaxia':'2.3.2','ronova':'1.13.1','tss':'1.7.0','shooting_star_addition':'2.0.3',
+              'ton618':'1.1.1','ton618_addition':'1.1.3','rimulib':'1.4.6'}
+    loaded={m['id']:m['version'] for m in read(root/'library/loaded-mods.json')['mods']}
+    check(expected.items()<=loaded.items(), {k:loaded.get(k) for k in expected})
     check(spacing['bottom']>0 and spacing['top']>=spacing['bottom']+6,spacing)
     check('HUD spacing com/aurafarm/mod/client/HudLayout$Frame' in log,'HUD')
     phrase='Пойдём в другое место / §4УБИРАЙСЯ.' if label=='readyru' else 'Lets go somewhere else / §4GET OUT.'
@@ -253,12 +283,13 @@ for label in ['readyru','readyen']:
     reports[label]=dict(steamInitialized='Steam Networking Messages initialized' in log,registeredItems=len(native_items),registeredRecipes=len(results),survivalRecipes=sorted(authored),
                         warmupBeforeIntro='Shooting Star warmup before intro' in log,
                         initialTerrainReady=True,firstPersonHeadGuard=True,skeletonTexture=skeleton[0],
-                        castFrames=castHashes,spellSamples=spells,auraEditAfterScene=int(serial),editCommand=any(r["kind"]=="edit_command" for r in rows),patFrames=[sha(evidence/f'pat-{ms}.png') for ms in (190,420,750)],
+                        castFrames=castHashes,spellSamples=spells,atomicCameraFocused=foreground,simulatedFocus=simulated,auraEditAfterScene=int(serial),editCommand=any(r["kind"]=="edit_command" for r in rows),patFrames=[sha(evidence/f'pat-{ms}.png') for ms in (190,420,750,1250)],
                         rightHudGap=spacing['top']-spacing['bottom'],cameraFrames=[sha(evidence/r['file']) for r in shots],
                         backportTypes=types,backportItems=items,mounts=rides,spawnEntries=weights,auraLayout=hud,
                         menuLoopWrapped=("Menu loop wrapped after" in log if "Opening intro screen" in log else None),musicRestored=("Music level restored; gain=1.0" in log if "Opening intro screen" in log else None),introBackdrop=True,windowIconSizes=[16,32,48,128,256],portraitTiltMatrixRange=max(tilt)-min(tilt),portraitFrames=len(positions),portraitDelta=max(positions)-min(positions),
                         phone=controls,party=party,respawnHeight=221,villages=len(villages),sites=sites,keyboardChords=len(assigned),playerBones=bones,boryaShared=True,auraMeshVertices=int(mesh[1]),guideCount=0,locale='ru_ru' if label=='readyru' else 'en_us',genes='SUB3',tone=2,hair=3,trialDistance=reward['distance'],heavyCoreDrop=True,crafterPlanks=4,directMenu=True,status='PASS',joined=True,exitCode=0,biomes=probes,
                         logSHA256=sha(evidence/'latest.log'),errors=sum('/ERROR]' in line for line in log.splitlines()))
+check(any(r['atomicCameraFocused'] for r in reports.values()), 'Atomic requires one focused run')
 check(read(fixture/'evidence/readyen/launch-evidence.json')['world']=='OrbitQaReady','world')
 check((world/'level.dat').is_file() and list((world/'playerdata').glob('*.dat')),'player')
 check(b'minecraft:ice_caves' in gzip.decompress((world/'level.dat').read_bytes()),'climate')

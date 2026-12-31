@@ -17,3 +17,7 @@ Modern Content Backport 3.2.2 и Vanilla Backport 1.2.2 предоставлен
 Проигрыватель [Cinematic Intro 1.0.1](https://www.curseforge.com/minecraft/mc-mods/cinematic-intro/files/9494631) сохраняет код lovashik0 и лицензию автора. Видео и звук заменены ресурсами Reimagined Intro из Better Vanilla (CC0, уведомление внутри архива). Контрольные суммы обоих входных файлов закреплены в tools/intro/video.py. Для сборки использован FFmpeg 9.0.2 из imageio-ffmpeg. Дистрибутивный хеш хранится в tools/distribution-lock.json.
 
 [Боря World 2.1.1](https://borya.world/download) от Team Desiignerskii поставляется без изменений по отдельному разрешению, подтверждённому владельцем сборки. Владелец подтвердил разрешение для 2.1.1. SHA-256 [архива Forge 1.20.1](https://borya.world/api/download/java/java-1.20.1-forge) равен df0abc4f4ae76e68ec5d01f309f36b33a60f46711ffa14f47b166b9e6b0496bd. Хеш JAR совпадает с SHA256SUMS.txt внутри архива. Лицензия вложена в JAR.
+
+Владелец подтвердил разрешение на публикацию пяти дополнительных файлов CurseForge в GitHub Releases сборки. Catastrophe: Ultimates 9532302, Ronova 9635846, The Shooting Star Addition: SA Series 10706472, TON 618 9769964 и TON 618 Addition 9799304 поставляются без изменения JAR. Для дополнений указаны условия из mods.toml конкретного файла. The Shooting Star 10625351 и RimuLib 1.4.6 сохранены.
+
+Для SS-21 Quasar 1.10.0 Forge от Aether21 (CurseForge 10704322) владелец отдельно подтвердил разрешение на публикацию оригинального JAR в GitHub Releases сборки.
