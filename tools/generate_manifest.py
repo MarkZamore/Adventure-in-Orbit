@@ -131,7 +131,7 @@ def main() -> None:
             "generatedAtUtc": subprocess.check_output(
                 ["git", "-C", str(SOURCE), "show", "-s", "--format=%cI", revision], text=True).strip(),
             "minecraftVersion": runtime["minecraftVersion"], "loader": runtime["loader"],
-            "modCount": sum(mod["isLoadedMod"] for mod in card["mods"]),
+            "modCount": sum(mod["isLoadedMod"] for mod in card["mods"] + card.get("technicalMods", [])),
             "files": [{"path": path, **pin} for path, pin in files.items()],
             "assets": build_assets(pack, assets, files), "library": library,
         }
