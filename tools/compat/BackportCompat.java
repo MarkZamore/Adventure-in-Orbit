@@ -80,7 +80,7 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
         System.out.println("[Orbit] Appearance preset applied to "+node.name);
         return out.toByteArray();
     }
-    private static boolean catastrophe, previewMarker, limbFrames, directMenu, veilNotice, libIPN, steve, aeroLayers, nativeSet;
+    private static boolean siren, catastrophe, previewMarker, limbFrames, directMenu, veilNotice, libIPN, steve, aeroLayers, nativeSet;
     private static void pose(InsnList list,String action){
         String owner="com/mojang/blaze3d/vertex/PoseStack";
         list.add(new VarInsnNode(ALOAD,1));
@@ -148,6 +148,7 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
         libIPN=pinned("libIPN-forge-1.20-4.0.2.jar","cb96fa15eddc74c243677f7f5b6e3ecaa87bb33f4854ae0353646f304058add6");
         steve=pinned("grotesque_steve-1.4.2-forge-1.20.1.jar","7edde5b1506a69a725412769525ba16122b1dd4c38e35f3edc5c015eef3a6f63");
         silentPrompt=pinned("videointro-forge-1.20.1-1.0.1-orbit.jar","e4b6f2012c670bc1b32bce93fdb6c77dc8f44bbbe323ae48eb1cebb3eb32df15");
+        siren=pinned("siren_head-1.20.1-2.1.6 (1).jar","1c029fa20827a3e304bc6c2829f11ede21990ca7ce8fc198bc3b7c7394bda83c");
         catastrophe=pinned("Catastrophe-Mod-1.20.1-Forge-2.3.2.jar","15a07f3ccba195b0fcbf69b41c943a5cd7e1328826f124200aa6093a00e48dca");
         previewMarker=pinned("ronova-forge-1.13.1-mc1.20.1.jar","d614af6b9414f822475a73cf1b44e1321f4b9b612c55e442de4d8f4d0f58bc60");
         limbFrames=pinned("limbbylimb-0.4.2-1.20.1-neoforge.jar","f1887967aec98f3350067b436f121ab54023e73eb46e6c328078fea16bce7ed0");
@@ -484,6 +485,50 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
     }
     public byte[] transform(ClassLoader loader,String name,Class<?> type,ProtectionDomain domain,byte[] data) {
         if(name==null)return null;
+        // 2.1.6 only looks within +/-35 x/z and +/-6 y. The stock exclusion
+        // radius rejects every candidate. Keep custom radii and ritual spawns.
+        if(siren && (name.equals("net/sph/sirenhead/config/ServerConfig") ||
+                     name.equals("net/sph/sirenhead/util/Utils"))){
+            ClassNode node=new ClassNode();
+            new ClassReader(data).accept(node,0);
+            boolean edited=false, legacy=false;
+            for(MethodNode m:node.methods)for(var op:m.instructions.toArray()){
+                if(m.name.equals("<clinit>") && op instanceof LdcInsnNode key &&
+                        "spawn_distance".equals(key.cst) && op.getNext() instanceof IntInsnNode value &&
+                        value.getOpcode()==SIPUSH && value.operand==128){
+                    value.operand=24;
+                    edited=true;
+                }
+                if(m.name.equals("trySpawnMob") && op instanceof FieldInsnNode field &&
+                        field.getOpcode()==GETSTATIC && field.name.equals("SPAWN_DISTANCE")){
+                    var conversion=op.getNext().getNext().getNext().getNext();
+                    if(conversion.getOpcode()!=I2D)return null;
+                    m.instructions.insertBefore(conversion,new MethodInsnNode(INVOKESTATIC,name,
+                            "orbit$spawnDistance","(I)I",false));
+                    edited=legacy=true;
+                }
+            }
+            if(!edited)return null;
+            if(legacy){
+                // Existing saves already have 128 in serverconfig. Never rewrite them.
+                MethodNode helper=new MethodNode(ACC_PRIVATE|ACC_STATIC|ACC_SYNTHETIC,
+                        "orbit$spawnDistance","(I)I",null,null);
+                Label keep=new Label();
+                helper.visitVarInsn(ILOAD,0);
+                helper.visitIntInsn(SIPUSH,128);
+                helper.visitJumpInsn(IF_ICMPNE,keep);
+                helper.visitIntInsn(BIPUSH,24);
+                helper.visitInsn(IRETURN);
+                helper.visitLabel(keep);
+                helper.visitFrame(F_SAME,0,null,0,null);
+                helper.visitVarInsn(ILOAD,0);
+                helper.visitInsn(IRETURN);
+                node.methods.add(helper);
+            }
+            ClassWriter writer=new ClassWriter(ClassWriter.COMPUTE_MAXS);
+            node.accept(writer);
+            return writer.toByteArray();
+        }
         // Catastrophe builds its own two PlayerRenderers outside Forge's skin map.
         // Aura replaces the vanilla head on those too, but its AddLayers event
         // only installs the replacement on the standard wide and slim renderers.

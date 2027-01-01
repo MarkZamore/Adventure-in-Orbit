@@ -5,7 +5,7 @@
     "type": "forge",
     "version": "47.4.29"
   },
-  "upstreamLockSha256": "6642ef528fb5862cf548a89cc7c49f5832a9c5021818be758b634e0dc72deb19",
+  "upstreamLockSha256": "2326c67acb28921330a7fcc7595b3f8571858af9dc5a15ae1bb6eb1f948376f2",
   "runtimeSources": {
     "artifacts/rimulib-forge-mc1201-62638cb0.jar": "022ee8eb6225c59ad484e3d2387073034fd3dc455204769800c3e55e64414295"
   },
@@ -159,6 +159,7 @@
     "mods/ton618-1.1.1-forge.jar": "51ef8ebb9ffd0817475787888fcb172127234752ccc85f2c239b8b8787110c8a",
     "mods/travelersbackpack-forge-1.20.1-9.1.61.jar": "7b06c822b39ca0f7ef2a202d6df52a86dcd4c7b41a9400dcfe9aa767c4a99c37",
     "mods/unbound-forge-1.20.1-0.19.0.jar": "e7aa445a34584d20677cbd3c975955a1f9b1363e61837730605614bdb558104a",
+    "mods/upgrader-forge-1.2.1+1.20.1.jar": "b145adbf1f47e9d63746eb0f47c503e23acf6a4e627d306b2209c3a657e67a75",
     "mods/VanillaBackport-forge-1.20.1-1.2.2.jar": "d009a371a86a2d0cd48a64739035213ab24e35ad67e0fa0b7b46550b930bffb5",
     "mods/variantsandventures-forge-1.0.31+mc1.20.1.jar": "7e0642de5c5d0d9d0e47571be793b114bc300f115ed7cea3255df2bdd1cb0695",
     "mods/Veil-forge-1.20.1-1.0.0.296-slim.jar": "296c693c659a81b9baa0c778d29a5ab89c56bbb46b5245a3bc2213bd0485f492",
@@ -1570,7 +1571,7 @@
       "id": "transition",
       "name": "TRansition",
       "version": "1.0.29",
-      "source": "mods/entityculling-forge-1.12.3-mc1.20.1.jar",
+      "source": "mods/notenoughanimations-forge-1.12.8-mc1.20.1.jar",
       "nativeSourceFile": "TRansition-1.0.29-1.20.1-forge-SNAPSHOT.jar",
       "nativeNestedPaths": [
         "META-INF/jars/TRansition-1.0.29-1.20.1-forge-SNAPSHOT.jar"
@@ -1587,7 +1588,7 @@
       "id": "trender",
       "name": "TRender",
       "version": "1.0.18",
-      "source": "mods/entityculling-forge-1.12.3-mc1.20.1.jar",
+      "source": "mods/notenoughanimations-forge-1.12.8-mc1.20.1.jar",
       "nativeSourceFile": "TRender-1.0.18-1.20.1-forge-SNAPSHOT.jar",
       "nativeNestedPaths": [
         "META-INF/jars/TRender-1.0.18-1.20.1-forge-SNAPSHOT.jar"
@@ -1616,6 +1617,13 @@
       "nativeNestedPaths": [
         "META-INF/jarjar/unbound_pack.jar"
       ]
+    },
+    {
+      "id": "upgrader",
+      "name": "Upgrader",
+      "version": "1.2.1",
+      "source": "mods/upgrader-forge-1.2.1+1.20.1.jar",
+      "nativeSourceFile": "upgrader-forge-1.2.1+1.20.1.jar"
     },
     {
       "id": "vanillabackport",
@@ -1698,7 +1706,7 @@
       "id": "xaerolib",
       "name": "XaeroLib",
       "version": "1.7.3",
-      "source": "mods/xaeroworldmap-forge-1.20.1-1.47.0.jar",
+      "source": "mods/xaerominimap-forge-1.20.1-26.6.0.jar",
       "nativeSourceFile": "xaerolib-forge-1.20.1-1.7.3.jar",
       "nativeNestedPaths": [
         "META-INF/jarjar/xaerolib-forge-1.20.1-1.7.3.jar"

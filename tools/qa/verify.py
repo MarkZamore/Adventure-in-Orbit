@@ -234,6 +234,7 @@ for label in labels:
     check((evidence/'native-mods.tsv').read_bytes()==(fixture/'evidence/readyru/native-mods.tsv').read_bytes(),'actual mods changed')
     native_items=set((evidence/'items.txt').read_text().splitlines())
     results=dict(line.split(' ',1) for line in (evidence/'recipes.txt').read_text().splitlines())
+    check(results.get('upgrader:upgrader')=='upgrader:upgrader','Upgrader recipe')
     authored=read(root/'tools/intro/survival.json')
     for item,(_,ingredients) in authored.items():
         check(item in native_items and set(ingredients.values())<=native_items,item)
@@ -352,7 +353,7 @@ for label in labels:
         check(track.start()<marks[4], 'Aura did not resume after unfocused Atomic declined the camera')
     check('RimuLib shared films by default' in log,'shared film hook')
     check({'skeletonsfeardogs','creepersfearcats'}<={m['id'] for m in read(root/'library/loaded-mods.json')['mods']},'animal mods')
-    expected={'shooting_star_ss21':'1.10.0+forge','galaxia':'2.3.2','ronova':'1.13.1','tss':'1.7.0','shooting_star_addition':'2.0.3',
+    expected={'upgrader':'1.2.1','siren_head':'2.1.6','shooting_star_ss21':'1.10.0+forge','galaxia':'2.3.2','ronova':'1.13.1','tss':'1.7.0','shooting_star_addition':'2.0.3',
               'ton618':'1.1.1','ton618_addition':'1.1.3','rimulib':'1.4.6'}
     loaded={m['id']:m['version'] for m in read(root/'library/loaded-mods.json')['mods']}
     check(expected.items()<=loaded.items(), {k:loaded.get(k) for k in expected})
@@ -382,6 +383,7 @@ for label in labels:
                         logSHA256=sha(evidence/'latest.log'),errors=sum('/ERROR]' in line for line in log.splitlines()))
 check(any(r['atomicCameraFocused'] for r in reports.values()), 'Atomic requires one focused run')
 check(read(fixture/'evidence/readyen/launch-evidence.json')['world']=='OrbitQaReady','world')
+check(re.search(r'(?m)^\s*spawn_distance\s*=\s*24\s*$',(world/'serverconfig/siren_head-server.toml').read_text('utf8')), 'Siren Head default')
 check((world/'level.dat').is_file() and list((world/'playerdata').glob('*.dat')),'player')
 check(b'minecraft:ice_caves' in gzip.decompress((world/'level.dat').read_bytes()),'climate')
 palette=[b'minecraft:ice_caves',b'minecraft:icicle',b'minecraft:brittle_ice',b'minecraft:dappled_forest',b'minecraft:poplar_log']
@@ -407,4 +409,22 @@ if (fixture/'evidence/after').exists():
     result['gear']=gear_probe(fixture/'evidence/after')
 if (fixture/'evidence/group').is_dir():
     result['catastropheParty']=party_probe(fixture/'evidence/group')
+for label in ('siren','legacy'):
+    folder=fixture/'evidence'/label
+    if not folder.exists(): continue
+    events=[json.loads(line) for line in (folder/'observations.jsonl').read_text().splitlines()]
+    check(read(folder/'exit.json')['exitCode']==0 and not any(e['kind']=='problem' for e in events),label)
+    check(any(e.get('screen')=='net.execheinz.upgrader.client.UpgraderScreen' for e in events),'Upgrader menu')
+    first=next(i for i,e in enumerate(events) if e['kind']=='spawn')
+    before=[e for e in events[:first] if e['kind']=='timer']
+    check(before[-1]['target'] and before[-1]['attempts']>0,'Siren Head attempts')
+    sample=dict(upgraderMenu=sha(folder/'upgrader.png'),firstObservedDistance=events[first]['range'],
+                attemptsThroughFirstObservation=before[-1]['attempts'],timerAccelerated=True,underground=True)
+    if label=='siren':
+        check(before[-1]['distance']==24,'comparison')
+        sample['rejectedAt128']=max(e['attempts'] for e in before if e['distance']==128)
+        check(sample['rejectedAt128']>=40,'stock distance')
+    else:
+        check(before[-1]['distance']==128 and any(e['kind']=='legacy' and e['old']==24 and e['custom']==33 for e in events),'old world')
+    result[label]=sample
 print(json.dumps(result,indent=2))

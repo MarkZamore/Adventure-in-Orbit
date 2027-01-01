@@ -16,8 +16,8 @@
   },
   {
     "path": "config/lanminecraft/orbit-compat.jar",
-    "sizeBytes": 59274,
-    "sha256": "26d7b3056770d82bed6773047f0e9fb01fdc292f16b34d8d596ff19b8cbfc44f"
+    "sizeBytes": 60701,
+    "sha256": "747cc0857bab688130ded6467760d582baaca0b16f6eb8bbe2cafd840e1cf349"
   },
   {
     "path": "config/log4j2.xml",
@@ -823,6 +823,11 @@
     "path": "mods/unbound-forge-1.20.1-0.19.0.jar",
     "sizeBytes": 42894776,
     "sha256": "e7aa445a34584d20677cbd3c975955a1f9b1363e61837730605614bdb558104a"
+  },
+  {
+    "path": "mods/upgrader-forge-1.2.1+1.20.1.jar",
+    "sizeBytes": 279141,
+    "sha256": "b145adbf1f47e9d63746eb0f47c503e23acf6a4e627d306b2209c3a657e67a75"
   },
   {
     "path": "mods/variantsandventures-forge-1.0.31+mc1.20.1.jar",

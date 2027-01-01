@@ -3297,5 +3297,24 @@
     "upstreamSha256": "4d95c863c4ee289d9154ee20d87e1180de2a15a9e5e7cee12cd12effac790f78",
     "sizeBytes": 5326856,
     "upstreamSizeBytes": 5326856
+  },
+  {
+    "origin": "curseforge",
+    "project": "cf-1630840",
+    "slug": "upgrader-items",
+    "version": "1.2.1",
+    "versionId": "8991574",
+    "release": "release",
+    "license": "All Rights Reserved",
+    "author": "EXEcheINZ",
+    "source": "https://www.curseforge.com/minecraft/mc-mods/upgrader-items",
+    "url": "https://mediafilez.forgecdn.net/files/8991/574/upgrader-forge-1.2.1%2B1.20.1.jar",
+    "required": [],
+    "requiredCurseForgeIds": [],
+    "path": "mods/upgrader-forge-1.2.1+1.20.1.jar",
+    "sha256": "b145adbf1f47e9d63746eb0f47c503e23acf6a4e627d306b2209c3a657e67a75",
+    "upstreamSha256": "b145adbf1f47e9d63746eb0f47c503e23acf6a4e627d306b2209c3a657e67a75",
+    "sizeBytes": 279141,
+    "upstreamSizeBytes": 279141
   }
 ]

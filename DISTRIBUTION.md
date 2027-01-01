@@ -21,3 +21,5 @@ Modern Content Backport 3.2.2 и Vanilla Backport 1.2.2 предоставлен
 Владелец подтвердил разрешение на публикацию пяти дополнительных файлов CurseForge в GitHub Releases сборки. Catastrophe: Ultimates 9532302, Ronova 9635846, The Shooting Star Addition: SA Series 10706472, TON 618 9769964 и TON 618 Addition 9799304 поставляются без изменения JAR. Для дополнений указаны условия из mods.toml конкретного файла. The Shooting Star 10625351 и RimuLib 1.4.6 сохранены.
 
 Для SS-21 Quasar 1.10.0 Forge от Aether21 (CurseForge 10704322) владелец отдельно подтвердил разрешение на публикацию оригинального JAR в GitHub Releases сборки.
+
+Владелец сборки подтвердил разрешение на размещение оригинального Upgrader Items 1.2.1 для Forge от EXEcheINZ (CurseForge 8991574) в GitHub Releases сборки.
