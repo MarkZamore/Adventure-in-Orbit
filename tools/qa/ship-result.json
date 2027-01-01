@@ -1,0 +1,49 @@
+{
+  "status": "PASS",
+  "scenario": "Run-Animals.ps1 -Pilot",
+  "loader": "Forge 47.4.29",
+  "clients": 1,
+  "remoteGuests": 0,
+  "compatSHA256": "e24821a37be918d454627c9eb383b742718ceee528adbb2d510244a31c0b5b66",
+  "start": {
+    "kind": "shipinfo",
+    "utc": "2027-01-01T16:08:18.489323900Z",
+    "x": 0.5,
+    "id": 78,
+    "z": 1.5,
+    "dimension": "minecraft:dimension:minecraft:overworld",
+    "y": 225.5
+  },
+  "end": {
+    "kind": "shipinfo",
+    "utc": "2027-01-01T16:08:28.578450300Z",
+    "x": 0.5061735872237223,
+    "id": 78,
+    "z": -4.598672949178869,
+    "dimension": "minecraft:dimension:minecraft:the_nether",
+    "y": 66.65787910244696
+  },
+  "reboarded": true,
+  "shipyardChunksWithMarkers": {
+    "overworld": {
+      "planks": 0,
+      "helm": 0,
+      "helmEntity": 0
+    },
+    "nether": {
+      "planks": 4,
+      "helm": 1,
+      "helmEntity": 1
+    }
+  },
+  "frame": "ship-nether.png",
+  "frameSHA256": "fc111876b9bd28fc42addf38ebda30cf9aba4a7b5e5fb39440491e8dbdee43a3",
+  "latePhysicsFrameWarnings": 21,
+  "exitCode": 0,
+  "untested": [
+    "return flight",
+    "network guests",
+    "cargo",
+    "multiple passengers"
+  ]
+}

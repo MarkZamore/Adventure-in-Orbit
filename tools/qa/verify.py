@@ -160,6 +160,9 @@ with zipfile.ZipFile(next((game/'mods').glob('MCB-*.jar'))) as modern, \
         lhs,rhs=json.loads(modern.read(path)),json.loads(vanilla.read(path))
         if kind=='tags':check(not lhs.get('replace') and not rhs.get('replace'),path)
         if kind=='recipes':check(lhs==rhs,path)
+if sys.argv[2:]==['--files-only']:
+    print(f'PASS: {len(files)} distribution files, installed archives, compatibility agent and controls')
+    sys.exit(0)
 reports={}
 visual={'status':'NOT RUN'}
 labels=['readyru','readyen']
@@ -362,8 +365,8 @@ for label in labels:
     expected={'imm_ptl_core':'3.0.7','immersive_portals':'3.0.7','q_misc_util':'3.0.7','upgrader':'1.2.1','siren_head':'2.1.6','shooting_star_ss21':'1.10.0+forge','galaxia':'2.3.2','ronova':'1.13.1','tss':'1.7.0','shooting_star_addition':'2.0.3',
               'ton618':'1.1.1','ton618_addition':'1.1.3','rimulib':'1.4.6'}
     loaded={m['id']:m['version'] for m in read(root/'library/loaded-mods.json')['mods']}
-    expected.update(valkyrienskies='2.4.11',vs_eureka='1.7.0',create='6.0.8')
-    check({'aeronautics_bundled','aeronautics','simulated','offroad','sable','veil'}.isdisjoint(loaded),'obsolete airship mods')
+    expected.update(valkyrienskies='2.4.11',vs_eureka='1.7.0')
+    check({'create','flywheel','ponder','aeronautics_bundled','aeronautics','simulated','offroad','sable','veil'}.isdisjoint(loaded),'obsolete airship mods')
     check(expected.items()<=loaded.items(), {k:loaded.get(k) for k in expected})
     check(spacing['bottom']>0 and spacing['top']>=spacing['bottom']+6,spacing)
     check('HUD spacing com/aurafarm/mod/client/HudLayout$Frame' in log,'HUD')

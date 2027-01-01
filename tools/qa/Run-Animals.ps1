@@ -1,5 +1,5 @@
 # Run only against the separate ForgeRuntimeQa fixture while launch is active.
-param([Parameter(Mandatory)][string]$Work,[ValidatePattern("^[A-Za-z0-9]+$")][string]$Label="animals")
+param([Parameter(Mandatory)][string]$Work,[ValidatePattern("^[A-Za-z0-9]+$")][string]$Label="animals",[switch]$Pilot)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path -LiteralPath $Work).Path
 $allowed=(Resolve-Path -LiteralPath 'artifacts/agent-runs').Path
@@ -18,6 +18,7 @@ function Invoke-OrbitScenario([string]$code,[string]$commands,[int]$count=39){
  $code
 }
 Wait-FrameOrbit '1_spawn-21' 500
+if(!$Pilot){
 Invoke-OrbitScenario '1_cmdskulls' @"
 gamerule sendCommandFeedback false
 tp OrbitQa 0 220 -1 0 25
@@ -70,6 +71,11 @@ tp OrbitQa 0 220 0 0 9
 item replace entity OrbitQa armor.head with minecraft:skeleton_skull
 summon minecraft:wolf 2 220 0 {PersistenceRequired:1b}
 "@
+}else{
+    New-Item -ItemType File -Path "$e/pilot.flag"|Out-Null
+    '4_clear'|Set-Content "$e/step.txt"
+    Wait-FrameOrbit '4_clear-5'
+}
 Invoke-OrbitScenario '7_cmdportal' @"
 kill @e[type=minecraft:wolf]
 kill @e[type=minecraft:cat]
@@ -81,6 +87,23 @@ fill -4 220 6 4 230 6 air
 setblock 0 220 6 fire
 execute in minecraft:the_nether as @e[type=immersive_portals:nether_portal_new] run data get entity @s Pos
 "@ 28
+if($Pilot){
+    Invoke-OrbitScenario '7_cmdlanding' @"
+execute in minecraft:the_nether run fill -10 65 -15 10 84 24 glass replace lava
+execute in minecraft:the_nether run fill -9 65 -6 9 83 24 glass hollow
+execute in minecraft:the_nether run fill -8 66 -6 8 82 23 air
+execute in minecraft:the_nether run fill -9 65 -6 9 65 24 stone
+execute in minecraft:the_nether run fill -7 66 -7 7 80 -7 glass
+execute in minecraft:the_nether run fill -4 67 -7 4 77 -7 air
+execute in minecraft:the_nether run fill -6 67 -6 6 79 20 air
+execute in minecraft:the_nether run fill -9 65 -15 9 83 -9 glass
+execute in minecraft:the_nether run fill -8 66 -14 8 82 -9 air
+execute in minecraft:the_nether run fill -9 79 -8 9 84 -7 glass
+execute in minecraft:the_nether run fill -9 65 -8 -6 77 -7 glass
+execute in minecraft:the_nether run fill 6 65 -8 9 77 -7 glass
+execute in minecraft:the_nether run fill -8 66 -7 8 77 20 air
+"@ 6
+}
 Invoke-OrbitScenario '8_cmdship' @"
 gamerule sendCommandFeedback true
 execute in minecraft:overworld run tp OrbitQa 4 220 -8 -30 -10

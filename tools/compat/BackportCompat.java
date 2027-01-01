@@ -566,6 +566,132 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
     }
     public byte[] transform(ClassLoader loader,String name,Class<?> type,ProtectionDomain domain,byte[] data) {
         if(name==null)return null;
+        if(vsPortalFrustum && name.equals("org/valkyrienskies/core/impl/shadow/EO$e")){
+            // VS 2.4.11 PacketShipDataCreate. IP can track both ends concurrently.
+            // Unload the old representation before VS adds the same ID in a new dimension.
+            ClassNode node=new ClassNode();
+            new ClassReader(data).accept(node,0);
+            String api="org/valkyrienskies/core/api/ships/";
+            String impl="org/valkyrienskies/core/impl/game/ships/";
+            String client=impl+"ShipObjectClientWorld", incoming=impl+"ShipDataCommon";
+            for(MethodNode m:node.methods)if(m.name.equals("invokeSuspend"))
+            for(var op:m.instructions.toArray())if(op instanceof MethodInsnNode call && call.name.equals("getAllShips")){
+                LabelNode done=new LabelNode();
+                InsnList code=new InsnList();
+                code.add(new InsnNode(DUP));
+                code.add(new MethodInsnNode(INVOKEVIRTUAL,client,"getLoadedShips","()L"+api+"QueryableShipData;",false));
+                code.add(new VarInsnNode(ALOAD,2));
+                code.add(new MethodInsnNode(INVOKEVIRTUAL,incoming,"getId","()J",false));
+                code.add(new MethodInsnNode(INVOKEINTERFACE,api+"QueryableShipData","getById","(J)L"+api+"Ship;",true));
+                code.add(new VarInsnNode(ASTORE,3));
+                code.add(new VarInsnNode(ALOAD,3));
+                code.add(new JumpInsnNode(IFNULL,done));
+                code.add(new VarInsnNode(ALOAD,3));
+                code.add(new MethodInsnNode(INVOKEINTERFACE,api+"Ship","getChunkClaimDimension","()Ljava/lang/String;",true));
+                code.add(new VarInsnNode(ALOAD,2));
+                code.add(new MethodInsnNode(INVOKEVIRTUAL,incoming,"getChunkClaimDimension","()Ljava/lang/String;",false));
+                code.add(new MethodInsnNode(INVOKEVIRTUAL,"java/lang/String","equals","(Ljava/lang/Object;)Z",false));
+                code.add(new JumpInsnNode(IFNE,done));
+                code.add(new InsnNode(DUP));
+                code.add(new VarInsnNode(ALOAD,2));
+                code.add(new MethodInsnNode(INVOKEVIRTUAL,incoming,"getId","()J",false));
+                code.add(new MethodInsnNode(INVOKEVIRTUAL,client,"removeShip","(J)V",false));
+                code.add(done);
+                m.instructions.insertBefore(op,code);
+                // Both views also announce the same new ship. Acknowledge a repeated
+                // ID in this dimension without cancelling the rest of the create batch.
+                JumpInsnNode duplicate=null;
+                for(var after=op.getNext();after!=null;after=after.getNext()){
+                    if(after instanceof JumpInsnNode branch && branch.getOpcode()==IFNONNULL && duplicate==null)
+                        duplicate=branch;
+                    if(after instanceof MethodInsnNode add && add.owner.equals(client) && add.name.equals("addShip")){
+                        if(duplicate==null || !(after.getNext() instanceof JumpInsnNode next) || next.getOpcode()!=GOTO)
+                            throw new IllegalStateException("Unexpected VS create loop");
+                        duplicate.label=next.label;
+                        break;
+                    }
+                }
+            }
+            ClassWriter writer=new ClassWriter(ClassWriter.COMPUTE_FRAMES);
+            node.accept(writer);
+            return writer.toByteArray();
+        }
+        if(vsPortalFrustum && name.equals("org/valkyrienskies/core/impl/game/ships/ShipObjectClientWorld")){
+            // Removal can arrive both from the unloaded tracking area and from the VS dimension change.
+            ClassNode node=new ClassNode();
+            new ClassReader(data).accept(node,0);
+            String api="org/valkyrienskies/core/api/ships/";
+            for(MethodNode m:node.methods)if(m.name.equals("removeShip")&&m.desc.equals("(J)V")){
+                LabelNode present=new LabelNode();
+                InsnList guard=new InsnList();
+                guard.add(new VarInsnNode(ALOAD,0));
+                guard.add(new MethodInsnNode(INVOKEVIRTUAL,name,"getLoadedShips","()L"+api+"QueryableShipData;",false));
+                guard.add(new VarInsnNode(LLOAD,1));
+                guard.add(new MethodInsnNode(INVOKEINTERFACE,api+"QueryableShipData","getById","(J)L"+api+"Ship;",true));
+                guard.add(new JumpInsnNode(IFNONNULL,present));
+                guard.add(new InsnNode(RETURN));
+                guard.add(present);
+                guard.add(new FrameNode(F_SAME,0,null,0,null));
+                m.instructions.insert(guard);
+            }
+            ClassWriter writer=new ClassWriter(ClassWriter.COMPUTE_MAXS);
+            node.accept(writer);
+            return writer.toByteArray();
+        }
+        if(vsPortalFrustum && (name.equals("net/minecraft/server/MinecraftServer") ||
+            name.equals("org/valkyrienskies/mod/common/ValkyrienSkiesMod"))){
+            ClassNode node=new ClassNode();
+            new ClassReader(data).accept(node,0);
+            int edits=0;
+            if(name.endsWith("MinecraftServer")){
+                String desc="Ljava/util/function/Consumer;";
+                node.fields.add(new FieldNode(ACC_PRIVATE,"orbitTransit",desc,null,null));
+                for(MethodNode m:node.methods){
+                    if(m.name.equals("<init>"))for(var op:m.instructions.toArray())if(op.getOpcode()==RETURN){
+                        InsnList code=new InsnList();
+                        code.add(new VarInsnNode(ALOAD,0));
+                        code.add(new MethodInsnNode(INVOKESTATIC,"java/lang/ClassLoader","getSystemClassLoader","()Ljava/lang/ClassLoader;",false));
+                        code.add(new LdcInsnNode("orbit.ShipTransit"));
+                        code.add(new MethodInsnNode(INVOKEVIRTUAL,"java/lang/ClassLoader","loadClass","(Ljava/lang/String;)Ljava/lang/Class;",false));
+                        code.add(new MethodInsnNode(INVOKEVIRTUAL,"java/lang/Class","newInstance","()Ljava/lang/Object;",false));
+                        code.add(new TypeInsnNode(CHECKCAST,"java/util/function/Consumer"));
+                        code.add(new FieldInsnNode(PUTFIELD,name,"orbitTransit",desc));
+                        m.instructions.insertBefore(op,code);
+                    }
+                    if(m.name.equals("m_5703_") && m.desc.equals("(Ljava/util/function/BooleanSupplier;)V"))
+                    for(var op:m.instructions.toArray())if(op.getOpcode()==RETURN){
+                        InsnList code=new InsnList();
+                        code.add(new VarInsnNode(ALOAD,0));
+                        code.add(new FieldInsnNode(GETFIELD,name,"orbitTransit",desc));
+                        code.add(new VarInsnNode(ALOAD,0));
+                        code.add(new MethodInsnNode(INVOKEINTERFACE,"java/util/function/Consumer","accept","(Ljava/lang/Object;)V",true));
+                        m.instructions.insertBefore(op,code);
+                        edits++;
+                    }
+                }
+            }else{
+                // IP owns its dimension-specific chunk maps. VS's private cache only exists with vanilla tracking.
+                for(MethodNode m:node.methods)for(var op:m.instructions.toArray())
+                if(op instanceof TypeInsnNode cast && cast.getOpcode()==CHECKCAST && cast.desc.endsWith("/ClientChunkCacheDuck")){
+                    for(var prev=op.getPrevious();prev!=null;prev=prev.getPrevious())
+                    if(prev instanceof JumpInsnNode jump && jump.getOpcode()==IFNULL){
+                        InsnList code=new InsnList();
+                        code.add(new VarInsnNode(ALOAD,1));
+                        code.add(new MethodInsnNode(INVOKEVIRTUAL,"net/minecraft/client/multiplayer/ClientLevel","m_7726_","()Lnet/minecraft/client/multiplayer/ClientChunkCache;",false));
+                        code.add(new TypeInsnNode(INSTANCEOF,cast.desc));
+                        code.add(new JumpInsnNode(IFEQ,jump.label));
+                        m.instructions.insert(jump,code);
+                        edits++;
+                        break;
+                    }
+                }
+            }
+            if(edits!=1)throw new IllegalStateException(name+" ship hook count "+edits);
+            System.out.println("[Orbit] Ship transit "+name);
+            ClassWriter writer=new ClassWriter(ClassWriter.COMPUTE_MAXS);
+            node.accept(writer);
+            return writer.toByteArray();
+        }
         if(customize){
             byte[] skulls=auraSkulls(name,data);
             if(skulls!=null)return skulls;

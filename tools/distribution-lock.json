@@ -21,8 +21,8 @@
   },
   {
     "path": "config/lanminecraft/orbit-compat.jar",
-    "sizeBytes": 69248,
-    "sha256": "6a1bc7683dc3df9a04519667d5f6bdecfa83ab1befd233d83718eaca74024814"
+    "sizeBytes": 87070,
+    "sha256": "e24821a37be918d454627c9eb383b742718ceee528adbb2d510244a31c0b5b66"
   },
   {
     "path": "config/lanminecraft/xaero-notifications.jar",
@@ -56,8 +56,8 @@
   },
   {
     "path": "launcher/controls-preset.txt",
-    "sizeBytes": 7202,
-    "sha256": "cbc242210d41caf415000e6ba098aa7f2293191df80db5401945c0d104931e4a"
+    "sizeBytes": 7002,
+    "sha256": "320ada2e45e24d6f90f868c54f32c3a8abc8c606dfd746c479feecf6d557bcb3"
   },
   {
     "path": "launcher/jvm-args.txt",
@@ -66,8 +66,8 @@
   },
   {
     "path": "launcher/options-default.txt",
-    "sizeBytes": 7283,
-    "sha256": "fe4a4ab62646d95c6af31762962f16556b69feceae3b2ef88e00c5d6ac182603"
+    "sizeBytes": 7083,
+    "sha256": "e856d53848d5062f1ae3cdecc79e8433bf4d969ba59fe1728d93291a67847d22"
   },
   {
     "path": "launcher/pack-owned.txt",
@@ -423,11 +423,6 @@
     "path": "mods/cosycritters-0.3.3+1.20.1-forge.jar",
     "sizeBytes": 733891,
     "sha256": "cc7aeab77f7217e97fcbb354e3939ee73c3fbf002593bcd410a19b882e8624a8"
-  },
-  {
-    "path": "mods/create-1.20.1-6.0.8.jar",
-    "sizeBytes": 19170905,
-    "sha256": "6fbb910c367dbce8e4fc7e5bf64b6edd4de980906ed00af8e47e4af843c0d9b0"
   },
   {
     "path": "mods/creepersfearcats-1.0.1.jar",

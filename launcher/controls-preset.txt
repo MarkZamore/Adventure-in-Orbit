@@ -54,9 +54,6 @@ key_key.tenrings.view:key.keyboard.t:ALT
 key_key.godwand.skill_wheel:key.keyboard.y:ALT
 key_key.godwand.config:key.keyboard.o:ALT
 key_key.special_ability:key.keyboard.f:ALT
-key_create.keyinfo.toolmenu:key.keyboard.q:ALT
-key_create.keyinfo.toolbelt:key.keyboard.e:ALT
-key_create.keyinfo.rotate_menu:key.keyboard.9:ALT
 key_key.valkyrienskies.ship_down:key.keyboard.z:CONTROL
 key_key.valkyrienskies.ship_cruise:key.keyboard.c:CONTROL
 key_key.ae2.wireless_terminal:key.keyboard.a:ALT
@@ -88,7 +85,6 @@ key_key.advanced_ae.pattern_encoder_action:key.keyboard.k:CONTROL
 key_key.advanced_ae.quantum_magnet_upgrade:key.keyboard.m:CONTROL
 key_key.advanced_ae.quantum_auto_stock_upgrade:key.keyboard.i:CONTROL
 key_key.advanced_ae.quantum_night_vision_upgrade:key.keyboard.v:CONTROL
-key_key.ponder.ponder:key.keyboard.left.bracket:CONTROL
 key_key.mekanism.details:key.keyboard.right.bracket:CONTROL
 key_key.mekanism.key_boost:key.keyboard.b:SHIFT
 key_patpat.keybinding.pat:key.keyboard.p:SHIFT

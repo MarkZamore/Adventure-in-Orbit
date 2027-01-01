@@ -5,7 +5,7 @@
     "type": "forge",
     "version": "47.4.29"
   },
-  "upstreamLockSha256": "84daf554beb6cf7665b15abf58ca11286bdc19827d94396794caeac25db3d7de",
+  "upstreamLockSha256": "362ce54c160e4f26caa6b85d5ecb597a064a98650660f3db035aa169d3661c57",
   "runtimeSources": {
     "artifacts/rimulib-forge-mc1201-62638cb0.jar": "022ee8eb6225c59ad484e3d2387073034fd3dc455204769800c3e55e64414295"
   },
@@ -44,7 +44,6 @@
     "mods/coolrain-1.20.1-Forge-1.0.3.jar": "a8183b429b7a15b876b83256ab7a5038175936f7074f0ff78535016f49b18a2e",
     "mods/cosycritters-0.3.3+1.20.1-forge.jar": "cc7aeab77f7217e97fcbb354e3939ee73c3fbf002593bcd410a19b882e8624a8",
     "mods/Crafter-Backport-1.0.1.8-1.20.1-forge.jar": "9e6f2041254a76be049b59d1efe4f61036a190a263259acd3cb33dc2672ed6a9",
-    "mods/create-1.20.1-6.0.8.jar": "6fbb910c367dbce8e4fc7e5bf64b6edd4de980906ed00af8e47e4af843c0d9b0",
     "mods/CreativeCore_FORGE_v2.12.44_mc1.20.1.jar": "56c7f51b93a235aa3c3c960ac524dd6a86f268a72f04d9bb56cd232e3aecf13c",
     "mods/creepersfearcats-1.0.1.jar": "808994361c1b11f0709d93ce79c4237b182b57c5db4a09919bb012d508d12f95",
     "mods/cultofazazelforge-1.1.4.12.jar": "92b7eb590241b4c6fbd478f53529807127a2a9bdc5c28f062342df62484b8ed7",
@@ -627,13 +626,6 @@
       "nativeSourceFile": "Crafter-Backport-1.0.1.8-1.20.1-forge.jar"
     },
     {
-      "id": "create",
-      "name": "Create",
-      "version": "6.0.8",
-      "source": "mods/create-1.20.1-6.0.8.jar",
-      "nativeSourceFile": "create-1.20.1-6.0.8.jar"
-    },
-    {
       "id": "creativecore",
       "name": "CreativeCore",
       "version": "2.12.44",
@@ -817,16 +809,6 @@
       "version": "6.0.1",
       "source": "mods/ferritecore-6.0.1-forge.jar",
       "nativeSourceFile": "ferritecore-6.0.1-forge.jar"
-    },
-    {
-      "id": "flywheel",
-      "name": "Flywheel",
-      "version": "1.0.5",
-      "source": "mods/create-1.20.1-6.0.8.jar",
-      "nativeSourceFile": "flywheel-forge-1.20.1-1.0.5.jar",
-      "nativeNestedPaths": [
-        "META-INF/jarjar/flywheel-forge-1.20.1-1.0.5.jar"
-      ]
     },
     {
       "id": "fwa",
@@ -1334,16 +1316,6 @@
       "version": "1.4.2",
       "source": "mods/Platform-forge-1.20.1-1.4.2.jar",
       "nativeSourceFile": "Platform-forge-1.20.1-1.4.2.jar"
-    },
-    {
-      "id": "ponder",
-      "name": "Ponder",
-      "version": "1.0.91",
-      "source": "mods/create-1.20.1-6.0.8.jar",
-      "nativeSourceFile": "Ponder-Forge-1.20.1-1.0.91.jar",
-      "nativeNestedPaths": [
-        "META-INF/jarjar/Ponder-Forge-1.20.1-1.0.91.jar"
-      ]
     },
     {
       "id": "prism",

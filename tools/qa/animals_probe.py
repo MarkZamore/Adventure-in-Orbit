@@ -97,6 +97,22 @@ src=src.replace('private int menuSamples;', '''private int menuSamples;
                 var dimension=api.getMethod("getChunkClaimDimension").invoke(ship);
                 var pose=api.getMethod("getTransform").invoke(ship);
                 if(sail){
+                    if(Files.exists(evidence.resolve("pilot.flag"))){
+                        var bounds=api.getMethod("getShipAABB").invoke(ship);
+                        var pos=Class.forName("net.minecraft.core.BlockPos",true,cl);
+                        var seat=Class.forName("org.valkyrienskies.eureka.blockentity.ShipHelmBlockEntity",true,cl);
+                        var b=bounds.getClass();
+                        boolean boarded=false;
+                        for(int x=(int)b.getMethod("minX").invoke(bounds);x<=(int)b.getMethod("maxX").invoke(bounds);x++)
+                        for(int y=(int)b.getMethod("minY").invoke(bounds);y<=(int)b.getMethod("maxY").invoke(bounds);y++)
+                        for(int z=(int)b.getMethod("minZ").invoke(bounds);z<=(int)b.getMethod("maxZ").invoke(bounds);z++){
+                            var block=pos.getConstructor(int.class,int.class,int.class).newInstance(x,y,z);
+                            var h=level.getMethod("m_7702_",pos).invoke(world,block);
+                            if(seat.isInstance(h))boarded=(boolean)seat.getMethod("sit",pc,boolean.class).invoke(h,host,true);
+                        }
+                        event("boarded",Map.of("pilot",boarded,"bounds",bounds.toString()));
+                        if(!boarded)throw new IllegalStateException("Cannot sit");
+                    }
                     var overworld=utils.getMethod("getDimensionId",Class.forName("net.minecraft.world.level.Level",true,cl)).invoke(null,world);
                     if(!overworld.equals(dimension))throw new IllegalStateException("Launch must start in the overworld");
                     var xyz=Class.forName("org.joml.Vector3d",true,cl).getConstructor(double.class,double.class,double.class);
