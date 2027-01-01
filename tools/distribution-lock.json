@@ -20,6 +20,11 @@
     "sha256": "747cc0857bab688130ded6467760d582baaca0b16f6eb8bbe2cafd840e1cf349"
   },
   {
+    "path": "config/lanminecraft/xaero-notifications.jar",
+    "sizeBytes": 5177,
+    "sha256": "338dfa724aabb3032031716d34becc4858295b4f32fef35947c7cfd21942279f"
+  },
+  {
     "path": "config/log4j2.xml",
     "sizeBytes": 4617,
     "sha256": "9e7b9918b6ede54f7393ed3d307e51a2edb032b98c12f069f5df976bcf940b89"
@@ -51,8 +56,8 @@
   },
   {
     "path": "launcher/jvm-args.txt",
-    "sizeBytes": 220,
-    "sha256": "5121b3bbb8faf6861d1885191efba0aac91264596ac0a5f0f97d2dcb89ea68c0"
+    "sizeBytes": 293,
+    "sha256": "c0cc48e07982725de4ddc653e07fc0eab7ecbc74ebed6b04270a236fb400232f"
   },
   {
     "path": "launcher/options-default.txt",
@@ -61,8 +66,8 @@
   },
   {
     "path": "launcher/pack-owned.txt",
-    "sizeBytes": 177,
-    "sha256": "3ca22899a690ee6a2011e0fc71f32aedf19ad2a821a3aa09881dea13e5c60f58"
+    "sizeBytes": 221,
+    "sha256": "010198422a2c6d6d891a7f5edb87262fc2fd8106d6cb0184816ef7ef47a6cd97"
   },
   {
     "path": "launcher/resourcepacks-default.txt",

@@ -3,3 +3,4 @@ config/log4j2.xml
 config/lanminecraft/orbit-compat.jar
 config/moderncontentbackport-common.toml
 config/canary.properties
+config/lanminecraft/xaero-notifications.jar
