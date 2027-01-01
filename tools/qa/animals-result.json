@@ -1,0 +1,68 @@
+{
+  "launcher": "ForgeRuntimeQa",
+  "minecraft": "1.20.1",
+  "forge": "47.4.29",
+  "distributionSHA256": "84daf554beb6cf7665b15abf58ca11286bdc19827d94396794caeac25db3d7de",
+  "test": "Run-Animals.ps1 plus manual drop, walk and repeat sail",
+  "clients": 1,
+  "embeddedGuests": 2,
+  "steamGuest": false,
+  "playerHeads": {
+    "appearancePreserved": [
+      "block",
+      "drop",
+      "inventory"
+    ],
+    "skullOwner": "OrbitQa",
+    "skullOwnerSnapshotEqual": true
+  },
+  "portal": {
+    "walk": "Overworld to Nether and back",
+    "ship": "NOT SUPPORTED",
+    "attempts": 2,
+    "planeZ": 6.5,
+    "samples": [
+      {
+        "x": 0.5,
+        "y": 225.5,
+        "z": 1.5,
+        "dimension": "minecraft:dimension:minecraft:overworld"
+      },
+      {
+        "x": 0.5,
+        "y": 225.414,
+        "z": 6.368,
+        "dimension": "minecraft:dimension:minecraft:overworld"
+      },
+      {
+        "x": 0.5,
+        "y": 223.09,
+        "z": 11.356,
+        "dimension": "minecraft:dimension:minecraft:overworld"
+      },
+      {
+        "x": 0.5,
+        "y": 219.518,
+        "z": 15.849,
+        "dimension": "minecraft:dimension:minecraft:overworld"
+      }
+    ],
+    "clientPortalRecoveredAfterChunkReload": true
+  },
+  "soundExecutorErrors": 0,
+  "shutdownAudio": "Stop: Invalid name parameter.",
+  "portalStartupChatWarnings": 0,
+  "exitCode": 0,
+  "frames": {
+    "1_cmdskulls-10": "959b9e06042ae53e0efa6c3c6dff147596a0b81572a61e45cfdcf93566f6e48a",
+    "2_cmddog-13": "6619079464673eb816391eea24717409a29200b4e433312cf0bcaf436ce723a1",
+    "3_cmdcat-10": "9340a676e81d12d2a35a93c0aa8a0bacba6c221a2771705741d9b340f7196d2f",
+    "5_cmdcatfront-12": "94f6418f710483e2cb4a58610ba56d75741d6dc4440e6f29b3fe5a2fe1b87eb0",
+    "6_cmddogback-11": "601a88c4a68a10ef10dd49453a754b4ade2cd52e67a5d00e8e8c504d47a84f08",
+    "7_cmdportal-24": "77a0da88d85e62d89c44f258676fb95565ca686748a171cfdf41960a94048dcd",
+    "12_shipinfo-4": "91dbbd671b3ba5ba8beb45059abf4923b3d3090a6e1f3352f074a6d8e4054cdd",
+    "22_cmdback-6": "b3e8ec752f81e56e4d46feaf3ad9a6c7a8642b724c417af0e3f84c9216bd249a",
+    "26_sail-6": "78b129cef08b15e7c2581eb2000c4831a03af7f7275249a83a364bcd5a98ed3c",
+    "28_cmdhome-6": "5f5d7afe220fc2cf2aca1e7e3d6109e78c6354d9240c6dedc283e3a46cb0092b"
+  }
+}
