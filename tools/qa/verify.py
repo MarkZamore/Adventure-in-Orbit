@@ -126,6 +126,7 @@ skin='assets/minecraft/textures/entity/villager/villager_baby.png'
 with zipfile.ZipFile(game/'resourcepacks/Orbit-Veil.zip') as overlay, \
      zipfile.ZipFile(next((game/'mods').glob('tiny_takeover_backport-*.jar'))) as tiny:
     check(overlay.read(skin)==tiny.read(skin),'Tiny Takeover villager skin')
+    check(not any(n.startswith('assets/veil/') for n in overlay.namelist()),'obsolete shader overlay')
 compat='config/lanminecraft/orbit-compat.jar'
 check(sha(game/compat)==files[compat],'installed compatibility agent')
 with zipfile.ZipFile(game/compat) as icons:
@@ -189,6 +190,10 @@ for label in labels:
     check(any(row.get('playerPresent') and row['levelPresent'] and row['integratedServerPresent'] and row['screenClass']==None for row in rows),label)
     check(read(evidence/'exit.json')['exitCode']==0,'exit')
     check('Failed to load options' not in log and 'AccessibilityOnboardingScreen' not in str(rows),'first startup')
+    check('Sound snapshot guard' in log and 'Error executing task on Sound executor' not in log,'portal audio')
+    for line in log.splitlines():
+        if '[CHAT]' in line:
+            check(not re.search(r'Immersive Portals|\b(?:ERROR|WARNING)\b|ошибка|предупреждение',line,re.I),line)
     check('[Orbit] Inventory preview isolated from first-person body' in log and
           any(r['kind']=='inventory_preview' for r in rows),'inventory')
     preview=inventory_preview(evidence/'inventory.png')
@@ -206,7 +211,6 @@ for label in labels:
         check(min(order)>=0 and order==sorted(order), ('intro order',order))
         check(log.count('Opening intro screen')==log.count('Shooting Star warmup before intro')==1,'intro repeated')
         check(log.find('Toast drawing resumed')>order[4],'early toast')
-        check('Veil deferred rendering unavailable with Embeddium' in log,'Veil startup notification')
         check('Warmed 42 spell shaders' in (evidence/'rimulib.log').read_text(encoding='utf8'),'TSS shaders')
         if (evidence/'capture.flag').exists():
             from PIL import Image
@@ -243,8 +247,9 @@ for label in labels:
         check(not any(word in item for word in ('creative','debug','spawn_egg')),item)
     check('Caught an error getting an Ingredient' not in log,'JEI ingredient tooltip')
     check('Aborting entity get for abnormally large AABB' not in log,'Steve lookup')
-    check('Forge chunk layer sets' in log and log.count('Levitite layers:')==2,'Aeronautics layers')
     keys=(evidence/'bindings.txt').read_text().splitlines()
+    check({'key_key.valkyrienskies.ship_down:key.keyboard.z:CONTROL',
+           'key_key.valkyrienskies.ship_cruise:key.keyboard.c:CONTROL'}<=set(keys),'Eureka controls')
     assigned=[k.partition(':')[2] for k in keys if ':key.keyboard.' in k and not k.endswith('.unknown')]
     missingKeys=('keypad','home','end','page.up','page.down','insert','right.control','pause','print.screen','scroll.lock')
     check(not any(k.startswith('key.keyboard.'+x) for k in assigned for x in missingKeys),'laptop keys')
@@ -353,9 +358,12 @@ for label in labels:
         check(track.start()<marks[4], 'Aura did not resume after unfocused Atomic declined the camera')
     check('RimuLib shared films by default' in log,'shared film hook')
     check({'skeletonsfeardogs','creepersfearcats'}<={m['id'] for m in read(root/'library/loaded-mods.json')['mods']},'animal mods')
-    expected={'upgrader':'1.2.1','siren_head':'2.1.6','shooting_star_ss21':'1.10.0+forge','galaxia':'2.3.2','ronova':'1.13.1','tss':'1.7.0','shooting_star_addition':'2.0.3',
+    check('[Orbit] DogSkinwalker Aura fragments installed' in log,'dog hooks')
+    expected={'imm_ptl_core':'3.0.7','immersive_portals':'3.0.7','q_misc_util':'3.0.7','upgrader':'1.2.1','siren_head':'2.1.6','shooting_star_ss21':'1.10.0+forge','galaxia':'2.3.2','ronova':'1.13.1','tss':'1.7.0','shooting_star_addition':'2.0.3',
               'ton618':'1.1.1','ton618_addition':'1.1.3','rimulib':'1.4.6'}
     loaded={m['id']:m['version'] for m in read(root/'library/loaded-mods.json')['mods']}
+    expected.update(valkyrienskies='2.4.11',vs_eureka='1.7.0',create='6.0.8')
+    check({'aeronautics_bundled','aeronautics','simulated','offroad','sable','veil'}.isdisjoint(loaded),'obsolete airship mods')
     check(expected.items()<=loaded.items(), {k:loaded.get(k) for k in expected})
     check(spacing['bottom']>0 and spacing['top']>=spacing['bottom']+6,spacing)
     check('HUD spacing com/aurafarm/mod/client/HudLayout$Frame' in log,'HUD')

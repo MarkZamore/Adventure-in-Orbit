@@ -3,10 +3,9 @@
   "name": "Adventure in Orbit",
   "relativePath": "Adventure in Orbit",
   "summary": "Стройте воздушные корабли, автоматизируйте базы и отправляйтесь к звёздам Ориона.",
-  "description": "В Unbound ваше космическое путешествие начнётся с телескопа во дворе. Составьте карту ночного неба, запустите первую ракету и возьмите курс на Орион. На собственном звездолёте вы посетите десятки миров, познакомитесь с их обитателями, исследуете подземелья и сразитесь с боссами. По пути ищите подсказки, чтобы узнать, кто построил древние врата. Для полётов в атмосфере собирайте корабли Create Aeronautics. Храните добычу в сети Applied Energistics 2, перерабатывайте руду в Mekanism и разводите пчёл Productive Bees. В мире появляются новые пещеры, опасные существа и разрушительное оружие.",
+  "description": "В Unbound ваше космическое путешествие начнётся с телескопа во дворе. Составьте карту ночного неба, запустите первую ракету и возьмите курс на Орион. На собственном звездолёте вы посетите десятки миров, познакомитесь с их обитателями, исследуете подземелья и сразитесь с боссами. По пути ищите подсказки, чтобы узнать, кто построил древние врата. Соберите дирижабль в Eureka и поднимитесь над облаками. Через порталы Immersive Portals можно увидеть, что ждёт по ту сторону. Храните добычу в сети Applied Energistics 2, перерабатывайте руду в Mekanism и разводите пчёл Productive Bees. В мире появляются новые пещеры, опасные существа и разрушительное оружие.",
   "libraryIds": [
     "ae2addonlib",
-    "aeronautics_bundled",
     "architectury",
     "baguettelib",
     "citadel",
@@ -50,11 +49,9 @@
     "rimulib",
     "rimulib_1_4_6_forge",
     "rubidium",
-    "sable",
     "terrablender",
     "transition",
     "trender",
-    "veil",
     "watermedia",
     "watermedia_binaries",
     "waterui",
@@ -114,8 +111,9 @@
     "mekanismgenerators": "mekanism",
     "mekanismtools": "mekanism",
     "mekaweapons": "mekanism",
-    "aeronautics": "create",
-    "offroad": "create",
-    "simulated": "create"
+    "vs_eureka": "valkyrienskies",
+    "vs_translations": "vs_eureka",
+    "imm_ptl_core": "immersive_portals",
+    "q_misc_util": "immersive_portals"
   }
 }

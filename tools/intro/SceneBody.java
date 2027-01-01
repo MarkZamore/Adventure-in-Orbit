@@ -9,13 +9,22 @@ import com.fartypoopy.sexmod.client.PlayerSkin;
 import com.fartypoopy.sexmod.entity.CompanionEntity;
 import com.mojang.blaze3d.vertex.*;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.PlayerModel;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.*;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import org.joml.Vector3f;
 import software.bernie.geckolib.cache.object.GeoBone;
+import java.lang.ref.WeakReference;
 import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.UUID;
+import java.util.WeakHashMap;
 
 /** Fit the live player's meshes into the bind pose. Never edit shared bones or animation tracks. */
 public final class SceneBody {
@@ -39,7 +48,14 @@ public final class SceneBody {
     private static boolean failed;
     private static MultiBufferSource.BufferSource heads;
     private static boolean head(AbstractClientPlayer p,PoseStack pose,int light,int overlay,float alpha){
-        HeadShape shape=HeadShape.of(p);
+        pose.m_85836_();
+        try{
+            pose.m_252880_(0,22f/16,-1);
+            pose.m_85841_(-1,-1,1);
+            return drawHead(HeadShape.of(p),pose,light,overlay,alpha);
+        }finally{pose.m_85849_();}
+    }
+    public static boolean drawHead(HeadShape shape,PoseStack pose,int light,int overlay,float alpha){
         if(shape==null || failed)return false;
         pose.m_85836_();
         try{
@@ -53,8 +69,7 @@ public final class SceneBody {
             Object geometry=mesh.invoke(shape);
             ResourceLocation tex=(ResourceLocation)texture.invoke(shape);
             if(geometry==null || tex==null)return false;
-            pose.m_252880_(0,22f/16,-1);
-            pose.m_85841_(-1f/16,-1f/16,1f/16);
+            pose.m_85841_(1f/16,1f/16,1f/16);
             var type=RenderType.m_110452_(tex);
             draw.invoke(geometry,pose.m_85850_(),heads.m_6299_(type),light,overlay,alpha);
             heads.m_109911_();
@@ -64,6 +79,106 @@ public final class SceneBody {
             System.err.println("[Orbit] Cannot draw Aura head: "+e);
             return false;
         }finally{pose.m_85849_();}
+    }
+    // Snapshot each severing separately. A respawn, new haircut or another
+    // player's death should not change the head already being animated.
+    private static final WeakHashMap<Entity,HeadShape> dogHeads=new WeakHashMap<>();
+    private static final LinkedHashMap<Integer,HeadShape> limbHeads=new LinkedHashMap<>();
+    private static boolean reportedLimbHead;
+    public static void clearHeads(){
+        limbHeads.clear();
+        dogHeads.clear();
+    }
+    public static void captureLimbHead(UUID owner,int id){
+        var p=player(owner);
+        if(p==null)return;
+        var shape=HeadShape.of(p);
+        if(shape==null)return;
+        limbHeads.put(id,shape);
+        if(limbHeads.size()>256)limbHeads.remove(limbHeads.keySet().iterator().next());
+    }
+    public static List<?> limbHead(List<?> original,UUID owner,int id,PoseStack pose,int light,int overlay,boolean sleeve){
+        if(!sleeve && !limbHeads.containsKey(id))captureLimbHead(owner,id);
+        var shape=limbHeads.get(id);
+        if(shape==null || failed)return original;
+        if(!sleeve){
+            if(!drawHead(shape,pose,light,overlay,1))return original;
+            if(!reportedLimbHead)System.out.println("[Orbit] Limb by Limb Aura head");
+            reportedLimbHead=true;
+        }
+        return List.of();
+    }
+    private static ModelPart wideRoot,slimRoot;
+    private static PlayerModel<AbstractClientPlayer> wideModel,slimModel;
+    private static boolean reportedDogBody,reportedDogSkull,reportedDogDuplicate;
+    // CommonEvents holds the original dead player until respawn. Suppress only
+    // that instance once its replacement torso is actually present on this client.
+    // Entity.equals uses the numeric id, which can be reused after respawning.
+    private static final ArrayList<WeakReference<AbstractClientPlayer>> replacedBodies=new ArrayList<>();
+    public static boolean dogCorpse(LivingEntity entity,Class<? extends Entity> chunk){
+        if(!(entity instanceof AbstractClientPlayer p) || !p.m_21224_())return false;
+        for(var previous:replacedBodies)if(previous.refersTo(p))return true;
+        for(var fragment:p.m_9236_().m_45976_(chunk,p.m_20191_().m_82400_(5))){
+            if(fragment.f_19797_>20)continue;
+            try{
+                if(!Integer.valueOf(31).equals(chunk.getMethod("getMask").invoke(fragment)) ||
+                   !Integer.valueOf(3).equals(chunk.getMethod("getSkin").invoke(fragment)) ||
+                   !p.m_36316_().getName().equals(chunk.getMethod("getOwner").invoke(fragment)))continue;
+            }catch(ReflectiveOperationException ignored){return false;}
+            replacedBodies.removeIf(previous->previous.refersTo(null));
+            replacedBodies.add(new WeakReference<>(p));
+            if(!reportedDogDuplicate)System.out.println("[Orbit] DogSkinwalker duplicate corpse hidden");
+            reportedDogDuplicate=true;
+            return true;
+        }
+        return false;
+    }
+    // The mod stores the victim's profile name rather than their UUID.
+    public static void dogPart(ModelPart root,PoseStack pose,VertexConsumer original,int light,int overlay,
+                               float r,float g,float b,float a,int skin,int mask,String owner,
+                               MultiBufferSource buffers,ModelPart slim,Entity fragment){
+        var level=Minecraft.m_91087_().f_91073_;
+        if(skin==3 && mask==32 && level!=null){
+            var shape=dogHeads.get(fragment);
+            if(shape==null)for(var p:level.m_6907_()){
+                if(!p.m_36316_().getName().equals(owner))continue;
+                shape=HeadShape.of(p);
+                if(shape!=null)dogHeads.put(fragment,shape);
+                break;
+            }
+            if(drawHead(shape,pose,light,overlay,a)){
+                if(!reportedDogSkull)System.out.println("[Orbit] DogSkinwalker Aura head");
+                reportedDogSkull=true;
+                return;
+            }
+        }
+        if(skin==3 && mask==31 && level!=null){
+            for(var p:level.m_6907_()){
+                if(!p.m_36316_().getName().equals(owner))continue;
+                var tex=SkinClient.texture(p);
+                if(tex==null)break;
+                var out=buffers.m_6299_(RenderType.m_110458_(tex));
+                if(!BodyMesh.of(p).plain && !p.m_5833_()){
+                    // Reuse the mod's baked parts, including their positions and visibility.
+                    if(root==slim && root!=slimRoot){
+                        slimModel=new PlayerModel<>(root,true);
+                        slimRoot=root;
+                    }else if(root!=slim && root!=wideRoot){
+                        wideModel=new PlayerModel<>(root,false);
+                        wideRoot=root;
+                    }
+                    BodyMesh.skin(root==slim?slimModel:wideModel,p,pose,out,light,overlay,r,g,b,a);
+                }else{
+                    root.m_104306_(pose,out,light,overlay,r,g,b,a);
+                }
+                if(!reportedDogBody){
+                    System.out.println("[Orbit] DogSkinwalker Aura body");
+                    reportedDogBody=true;
+                }
+                return;
+            }
+        }
+        root.m_104306_(pose,original,light,overlay,r,g,b,a);
     }
     public static boolean render(CompanionEntity owner,PoseStack pose,GeoBone bone,VertexConsumer out,
                                  int light,int overlay,float r,float g,float b,float a){

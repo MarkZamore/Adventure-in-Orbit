@@ -1,8 +1,13 @@
 [
   {
     "path": "config/canary.properties",
-    "sizeBytes": 132,
-    "sha256": "9f492e4c0bdcfdbd0fb47d36523b15e307b3a924ac2f0cf4fce33134486d639b"
+    "sizeBytes": 53,
+    "sha256": "06a428607b07e2c4e01173d7691c936efc26545cadbdccb9aaf5b25ff2c7acd1"
+  },
+  {
+    "path": "config/immersive_portals.json",
+    "sizeBytes": 178,
+    "sha256": "3c1df165ee2a5707deffcea0cfba494c7aeeb1782894691550e100d877754b29"
   },
   {
     "path": "config/inventoryprofilesnext/inventoryprofiles.json",
@@ -16,8 +21,8 @@
   },
   {
     "path": "config/lanminecraft/orbit-compat.jar",
-    "sizeBytes": 60701,
-    "sha256": "747cc0857bab688130ded6467760d582baaca0b16f6eb8bbe2cafd840e1cf349"
+    "sizeBytes": 69248,
+    "sha256": "6a1bc7683dc3df9a04519667d5f6bdecfa83ab1befd233d83718eaca74024814"
   },
   {
     "path": "config/lanminecraft/xaero-notifications.jar",
@@ -51,18 +56,18 @@
   },
   {
     "path": "launcher/controls-preset.txt",
-    "sizeBytes": 7186,
-    "sha256": "e7bfbc4a01c88c2ab66e00ed01004a4d2b02455de82d12abbd9de564b0508aa5"
+    "sizeBytes": 7202,
+    "sha256": "cbc242210d41caf415000e6ba098aa7f2293191df80db5401945c0d104931e4a"
   },
   {
     "path": "launcher/jvm-args.txt",
-    "sizeBytes": 293,
-    "sha256": "c0cc48e07982725de4ddc653e07fc0eab7ecbc74ebed6b04270a236fb400232f"
+    "sizeBytes": 268,
+    "sha256": "8158e29cdfc19bc9aa43368924fe0bb4c94212df5fe9f144d7b2c27917457eb8"
   },
   {
     "path": "launcher/options-default.txt",
-    "sizeBytes": 7267,
-    "sha256": "242634a56a484c6d2412b683497006c19761e0e3643ff89fda8062374a66f0da"
+    "sizeBytes": 7283,
+    "sha256": "fe4a4ab62646d95c6af31762962f16556b69feceae3b2ef88e00c5d6ac182603"
   },
   {
     "path": "launcher/pack-owned.txt",
@@ -305,11 +310,6 @@
     "sha256": "d009a371a86a2d0cd48a64739035213ab24e35ad67e0fa0b7b46550b930bffb5"
   },
   {
-    "path": "mods/Veil-forge-1.20.1-1.0.0.296-slim.jar",
-    "sizeBytes": 8212690,
-    "sha256": "296c693c659a81b9baa0c778d29a5ab89c56bbb46b5245a3bc2213bd0485f492"
-  },
-  {
     "path": "mods/advancednetherite-forge-2.1.3-1.20.1.jar",
     "sizeBytes": 522473,
     "sha256": "ed5098d62b7af9205b2b326a96fd8c02c99a77c6a35dad641a7ecfaaccaa66ff"
@@ -430,11 +430,6 @@
     "sha256": "6fbb910c367dbce8e4fc7e5bf64b6edd4de980906ed00af8e47e4af843c0d9b0"
   },
   {
-    "path": "mods/create-aeronautics-bundled-1.20.1-1.3.1-port.1.jar",
-    "sizeBytes": 35076167,
-    "sha256": "e48f4433ba3546a1cebfc67f0e9ee6775e5e7ce2fc2a319deae11ff31832477d"
-  },
-  {
     "path": "mods/creepersfearcats-1.0.1.jar",
     "sizeBytes": 57908,
     "sha256": "808994361c1b11f0709d93ce79c4237b182b57c5db4a09919bb012d508d12f95"
@@ -520,6 +515,11 @@
     "sha256": "6e2e5bee12bca8295cfbe944dded983ce8f328125f28714b116c51ad309f428d"
   },
   {
+    "path": "mods/eureka-1201-1.7.0.jar",
+    "sizeBytes": 592308,
+    "sha256": "ac3c12a6e575d6400154b140c1bfdce0b0f73c1e7656ea1bda9c383825aee982"
+  },
+  {
     "path": "mods/expandedae-1.4.3.jar",
     "sizeBytes": 983237,
     "sha256": "321d23bbbb4c95036e0d6f2f1576008f42ad5d330a03072d25611f9f5199f0e2"
@@ -568,6 +568,11 @@
     "path": "mods/guideme-20.1.15.jar",
     "sizeBytes": 9414827,
     "sha256": "cf8052ab3da121012efc59a20e731c24bfe7488dfa556c9b88809f42dea3b24a"
+  },
+  {
+    "path": "mods/immersive-portals-3.0.7-all.jar",
+    "sizeBytes": 2137648,
+    "sha256": "deb233d1e530e5e208ba6f3529a3b90ad071a06a2dc8d7ea60f14b0d67912efc"
   },
   {
     "path": "mods/iron-appetite-1.0.0-1.20.1-forge.jar",
@@ -696,8 +701,8 @@
   },
   {
     "path": "mods/orbit-data-1.1.0.jar",
-    "sizeBytes": 81349470,
-    "sha256": "46ffca68a062e0979a81b4a145d931431889c3c8295caf62ccefc393a21ad635"
+    "sizeBytes": 81359542,
+    "sha256": "4ce1d87c7d9f40201b87efacd001cdb2203ff769cdef0a85bef6bea3f1ee7363"
   },
   {
     "path": "mods/orbital_railgun-1.4.2.jar",
@@ -748,11 +753,6 @@
     "path": "mods/rubidium-extra-0.5.4.4+mc1.20.1-build.131.jar",
     "sizeBytes": 568608,
     "sha256": "32c28582040dfab4e167542bf319107296e9eff3cb17f4f576eba036f2d256da"
-  },
-  {
-    "path": "mods/sable-forge-1.20.1-2.0.5-port.1.jar",
-    "sizeBytes": 13479295,
-    "sha256": "810e0a73bed5652f15a8f6254e248554d39a83742c1d5425139602e5c0e14b85"
   },
   {
     "path": "mods/shulkerboxtooltip-forge-4.0.4+1.20.1.jar",
@@ -835,6 +835,11 @@
     "sha256": "b145adbf1f47e9d63746eb0f47c503e23acf6a4e627d306b2209c3a657e67a75"
   },
   {
+    "path": "mods/valkyrienskies-120-2.4.11.jar",
+    "sizeBytes": 27752937,
+    "sha256": "f99f24de62015451a047f90484cf9d25970cac350105b581c22b2d5247ebfd53"
+  },
+  {
     "path": "mods/variantsandventures-forge-1.0.31+mc1.20.1.jar",
     "sizeBytes": 1308939,
     "sha256": "7e0642de5c5d0d9d0e47571be793b114bc300f115ed7cea3255df2bdd1cb0695"
@@ -911,8 +916,8 @@
   },
   {
     "path": "resourcepacks/Orbit-Veil.zip",
-    "sizeBytes": 3870,
-    "sha256": "4989e305114e565ea71a3e95da094f5fa76e316ee72569fef426297775842f36"
+    "sizeBytes": 793,
+    "sha256": "bf1227812d57f25099260dbb42ab1421e8bafea5c119f4a6b7c390f0ce92a3aa"
   },
   {
     "path": "shaderpacks/Bliss_v2.1.2_(Chocapic13_Shaders_edit).zip",

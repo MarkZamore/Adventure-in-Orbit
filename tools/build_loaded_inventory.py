@@ -11,7 +11,7 @@ import io
 
 
 FORGE = {"type": "forge", "version": "47.4.29"}
-STEAM_FILE = "e4steam-forge-mc1.18.2-1.20.2-v0.3.4-lanmc-native-ui.2.jar"
+STEAM_FILE = "e4steam-forge-mc1.18.2-1.20.2-v0.3.8-lanmc-native-ui.2.jar"
 
 
 def digest(path):

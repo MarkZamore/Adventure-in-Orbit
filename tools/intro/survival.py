@@ -6,7 +6,7 @@ import zipfile
 
 def apply(entries, mods):
     # Load the overlay after the resources it replaces, including optional integrations.
-    for mod in ('veil','megacells','expatternprovider','mekaweapons','aehelpers_more','extendedterminal'):
+    for mod in ('megacells','expatternprovider','mekaweapons','aehelpers_more','extendedterminal'):
         entries['META-INF/mods.toml'] += (
             f'[[dependencies.orbitdata]]\nmodId="{mod}"\nmandatory=true\n'
             'versionRange="[0,)"\nordering="AFTER"\nside="BOTH"\n'
@@ -58,20 +58,8 @@ def apply(entries, mods):
 
 def shader_pack(pack):
     mods = pack / "mods"
-    entries = {"pack.mcmeta": b'{"pack":{"pack_format":15,"description":"Orbit - Veil GLSL"}}'}
-    # Intel requires matching varying locations. Keep the same GLSL source
-    # on both sides of the fullscreen pass and avoid a mixed SPIR-V pipeline.
-    base = 'assets/veil/pinwheel/shaders/program/'
-    with zipfile.ZipFile(mods / 'Veil-forge-1.20.1-1.0.0.296-slim.jar') as veil:
-        vertex = base + 'blit_screen.vsh'
-        source = veil.read(vertex)
-        assert source.count(b'layout(location = 0) out vec2 texCoord;') == 1
-        entries[vertex] = source.replace(b'layout(location = 0) out', b'out')
-        entries[base + 'blit_screen.json'] = b'{"vertex":"veil:blit_screen","fragment":"veil:blit_screen"}'
-        compute = base + 'light/indirect_sphere.comp'
-        entries[compute] = (b'#extension GL_ARB_shader_image_load_store : enable\n'
-                            b'#extension GL_ARB_shading_language_420pack : enable\n' + veil.read(compute))
-
+    # Preserve the filename already selected in existing players' resource lists.
+    entries = {"pack.mcmeta": b'{"pack":{"pack_format":15,"description":"Orbit - Baby villager skin"}}'}
 
     # FA Extensions supplies a skin for a different baby mesh at the same path.
     # Reuse the matching skin from the pinned backport above FA in pack order.

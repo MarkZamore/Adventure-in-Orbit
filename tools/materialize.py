@@ -37,10 +37,6 @@ def export(row,inputs,out):
             if origin=='curseforge':
                 group,number=divmod(int(row['versionId']),1000)
                 expected=f'https://mediafilez.forgecdn.net/files/{group}/{number}/'+quote(path.name)
-            elif origin=='github':
-                expected='https://github.com/kokkas56/'+row['project']+'/releases/download/'+row['version']+'/'+quote(path.name)
-            elif origin=='maven':
-                expected='https://maven.blamejared.com/foundry/veil/Veil-forge-1.20.1/'+row['version']+'/'+quote(path.name)
             else:
                 prefix='https://cdn.modrinth.com/data/'+row['project']+'/versions/'+row['versionId']+'/'
                 expected=row['url'] if row['url'].startswith(prefix) else None

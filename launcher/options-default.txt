@@ -61,7 +61,8 @@ key_key.special_ability:key.keyboard.f:ALT
 key_create.keyinfo.toolmenu:key.keyboard.q:ALT
 key_create.keyinfo.toolbelt:key.keyboard.e:ALT
 key_create.keyinfo.rotate_menu:key.keyboard.9:ALT
-key_simulated.keyinfo.rotate_mode:key.keyboard.z:CONTROL
+key_key.valkyrienskies.ship_down:key.keyboard.z:CONTROL
+key_key.valkyrienskies.ship_cruise:key.keyboard.c:CONTROL
 key_key.ae2.wireless_terminal:key.keyboard.a:ALT
 key_key.ae2.wireless_pattern_access_terminal:key.keyboard.p:ALT
 key_key.ae2.wireless_pattern_encoding_terminal:key.keyboard.n:ALT
@@ -106,7 +107,6 @@ key_key.godwand.next_skill:key.keyboard.right.bracket:SHIFT
 key_key.godwand.prev_skill:key.keyboard.left.bracket:SHIFT
 key_key.godwand.primary:key.keyboard.f:SHIFT
 key_key.godwand.secondary:key.keyboard.g:SHIFT
-key_key.veil.editor:key.keyboard.unknown
 key_key.jei.previousRecipePage:key.keyboard.left:CONTROL
 key_key.jei.previousCategory:key.keyboard.left:SHIFT
 key_key.jei.nextCategory:key.keyboard.right:SHIFT

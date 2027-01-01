@@ -5,7 +5,7 @@
     "type": "forge",
     "version": "47.4.29"
   },
-  "upstreamLockSha256": "2326c67acb28921330a7fcc7595b3f8571858af9dc5a15ae1bb6eb1f948376f2",
+  "upstreamLockSha256": "84daf554beb6cf7665b15abf58ca11286bdc19827d94396794caeac25db3d7de",
   "runtimeSources": {
     "artifacts/rimulib-forge-mc1201-62638cb0.jar": "022ee8eb6225c59ad484e3d2387073034fd3dc455204769800c3e55e64414295"
   },
@@ -45,7 +45,6 @@
     "mods/cosycritters-0.3.3+1.20.1-forge.jar": "cc7aeab77f7217e97fcbb354e3939ee73c3fbf002593bcd410a19b882e8624a8",
     "mods/Crafter-Backport-1.0.1.8-1.20.1-forge.jar": "9e6f2041254a76be049b59d1efe4f61036a190a263259acd3cb33dc2672ed6a9",
     "mods/create-1.20.1-6.0.8.jar": "6fbb910c367dbce8e4fc7e5bf64b6edd4de980906ed00af8e47e4af843c0d9b0",
-    "mods/create-aeronautics-bundled-1.20.1-1.3.1-port.1.jar": "e48f4433ba3546a1cebfc67f0e9ee6775e5e7ce2fc2a319deae11ff31832477d",
     "mods/CreativeCore_FORGE_v2.12.44_mc1.20.1.jar": "56c7f51b93a235aa3c3c960ac524dd6a86f268a72f04d9bb56cd232e3aecf13c",
     "mods/creepersfearcats-1.0.1.jar": "808994361c1b11f0709d93ce79c4237b182b57c5db4a09919bb012d508d12f95",
     "mods/cultofazazelforge-1.1.4.12.jar": "92b7eb590241b4c6fbd478f53529807127a2a9bdc5c28f062342df62484b8ed7",
@@ -65,6 +64,7 @@
     "mods/entityculling-forge-1.12.3-mc1.20.1.jar": "6e2e5bee12bca8295cfbe944dded983ce8f328125f28714b116c51ad309f428d",
     "mods/entity_model_features-3.3.17-1.20.1-forge.jar": "fbd8bd6035b1773d03d284f183c53c3342fc3a8e18603c455fc15c62d93dafe3",
     "mods/entity_texture_features-7.2.11-1.20.1-forge.jar": "74e3da10e7ebbbad646c69e74d97767e7216f6d4d21379eaa5313fc184342538",
+    "mods/eureka-1201-1.7.0.jar": "ac3c12a6e575d6400154b140c1bfdce0b0f73c1e7656ea1bda9c383825aee982",
     "mods/expandedae-1.4.3.jar": "321d23bbbb4c95036e0d6f2f1576008f42ad5d330a03072d25611f9f5199f0e2",
     "mods/explosiveenhancement-1.2.0.jar": "aea3fd8c2b2b8cbcf522ae47d392af67d3f60ded48d4ebf0270e2a99f85b431a",
     "mods/ExtendedAE-1.20-1.4.22-forge.jar": "3689f700b9a438cc6c690ba1addc61bc00f60000b30947d0cd7a18de439a7137",
@@ -82,6 +82,7 @@
     "mods/guideme-20.1.15.jar": "cf8052ab3da121012efc59a20e731c24bfe7488dfa556c9b88809f42dea3b24a",
     "mods/Iceberg-1.20.1-forge-1.1.25.jar": "91ad6b459e0c7a16a9f3dc90230248a696600ceec6646aa23263559b8648dbc3",
     "mods/ImmediatelyFast-Forge-1.5.6+1.20.4.jar": "fdf5728ac785c12e4dd7bf1c7b5be133ff6228674fe9ca56f5b445b775f75cc1",
+    "mods/immersive-portals-3.0.7-all.jar": "deb233d1e530e5e208ba6f3529a3b90ad071a06a2dc8d7ea60f14b0d67912efc",
     "mods/ImmersiveUI-FORGE-0.3.0.jar": "7295ae6681b178ed633e951b1f4478d15b2ed7b13836038caf7d3c9427fff1ff",
     "mods/Incendium_1.20.x_v5.3.5.jar": "96068e4d66ea503efebb1e31d28c2d6ce85db749049463cab9f799c8c0ae1e75",
     "mods/InventoryProfilesNext-forge-1.20-1.10.20.jar": "2f664f23ed031f6cfacce01b0461c450e2248435936cb6b7e2e0463c6ec56343",
@@ -123,7 +124,7 @@
     "mods/notenoughanimations-forge-1.12.8-mc1.20.1.jar": "3e0f1c56608dee1743a6bcf13c4a1f17a86e236d7b125e3e84fd271da4581faf",
     "mods/OctoLib-FORGE-0.5.0.2+1.20.1.jar": "ba29d707cb19c718f39a035218bab3f72046f734943a9be5d30efff82345b259",
     "mods/oculus-mc1.20.1-1.8.0.jar": "0945df0cba0f62b3901dd80c3268e5311b770ece78c78037a45db12ac0425fef",
-    "mods/orbit-data-1.1.0.jar": "46ffca68a062e0979a81b4a145d931431889c3c8295caf62ccefc393a21ad635",
+    "mods/orbit-data-1.1.0.jar": "4ce1d87c7d9f40201b87efacd001cdb2203ff769cdef0a85bef6bea3f1ee7363",
     "mods/orbital_railgun-1.4.2.jar": "259c9ee45468dc33dcbea36517caaa679f60c8bebc216f67ec6f47c181fc5242",
     "mods/PackagedAuto-1.20.1-3.4.15.47.jar": "c4b2c164e78e883495bd0a7f29cb1dd37d8c9e1f2bff49751e947e4c68716838",
     "mods/particlepresets-1.0.1-forge-1.20.1.jar": "99e531ff4c0dfa5a1193c48b591dd0f75094efed45f3cd34edfa75e22db1dd39",
@@ -138,7 +139,6 @@
     "mods/rimulib-1.4.6-forge.jar": "1fea5ab45efe019f72f812ea08249b209c718fdd67fe211bcaedac035472765e",
     "mods/ronova-forge-1.13.1-mc1.20.1.jar": "d614af6b9414f822475a73cf1b44e1321f4b9b612c55e442de4d8f4d0f58bc60",
     "mods/rubidium-extra-0.5.4.4+mc1.20.1-build.131.jar": "32c28582040dfab4e167542bf319107296e9eff3cb17f4f576eba036f2d256da",
-    "mods/sable-forge-1.20.1-2.0.5-port.1.jar": "810e0a73bed5652f15a8f6254e248554d39a83742c1d5425139602e5c0e14b85",
     "mods/shulkerboxtooltip-forge-4.0.4+1.20.1.jar": "2bf211c1cd627cab26ddaf54624b4968c360ec00c127040f112aac644089e96f",
     "mods/siren_head-1.20.1-2.1.6 (1).jar": "1c029fa20827a3e304bc6c2829f11ede21990ca7ce8fc198bc3b7c7394bda83c",
     "mods/skindeep-0.7.0-1.20.1-neoforge.jar": "588fa34953a61aecf6f1a6d732c0abe5e241e1542fd7f6734622b0e210eb0e24",
@@ -160,9 +160,9 @@
     "mods/travelersbackpack-forge-1.20.1-9.1.61.jar": "7b06c822b39ca0f7ef2a202d6df52a86dcd4c7b41a9400dcfe9aa767c4a99c37",
     "mods/unbound-forge-1.20.1-0.19.0.jar": "e7aa445a34584d20677cbd3c975955a1f9b1363e61837730605614bdb558104a",
     "mods/upgrader-forge-1.2.1+1.20.1.jar": "b145adbf1f47e9d63746eb0f47c503e23acf6a4e627d306b2209c3a657e67a75",
+    "mods/valkyrienskies-120-2.4.11.jar": "f99f24de62015451a047f90484cf9d25970cac350105b581c22b2d5247ebfd53",
     "mods/VanillaBackport-forge-1.20.1-1.2.2.jar": "d009a371a86a2d0cd48a64739035213ab24e35ad67e0fa0b7b46550b930bffb5",
     "mods/variantsandventures-forge-1.0.31+mc1.20.1.jar": "7e0642de5c5d0d9d0e47571be793b114bc300f115ed7cea3255df2bdd1cb0695",
-    "mods/Veil-forge-1.20.1-1.0.0.296-slim.jar": "296c693c659a81b9baa0c778d29a5ab89c56bbb46b5245a3bc2213bd0485f492",
     "mods/videointro-forge-1.20.1-1.0.1-orbit.jar": "e4b6f2012c670bc1b32bce93fdb6c77dc8f44bbbe323ae48eb1cebb3eb32df15",
     "mods/wakes-1.20.1-Forge-1.4.2.jar": "1428a04c548e108257881b731f4ed03644d11ecf8a4f0ad5ca1d294508f64a6b",
     "mods/waterframes-FORGE-mc1.20.1-v3.0.0-alpha.2.jar": "0b64dd97574e7eb6b8cbb09ce796fe51649054282fa264a3ff0f7e99f5d75163",
@@ -268,23 +268,6 @@
       "version": "2.1.2",
       "source": "mods/aeinfinitybooster-forge-2.1.2-mc1.20.1.jar",
       "nativeSourceFile": "aeinfinitybooster-forge-2.1.2-mc1.20.1.jar"
-    },
-    {
-      "id": "aeronautics",
-      "name": "Create Aeronautics",
-      "version": "1.3.1-port.1",
-      "source": "mods/create-aeronautics-bundled-1.20.1-1.3.1-port.1.jar",
-      "nativeSourceFile": "dev.eriksonn.aeronautics.aeronautics-forge-1.20.1-1.3.1-port.1.jar",
-      "nativeNestedPaths": [
-        "META-INF/jarjar/dev.eriksonn.aeronautics.aeronautics-forge-1.20.1-1.3.1-port.1.jar"
-      ]
-    },
-    {
-      "id": "aeronautics_bundled",
-      "name": "Create Aeronautics",
-      "version": "1.3.1-port.1",
-      "source": "mods/create-aeronautics-bundled-1.20.1-1.3.1-port.1.jar",
-      "nativeSourceFile": "create-aeronautics-bundled-1.20.1-1.3.1-port.1.jar"
     },
     {
       "id": "alexscaves",
@@ -930,11 +913,25 @@
       "nativeSourceFile": "the-illusioner-1.6.1-1.20.1-forge.jar"
     },
     {
+      "id": "imm_ptl_core",
+      "name": "Immersive Portals Core",
+      "version": "3.0.7",
+      "source": "mods/immersive-portals-3.0.7-all.jar",
+      "nativeSourceFile": "immersive-portals-3.0.7-all.jar"
+    },
+    {
       "id": "immediatelyfast",
       "name": "ImmediatelyFast",
       "version": "1.5.6+1.20.4",
       "source": "mods/ImmediatelyFast-Forge-1.5.6+1.20.4.jar",
       "nativeSourceFile": "ImmediatelyFast-Forge-1.5.6+1.20.4.jar"
+    },
+    {
+      "id": "immersive_portals",
+      "name": "Immersive Portals",
+      "version": "3.0.7",
+      "source": "mods/immersive-portals-3.0.7-all.jar",
+      "nativeSourceFile": "immersive-portals-3.0.7-all.jar"
     },
     {
       "id": "immersiveui",
@@ -1283,16 +1280,6 @@
       "nativeSourceFile": "oculus-mc1.20.1-1.8.0.jar"
     },
     {
-      "id": "offroad",
-      "name": "Create Offroad",
-      "version": "1.3.1-port.1",
-      "source": "mods/create-aeronautics-bundled-1.20.1-1.3.1-port.1.jar",
-      "nativeSourceFile": "dev.ryanhcode.offroad.offroad-forge-1.20.1-1.3.1-port.1.jar",
-      "nativeNestedPaths": [
-        "META-INF/jarjar/dev.ryanhcode.offroad.offroad-forge-1.20.1-1.3.1-port.1.jar"
-      ]
-    },
-    {
       "id": "orbital_railgun",
       "name": "Orbital Railgun Forge",
       "version": "1.4.2",
@@ -1383,6 +1370,13 @@
       ]
     },
     {
+      "id": "q_misc_util",
+      "name": "QMiscUtil",
+      "version": "3.0.7",
+      "source": "mods/immersive-portals-3.0.7-all.jar",
+      "nativeSourceFile": "immersive-portals-3.0.7-all.jar"
+    },
+    {
       "id": "resourcefullib",
       "name": "Resourceful Lib",
       "version": "2.1.29",
@@ -1418,13 +1412,6 @@
       "nativeSourceFile": "embeddium-0.3.31+mc1.20.1.jar"
     },
     {
-      "id": "sable",
-      "name": "Sable",
-      "version": "2.0.5-port.1",
-      "source": "mods/sable-forge-1.20.1-2.0.5-port.1.jar",
-      "nativeSourceFile": "sable-forge-1.20.1-2.0.5-port.1.jar"
-    },
-    {
       "id": "senorbestia",
       "name": "Мистер Бист",
       "version": "1.0.0",
@@ -1458,16 +1445,6 @@
       "version": "4.0.4+1.20.1",
       "source": "mods/shulkerboxtooltip-forge-4.0.4+1.20.1.jar",
       "nativeSourceFile": "shulkerboxtooltip-forge-4.0.4+1.20.1.jar"
-    },
-    {
-      "id": "simulated",
-      "name": "Create Simulated",
-      "version": "1.3.1-port.1",
-      "source": "mods/create-aeronautics-bundled-1.20.1-1.3.1-port.1.jar",
-      "nativeSourceFile": "dev.simulated_team.simulated.simulated-forge-1.20.1-1.3.1-port.1.jar",
-      "nativeNestedPaths": [
-        "META-INF/jarjar/dev.simulated_team.simulated.simulated-forge-1.20.1-1.3.1-port.1.jar"
-      ]
     },
     {
       "id": "siren_head",
@@ -1626,6 +1603,13 @@
       "nativeSourceFile": "upgrader-forge-1.2.1+1.20.1.jar"
     },
     {
+      "id": "valkyrienskies",
+      "name": "Valkyrien Skies 2",
+      "version": "2.4.11",
+      "source": "mods/valkyrienskies-120-2.4.11.jar",
+      "nativeSourceFile": "valkyrienskies-120-2.4.11.jar"
+    },
+    {
       "id": "vanillabackport",
       "name": "VanillaBackport",
       "version": "1.2.2",
@@ -1640,18 +1624,28 @@
       "nativeSourceFile": "variantsandventures-forge-1.0.31+mc1.20.1.jar"
     },
     {
-      "id": "veil",
-      "name": "Veil",
-      "version": "1.0.0",
-      "source": "mods/Veil-forge-1.20.1-1.0.0.296-slim.jar",
-      "nativeSourceFile": "Veil-forge-1.20.1-1.0.0.296-slim.jar"
-    },
-    {
       "id": "videointro",
       "name": "Video Intro",
       "version": "1.0.1",
       "source": "mods/videointro-forge-1.20.1-1.0.1-orbit.jar",
       "nativeSourceFile": "videointro-forge-1.20.1-1.0.1-orbit.jar"
+    },
+    {
+      "id": "vs_eureka",
+      "name": "VS Eureka Mod",
+      "version": "1.7.0",
+      "source": "mods/eureka-1201-1.7.0.jar",
+      "nativeSourceFile": "eureka-1201-1.7.0.jar"
+    },
+    {
+      "id": "vs_translations",
+      "name": "Valkyrien Skies Community Translations",
+      "version": "1.1.1",
+      "source": "mods/eureka-1201-1.7.0.jar",
+      "nativeSourceFile": "vs-translations-forge-1.20.1-1.1.1.jar",
+      "nativeNestedPaths": [
+        "META-INF/jars/vs-translations-forge-1.20.1-1.1.1.jar"
+      ]
     },
     {
       "id": "wakes",

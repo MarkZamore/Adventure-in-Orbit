@@ -7,6 +7,11 @@ pack=Path(sys.argv[1])
 out=Path(sys.argv[2])
 rows=json.loads((root/'upstream-lock.json').read_bytes())
 entries={'README.md':(root/'DISTRIBUTION.md').read_bytes(),'upstream-lock.json':(root/'upstream-lock.json').read_bytes()}
+entries['immersive-portals-neoforge/LICENSE']=(root/'tools/LICENSE.immersive-portals.txt').read_bytes()
+entries['eureka/LICENSE']=(root/'tools/LICENSE.eureka.txt').read_bytes()
+entries['valkyrien-skies/LICENSE']=(root/'tools/LICENSE.valkyrien-skies.txt').read_bytes()
+entries['valkyrien-skies/COPYING']=(root/'tools/COPYING.GPL-3.0.txt').read_bytes()
+entries['valkyrien-skies/APACHE-2.0']=entries['eureka/LICENSE']
 def collect(z,prefix,depth=0):
     if depth>4:raise ValueError(prefix)
     for info in z.infolist():

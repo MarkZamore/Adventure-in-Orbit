@@ -80,7 +80,7 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
         System.out.println("[Orbit] Appearance preset applied to "+node.name);
         return out.toByteArray();
     }
-    private static boolean siren, catastrophe, previewMarker, limbFrames, directMenu, veilNotice, libIPN, steve, aeroLayers, nativeSet;
+    private static boolean vsPortalFrustum, soundSnapshot, dog, siren, catastrophe, previewMarker, limbFrames, directMenu, libIPN, steve;
     private static void pose(InsnList list,String action){
         String owner="com/mojang/blaze3d/vertex/PoseStack";
         list.add(new VarInsnNode(ALOAD,1));
@@ -141,17 +141,17 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
         flux=pinned("AppliedFlux-1.20-1.3.7-forge.jar","7673b0e44ee5f247fe224c09b8178f500a01a96e7d07baa77a4a5a110462eaea");
         party=pinned("mrbeast_rus.jar","74b6cd45d6530643a5cc9fd7f0e352671eed862cb45aa6344dbf69246875bac6");
         emf=pinned("entity_model_features-3.3.17-1.20.1-forge.jar","fbd8bd6035b1773d03d284f183c53c3342fc3a8e18603c455fc15c62d93dafe3");
-        aeroLayers=pinned("create-aeronautics-bundled-1.20.1-1.3.1-port.1.jar","e48f4433ba3546a1cebfc67f0e9ee6775e5e7ce2fc2a319deae11ff31832477d")
-            && pinned("appliedenergistics2-forge-15.4.12.jar","b9c5928893a20d3feb0b4393e2c23d756a16d9abee24d9c14c98e6096d53844d");
-        nativeSet=aeroLayers && pinned("embeddium-0.3.31+mc1.20.1.jar","eed3d1325f2acc2fd4e69bb495e5ccb91d962126ac5330f0582ebc2a3daf47fb");
-        veilNotice=nativeSet && pinned("Veil-forge-1.20.1-1.0.0.296-slim.jar","296c693c659a81b9baa0c778d29a5ab89c56bbb46b5245a3bc2213bd0485f492");
         libIPN=pinned("libIPN-forge-1.20-4.0.2.jar","cb96fa15eddc74c243677f7f5b6e3ecaa87bb33f4854ae0353646f304058add6");
         steve=pinned("grotesque_steve-1.4.2-forge-1.20.1.jar","7edde5b1506a69a725412769525ba16122b1dd4c38e35f3edc5c015eef3a6f63");
         silentPrompt=pinned("videointro-forge-1.20.1-1.0.1-orbit.jar","e4b6f2012c670bc1b32bce93fdb6c77dc8f44bbbe323ae48eb1cebb3eb32df15");
+        vsPortalFrustum=pinned("immersive-portals-3.0.7-all.jar","deb233d1e530e5e208ba6f3529a3b90ad071a06a2dc8d7ea60f14b0d67912efc")
+                && pinned("valkyrienskies-120-2.4.11.jar","f99f24de62015451a047f90484cf9d25970cac350105b581c22b2d5247ebfd53");
+        dog=pinned("DogSkinwalker-1.0.2.jar","95090cdb54ac242f52bd17f38da98ee393be5ee141384c1d9afc63531a3b42bf");
         siren=pinned("siren_head-1.20.1-2.1.6 (1).jar","1c029fa20827a3e304bc6c2829f11ede21990ca7ce8fc198bc3b7c7394bda83c");
         catastrophe=pinned("Catastrophe-Mod-1.20.1-Forge-2.3.2.jar","15a07f3ccba195b0fcbf69b41c943a5cd7e1328826f124200aa6093a00e48dca");
         previewMarker=pinned("ronova-forge-1.13.1-mc1.20.1.jar","d614af6b9414f822475a73cf1b44e1321f4b9b612c55e442de4d8f4d0f58bc60");
         limbFrames=pinned("limbbylimb-0.4.2-1.20.1-neoforge.jar","f1887967aec98f3350067b436f121ab54023e73eb46e6c328078fea16bce7ed0");
+        soundSnapshot=vsPortalFrustum && pinned("sound-physics-remastered-forge-1.20.1-1.5.1.jar","1d7a0d4cdbdee61532dd23ddbc2833292e945d8ec2d20f3271af86b02b0fc108");
         customize=pinned("AuraFarm-1.0.0-alpha.jar","16f986f32d95a94fce50e74fc7b524fb6194b580e5470e57631da328cb9ab7b7");
         directMenu = pinned("NeoJenny-forge-1.20.1.jar","c3ce891d048d6f218bafde82cc1b7216b8f115b275a195a093061ec4260d3607");
         if(pinned("tiny_takeover_backport-forge-1.20.1-1.8.4.jar","6490334c82861e89ddce6ef8261f026718efa0089230a94052b1ff6dcf3e705b")
@@ -483,8 +483,278 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
         node.accept(out);
         return out.toByteArray();
     }
+    private static byte[] auraSkulls(String name,byte[] bytes){
+        String renderer="net/minecraft/client/renderer/blockentity/SkullBlockRenderer";
+        String entity="net/minecraft/world/level/block/entity/SkullBlockEntity";
+        String helper="orbit/AuraSkulls";
+        if(!name.equals(renderer) && !name.equals(entity) &&
+                !name.equals("net/minecraft/world/item/PlayerHeadItem"))return null;
+        ClassNode node=new ClassNode();
+        new ClassReader(bytes).accept(node,0);
+        boolean changed=false;
+        for(MethodNode m:node.methods){
+            if(name.equals(entity) && m.name.equals("m_155738_") &&
+                    m.desc.equals("(Lcom/mojang/authlib/GameProfile;Ljava/util/function/Consumer;)V")){
+                LabelNode vanilla=new LabelNode();
+                InsnList code=new InsnList();
+                code.add(new VarInsnNode(ALOAD,0));
+                code.add(new VarInsnNode(ALOAD,1));
+                code.add(new MethodInsnNode(INVOKESTATIC,helper,"resolve",
+                        "(Lcom/mojang/authlib/GameProfile;Ljava/util/function/Consumer;)Z",false));
+                code.add(new JumpInsnNode(IFEQ,vanilla));
+                code.add(new InsnNode(RETURN));
+                code.add(vanilla);
+                code.add(new FrameNode(F_SAME,0,null,0,null));
+                m.instructions.insert(code);
+                changed=true;
+            }
+            if(name.endsWith("/PlayerHeadItem") && m.name.equals("m_142312_") &&
+                    m.desc.equals("(Lnet/minecraft/nbt/CompoundTag;)V")){
+                InsnList code=new InsnList();
+                code.add(new VarInsnNode(ALOAD,1));
+                code.add(new MethodInsnNode(INVOKESTATIC,helper,"decorate",m.desc,false));
+                m.instructions.insert(code);
+                changed=true;
+            }
+            // Forge and renderer mixins can insert instructions between the owner
+            // load and render type selection. Hook the two shared static methods
+            // directly, independent of local variable slots and call-site layout.
+            if(name.equals(renderer) && (m.access & ACC_STATIC)!=0){
+                if(m.name.equals("m_112523_") && m.desc.startsWith("(Lnet/minecraft/world/level/block/SkullBlock$Type;Lcom/mojang/authlib/GameProfile;)")){
+                    InsnList code=new InsnList();
+                    code.add(new VarInsnNode(ALOAD,0));
+                    code.add(new VarInsnNode(ALOAD,1));
+                    code.add(new MethodInsnNode(INVOKESTATIC,helper,"select",
+                            "(Lnet/minecraft/world/level/block/SkullBlock$Type;Lcom/mojang/authlib/GameProfile;)V",false));
+                    m.instructions.insert(code);
+                    changed=true;
+                }
+                if(m.name.equals("m_173663_") && m.desc.startsWith("(Lnet/minecraft/core/Direction;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I")){
+                    LabelNode vanilla=new LabelNode();
+                    InsnList code=new InsnList();
+                    code.add(new VarInsnNode(ALOAD,0));
+                    code.add(new VarInsnNode(FLOAD,1));
+                    code.add(new VarInsnNode(ALOAD,3));
+                    code.add(new VarInsnNode(ILOAD,5));
+                    code.add(new MethodInsnNode(INVOKESTATIC,helper,"draw",
+                            "(Lnet/minecraft/core/Direction;FLcom/mojang/blaze3d/vertex/PoseStack;I)Z",false));
+                    code.add(new JumpInsnNode(IFEQ,vanilla));
+                    code.add(new InsnNode(RETURN));
+                    code.add(vanilla);
+                    code.add(new FrameNode(F_SAME,0,null,0,null));
+                    m.instructions.insert(code);
+                    changed=true;
+                }
+            }
+        }
+        if(changed && name.equals(renderer))System.out.println("[Orbit] Aura skull renderer installed");
+        if(!changed)return null;
+        ClassWriter out=new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        node.accept(out);
+        return out.toByteArray();
+    }
+    // Immersive Portals already replaces the unbounded frustum loop.
+    // Drop only the redundant VS injection, keeping the remaining VS hooks.
+    public static void portalFrustumMixin(Object node) throws ReflectiveOperationException {
+        if(!"org/valkyrienskies/mod/mixin/feature/fix_frustum_dead_loop/MixinFrustum".equals(
+                node.getClass().getField("name").get(node)))return;
+        var methods=((java.util.List<?>)node.getClass().getField("methods").get(node)).iterator();
+        while(methods.hasNext()){
+            Object m=methods.next();
+            if("checkIfItsExceeded".equals(m.getClass().getField("name").get(m)))methods.remove();
+        }
+    }
     public byte[] transform(ClassLoader loader,String name,Class<?> type,ProtectionDomain domain,byte[] data) {
         if(name==null)return null;
+        if(customize){
+            byte[] skulls=auraSkulls(name,data);
+            if(skulls!=null)return skulls;
+        }
+        if(soundSnapshot && name.equals("com/sonicether/soundphysics/SoundPhysics")){
+            // Portal world creation can precede the first audio snapshot. Use
+            // Sound Physics' own no-level branch until the clone is available.
+            ClassNode sound=new ClassNode();
+            new ClassReader(data).accept(sound,0);
+            String slot="orbit$audioSnapshot", local="java/lang/ThreadLocal", field="Ljava/lang/ThreadLocal;";
+            String proxy="com/sonicether/soundphysics/world/ClientLevelProxy";
+            // Keep one immutable view for the whole calculation. The portal can
+            // unload a dimension between the initial check and a later raycast.
+            sound.fields.add(new FieldNode(ACC_PRIVATE|ACC_STATIC|ACC_FINAL,slot,field,null,null));
+            for(MethodNode method:sound.methods){
+                InsnList enter=new InsnList();
+                if(method.name.equals("<clinit>")){
+                    enter.add(new TypeInsnNode(NEW,local));
+                    enter.add(new InsnNode(DUP));
+                    enter.add(new MethodInsnNode(INVOKESPECIAL,local,"<init>","()V",false));
+                    enter.add(new FieldInsnNode(PUTSTATIC,name,slot,field));
+                }else if(method.name.equals("getLevelProxy")){
+                    LabelNode normal=new LabelNode();
+                    enter.add(new FieldInsnNode(GETSTATIC,name,slot,field));
+                    enter.add(new MethodInsnNode(INVOKEVIRTUAL,local,"get","()Ljava/lang/Object;",false));
+                    enter.add(new InsnNode(DUP));
+                    enter.add(new JumpInsnNode(IFNULL,normal));
+                    enter.add(new TypeInsnNode(CHECKCAST,proxy));
+                    enter.add(new InsnNode(ARETURN));
+                    enter.add(normal);
+                    enter.add(new FrameNode(F_SAME1,0,null,1,new Object[]{"java/lang/Object"}));
+                    enter.add(new InsnNode(POP));
+                }
+                method.instructions.insert(enter);
+            }
+            for(MethodNode m:sound.methods)if(m.name.equals("evaluateEnvironment")){
+                int guards=0;
+                for(var ins:m.instructions.toArray())if(ins instanceof JumpInsnNode jump &&
+                        jump.getOpcode()==IFNULL && ++guards==2){
+                    InsnList probe=new InsnList();
+                    probe.add(new MethodInsnNode(INVOKESTATIC,name,"getLevelProxy",
+                            "()Lcom/sonicether/soundphysics/world/ClientLevelProxy;",false));
+                    probe.add(new InsnNode(DUP));
+                    probe.add(new FieldInsnNode(GETSTATIC,name,slot,field));
+                    probe.add(new InsnNode(SWAP));
+                    probe.add(new MethodInsnNode(INVOKEVIRTUAL,local,"set","(Ljava/lang/Object;)V",false));
+                    probe.add(new JumpInsnNode(IFNULL,jump.label));
+                    m.instructions.insert(ins,probe);
+                    LabelNode start=new LabelNode(),end=new LabelNode();
+                    m.instructions.insert(start);
+                    m.instructions.add(end);
+                    m.instructions.add(new FrameNode(F_FULL,0,null,1,new Object[]{"java/lang/Throwable"}));
+                    m.instructions.add(new InsnNode(ATHROW));
+                    m.tryCatchBlocks.add(new TryCatchBlockNode(start,end,end,null));
+                    for(var exit:m.instructions.toArray())if(exit.getOpcode()==ARETURN || exit.getOpcode()==ATHROW){
+                        m.instructions.insertBefore(exit,new FieldInsnNode(GETSTATIC,name,slot,field));
+                        m.instructions.insertBefore(exit,new MethodInsnNode(INVOKEVIRTUAL,local,"remove","()V",false));
+                    }
+                    ClassWriter writer=new ClassWriter(ClassWriter.COMPUTE_MAXS);
+                    sound.accept(writer);
+                    System.out.println("[Orbit] Sound snapshot guard");
+                    return writer.toByteArray();
+                }
+            }
+        }
+        if(vsPortalFrustum && name.equals("org/spongepowered/asm/mixin/transformer/MixinInfo")){
+            ClassNode info=new ClassNode();
+            new ClassReader(data).accept(info,0);
+            // Mixin is in the boot module layer, isolated from the agent loader.
+            var helpers=new ClassNode();
+            try(var in=BackportCompat.class.getResourceAsStream("BackportCompat.class")){
+                new ClassReader(in.readAllBytes()).accept(helpers,0);
+            }catch(java.io.IOException e){throw new IllegalStateException(e);}
+            info.methods.add(helpers.methods.stream().filter(x->x.name.equals("portalFrustumMixin")).findFirst().orElseThrow());
+            for(MethodNode m:info.methods)if(m.name.equals("loadMixinClass"))
+                for(var op:m.instructions.toArray())if(op.getOpcode()==ARETURN){
+                    m.instructions.insertBefore(op,new InsnNode(DUP));
+                    m.instructions.insertBefore(op,new MethodInsnNode(INVOKESTATIC,name,"portalFrustumMixin","(Ljava/lang/Object;)V",false));
+                }
+            ClassWriter out=new ClassWriter(ClassWriter.COMPUTE_MAXS);
+            info.accept(out);
+            return out.toByteArray();
+        }
+        if(customize && limbFrames && name.equals("fr/limbbylimb/client/gore/Decapitations")){
+            ClassNode heads=new ClassNode();
+            new ClassReader(data).accept(heads,0);
+            for(MethodNode m:heads.methods){
+                if(m.name.equals("clear"))m.instructions.insert(new MethodInsnNode(INVOKESTATIC,
+                        "orbit/SceneBody","clearHeads","()V",false));
+                if(m.name.equals("onTorn"))for(var op:m.instructions.toArray())
+                    if(op instanceof MethodInsnNode call && call.name.equals("<init>") && call.owner.equals(name+"$Severed")){
+                        InsnList snapshot=new InsnList();
+                        snapshot.add(new InsnNode(DUP));
+                        snapshot.add(new FieldInsnNode(GETFIELD,call.owner,"id","I"));
+                        snapshot.add(new VarInsnNode(ALOAD,0));
+                        snapshot.add(new InsnNode(SWAP));
+                        snapshot.add(new MethodInsnNode(INVOKESTATIC,"orbit/SceneBody","captureLimbHead","(Ljava/util/UUID;I)V",false));
+                        m.instructions.insert(op,snapshot);
+                    }
+            }
+            ClassWriter writer=new ClassWriter(ClassWriter.COMPUTE_MAXS);
+            heads.accept(writer);
+            return writer.toByteArray();
+        }
+        if(customize && limbFrames && name.equals("fr/limbbylimb/client/gore/HeadRenderer")){
+            String gore="fr/limbbylimb/client/gore/";
+            ClassNode renderer=new ClassNode();
+            new ClassReader(data).accept(renderer,0);
+            int edits=0;
+            // Keep the existing placement, rotation, armor and wound layers.
+            for(MethodNode m:renderer.methods)if(m.name.equals("draw"))
+                for(var op:m.instructions.toArray())if(op instanceof MethodInsnNode call &&
+                        call.owner.equals(gore+"TornMesh") && call.name.equals("quads") &&
+                        op.getPrevious() instanceof FieldInsnNode layer &&
+                        (layer.name.equals("SKIN") || layer.name.equals("SLEEVE"))){
+                    InsnList args=new InsnList();
+                    args.add(new VarInsnNode(ALOAD,7));
+                    args.add(new MethodInsnNode(INVOKEVIRTUAL,gore+"Decapitations$DrawnHead","owner","()Ljava/util/UUID;",false));
+                    args.add(new VarInsnNode(ALOAD,7));
+                    args.add(new MethodInsnNode(INVOKEVIRTUAL,gore+"Decapitations$DrawnHead","id","()I",false));
+                    args.add(new VarInsnNode(ALOAD,1));
+                    args.add(new VarInsnNode(ILOAD,13));
+                    args.add(new VarInsnNode(ILOAD,5));
+                    args.add(new InsnNode(layer.name.equals("SLEEVE")?ICONST_1:ICONST_0));
+                    args.add(new MethodInsnNode(INVOKESTATIC,"orbit/SceneBody","limbHead",
+                            "(Ljava/util/List;Ljava/util/UUID;ILcom/mojang/blaze3d/vertex/PoseStack;IIZ)Ljava/util/List;",false));
+                    m.instructions.insert(op,args);
+                    edits++;
+                }
+            if(edits!=2)return null;
+            ClassWriter writer=new ClassWriter(ClassWriter.COMPUTE_MAXS);
+            renderer.accept(writer);
+            System.out.println("[Orbit] Limb by Limb Aura head hooks installed");
+            return writer.toByteArray();
+        }
+        if(customize && dog && name.equals("com/ved/skeletonsfeardogs/client/ClientEvents$ForgeBus")){
+            ClassNode bus=new ClassNode();
+            new ClassReader(data).accept(bus,0);
+            String event="net/minecraftforge/client/event/RenderLivingEvent$Pre";
+            for(MethodNode m:bus.methods)if(m.name.equals("onPre") && m.desc.equals("(L"+event+";)V")){
+                InsnList guard=new InsnList();
+                LabelNode normal=new LabelNode();
+                guard.add(new VarInsnNode(ALOAD,0));
+                guard.add(new MethodInsnNode(INVOKEVIRTUAL,event,"getEntity","()Lnet/minecraft/world/entity/LivingEntity;",false));
+                guard.add(new LdcInsnNode(Type.getObjectType("com/ved/skeletonsfeardogs/BoneChunkEntity")));
+                guard.add(new MethodInsnNode(INVOKESTATIC,"orbit/SceneBody","dogCorpse",
+                        "(Lnet/minecraft/world/entity/LivingEntity;Ljava/lang/Class;)Z",false));
+                guard.add(new JumpInsnNode(IFEQ,normal));
+                guard.add(new VarInsnNode(ALOAD,0));
+                guard.add(new InsnNode(ICONST_1));
+                guard.add(new MethodInsnNode(INVOKEVIRTUAL,event,"setCanceled","(Z)V",false));
+                guard.add(new InsnNode(RETURN));
+                guard.add(normal);
+                guard.add(new FrameNode(F_SAME,0,null,0,null));
+                m.instructions.insert(guard);
+                ClassWriter writer=new ClassWriter(ClassWriter.COMPUTE_MAXS);
+                bus.accept(writer);
+                return writer.toByteArray();
+            }
+        }
+        if(customize && dog && name.equals("com/ved/skeletonsfeardogs/client/BoneChunkRenderer")){
+            String chunk="com/ved/skeletonsfeardogs/BoneChunkEntity";
+            String part="Lnet/minecraft/client/model/geom/ModelPart;";
+            ClassNode renderer=new ClassNode();
+            new ClassReader(data).accept(renderer,0);
+            for(MethodNode m:renderer.methods)if(m.name.equals("render") && m.desc.startsWith("(L"+chunk+";"))
+                for(var op:m.instructions.toArray())if(op instanceof MethodInsnNode call &&
+                        call.name.equals("m_104306_") && call.owner.equals("net/minecraft/client/model/geom/ModelPart")){
+                    // Leave the animal animation, physics and fragment pose intact.
+                    InsnList args=new InsnList();
+                    for(String getter:new String[]{"getSkin","getMask","getOwner"}){
+                        args.add(new VarInsnNode(ALOAD,1));
+                        args.add(new MethodInsnNode(INVOKEVIRTUAL,chunk,getter,
+                                getter.equals("getOwner")?"()Ljava/lang/String;":"()I",false));
+                    }
+                    args.add(new VarInsnNode(ALOAD,5));
+                    args.add(new VarInsnNode(ALOAD,0));
+                    args.add(new FieldInsnNode(GETFIELD,name,"pSlim",part));
+                    args.add(new VarInsnNode(ALOAD,1));
+                    m.instructions.insertBefore(call,args);
+                    String desc="("+part+call.desc.substring(1,call.desc.indexOf(')'))+
+                            "IILjava/lang/String;Lnet/minecraft/client/renderer/MultiBufferSource;"+part+"Lnet/minecraft/world/entity/Entity;)V";
+                    m.instructions.set(call,new MethodInsnNode(INVOKESTATIC,"orbit/SceneBody","dogPart",desc,false));
+                    ClassWriter writer=new ClassWriter(ClassWriter.COMPUTE_MAXS);
+                    renderer.accept(writer);
+                    System.out.println("[Orbit] DogSkinwalker Aura fragments installed");
+                    return writer.toByteArray();
+                }
+        }
         // 2.1.6 only looks within +/-35 x/z and +/-6 y. The stock exclusion
         // radius rejects every candidate. Keep custom radii and ritual spawns.
         if(siren && (name.equals("net/sph/sirenhead/config/ServerConfig") ||
@@ -841,31 +1111,6 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
                 }
             }
         }
-        // Veil queues this incompatibility notice before fonts have loaded.
-        // Keep its Sodium check and report it in the log. Other toasts, including
-        // any subsequent attempts to enable deferred rendering, remain intact.
-        if(veilNotice && name.equals("foundry/veil/VeilClient")){
-            ClassNode node=new ClassNode();
-            new ClassReader(data).accept(node,0);
-            for(MethodNode m:node.methods)if(m.name.equals("lambda$init$2")){
-                for(var op:m.instructions.toArray())if(op instanceof MethodInsnNode call &&
-                        call.getOpcode()==INVOKESTATIC && call.owner.equals("net/minecraft/client/gui/components/toasts/SystemToast") &&
-                        call.name.equals("m_94855_") && call.getPrevious() instanceof FieldInsnNode desc &&
-                        desc.name.equals("UNSUPPORTED_SODIUM_DESC")){
-                    InsnList log=new InsnList();
-                    log.add(new InsnNode(POP2));
-                    log.add(new InsnNode(POP2));
-                    log.add(new FieldInsnNode(GETSTATIC,"java/lang/System","out","Ljava/io/PrintStream;"));
-                    log.add(new LdcInsnNode("[Orbit] Veil deferred rendering unavailable with Embeddium"));
-                    log.add(new MethodInsnNode(INVOKEVIRTUAL,"java/io/PrintStream","println","(Ljava/lang/String;)V",false));
-                    m.instructions.insertBefore(call,log);
-                    m.instructions.remove(call);
-                    ClassWriter writer=new ClassWriter(0);
-                    node.accept(writer);
-                    return writer.toByteArray();
-                }
-            }
-        }
         // libIPN encodes mouse buttons as button - 100. An unbound key (-1)
         // otherwise becomes an out-of-range GLFW mouse button (99).
         if(libIPN && name.equals("org/anti_ad/mc/common/input/GlobalInputHandler")){
@@ -889,7 +1134,7 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
                 }
             }
         }
-        if(steve && nativeSet && name.equals("net/mde/grotesquesteve/procedures/SteveResetProcedure")){
+        if(steve && name.equals("net/mde/grotesquesteve/procedures/SteveResetProcedure")){
             ClassNode node=new ClassNode();
             new ClassReader(data).accept(node,0);
             for(MethodNode m:node.methods)if(m.name.equals("findEntityInWorldRange")){
@@ -902,48 +1147,6 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
                     System.out.println("[Orbit] Steve reset uses loaded entities");
                     return writer.toByteArray();
                 }
-            }
-        }
-        // The 32-entry mask cache cannot index the two extra levitite layers.
-        // Leave vanilla Forge sets in place without disabling the item renderer.
-        if(nativeSet && name.equals("me/jellysquid/mods/sodium/mixin/SodiumMixinPlugin")){
-            ClassNode node=new ClassNode();
-            new ClassReader(data).accept(node,0);
-            for(MethodNode m:node.methods){
-                if(!m.name.equals("isMixinEnabled") || !m.desc.equals("(Ljava/lang/String;)Z"))continue;
-                for(var op:m.instructions.toArray())if(op.getOpcode()==IRETURN){
-                    InsnList check=new InsnList();
-                    check.add(new LdcInsnNode("features.render.model.ChunkRenderTypeSetMixin"));
-                    check.add(new VarInsnNode(ALOAD,1));
-                    check.add(new MethodInsnNode(INVOKEVIRTUAL,"java/lang/String","equals","(Ljava/lang/Object;)Z",false));
-                    check.add(new InsnNode(ICONST_1));
-                    check.add(new InsnNode(IXOR));
-                    check.add(new InsnNode(IAND));
-                    m.instructions.insertBefore(op,check);
-                }
-                System.out.println("[Orbit] Forge chunk layer sets");
-                ClassWriter writer=new ClassWriter(ClassWriter.COMPUTE_MAXS);
-                node.accept(writer);
-                return writer.toByteArray();
-            }
-        }
-        // AE2 enumerates chunk layers before Aeronautics assigns the two new IDs.
-        // Reuse the port's idempotent setup on the render thread before that enumeration.
-        String event="dev/eriksonn/aeronautics/neoforge/events/AeroNeoForgeClientEvents$ModBusEvents";
-        if(aeroLayers && (name.equals(event) || name.equals("appeng/init/client/InitRenderTypes"))){
-            ClassNode node=new ClassNode();
-            new ClassReader(data).accept(node,0);
-            for(MethodNode m:node.methods){
-                if(!m.desc.equals("()V") || (m.access&ACC_STATIC)==0)continue;
-                if(name.equals(event) && m.name.equals("fixChunkRenderTypeSet"))
-                    m.access=(m.access & ~ACC_PRIVATE)|ACC_PUBLIC;
-                else if(!name.equals(event) && m.name.equals("init"))
-                    m.instructions.insert(new MethodInsnNode(INVOKESTATIC,event,"fixChunkRenderTypeSet","()V",false));
-                else continue;
-                System.out.println("[Orbit] Levitite layers: "+name);
-                ClassWriter writer=new ClassWriter(0);
-                node.accept(writer);
-                return writer.toByteArray();
             }
         }
         if(customize && name.equals("com/aurafarm/mod/phone/PhoneScreen"))

@@ -1,0 +1,7 @@
+{
+  "checkModInfoFromInternet": false,
+  "enableUpdateNotification": false,
+  "shaderpackWarning": false,
+  "enableWarning": false,
+  "disabledWarnings": ["many_mods", "iris"]
+}

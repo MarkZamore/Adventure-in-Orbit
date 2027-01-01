@@ -2,5 +2,4 @@
 -javaagent:config/lanminecraft/experimental-world-confirmation.jar
 -javaagent:config/lanminecraft/orbit-compat.jar
 -Dvideointro.disableFullscreen=true
--Dveil.disableImgui=true
 -javaagent:config/lanminecraft/xaero-notifications.jar=minimap,world-map
