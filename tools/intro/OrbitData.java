@@ -76,6 +76,51 @@ public final class OrbitData {
         }
         return matches;
     }
+    // Every camera keeps the actor ID supplied by the server. Tracking clients
+    // can watch but never acquire a server lock or send the caster's commands.
+    private static int skippedCaster=-1;
+    private static long skippedSeed;
+    public static boolean watchGalaxy(int id,long seed){
+        var mc=Minecraft.m_91087_();
+        if(mc.f_91074_==null || mc.f_91073_==null)return false;
+        if(mc.f_91074_.m_19879_()==id)return true;
+        if(id==skippedCaster && seed==skippedSeed)return false;
+        if(!(mc.f_91073_.m_6815_(id) instanceof net.minecraft.client.player.AbstractClientPlayer actor)
+                || !actor.m_6084_() || !mc.f_91074_.m_6084_())return false;
+        var current=galaxia.client.cinematic.CinematicManager.current();
+        if(current!=null)return current.casterId()==id && current.seed()==seed;
+        return mc.f_91080_==null && !sceneBusy() && !com.aurafarm.mod.edit.client.EditClient.playing();
+    }
+    public static void observeGalaxy(galaxia.ability.Ability ability,net.minecraft.world.phys.Vec3 pos,
+                                     long seed,int id,int ticks,float yaw,float pitch,int target){
+        if(watchGalaxy(id,seed)){
+            galaxia.client.cinematic.CinematicManager.startInvocation(ability,pos,seed,id,ticks,yaw,pitch,target);
+        }else{
+            galaxia.client.invocation.InvocationObservers.start(ability,pos,seed,id,ticks,yaw,pitch,target);
+        }
+    }
+    private static boolean galaxyGuest(){
+        var scene=galaxia.client.cinematic.CinematicManager.current();
+        var player=Minecraft.m_91087_().f_91074_;
+        return scene!=null && player!=null && scene.casterId()!=player.m_19879_();
+    }
+    public static void endGalaxy(int ability,int id,int ticks){
+        if(ticks!=0 || ability!=-1 || !galaxyGuest())return;
+        if(galaxia.client.cinematic.CinematicManager.current().casterId()==id)
+            galaxia.client.cinematic.CinematicManager.stop();
+    }
+    public static void stopOwnedGalaxy(){
+        if(!galaxyGuest())galaxia.client.cinematic.CinematicManager.stop();
+    }
+    @SubscribeEvent
+    public static void exitGalaxy(net.minecraftforge.client.event.InputEvent.Key key){
+        if(key.getKey()!=256 || key.getAction()!=1 || !galaxyGuest())return;
+        var scene=galaxia.client.cinematic.CinematicManager.current();
+        skippedCaster=scene.casterId();
+        skippedSeed=scene.seed();
+        galaxia.client.cinematic.CinematicManager.stop();
+    }
+
     // Ten Rings distributes casts to nearby clients already. Borrow the camera,
     // never the caster's authority to signal an impact or cancel the attack.
     private static java.util.UUID guestCast;
@@ -176,6 +221,7 @@ public final class OrbitData {
         if(mc.f_91080_!=null && mc.f_91080_.getClass().getName().equals(
                 "com.benji.netherman.client.gui.AzazelHumanCutsceneScreen"))return true;
         if((mc.m_91288_() instanceof net.minecraft.world.entity.decoration.ArmorStand && world.borya.client.BoryaClient.selected()!=null)
+                || galaxia.client.cinematic.CinematicManager.isActive()
                 || cyou.rimuru.rimulib.mc1201.client.api.FilmApi.active()
                 || net.godwand.api.client.GodWandClientApi.isCutsceneActive()
                 || com.fqkeh.illusioner.client.encounter.VictoryCinematic.active()
@@ -203,7 +249,14 @@ public final class OrbitData {
     }
     @SubscribeEvent
     public static void playEdit(net.minecraftforge.event.TickEvent.ClientTickEvent event){
-        if(event.phase!=net.minecraftforge.event.TickEvent.Phase.END || edits.isEmpty())return;
+        if(event.phase!=net.minecraftforge.event.TickEvent.Phase.END)return;
+        if(galaxyGuest()){
+            var scene=galaxia.client.cinematic.CinematicManager.current();
+            var actor=scene.caster();
+            if(actor==null || !actor.m_6084_() || !Minecraft.m_91087_().f_91074_.m_6084_())
+                galaxia.client.cinematic.CinematicManager.stop();
+        }
+        if(edits.isEmpty())return;
         var player=Minecraft.m_91087_().f_91074_;
         if(player==null || !player.m_6084_()){cancelEdits();return;}
         if(sceneBusy()){

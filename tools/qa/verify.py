@@ -27,6 +27,42 @@ def inventory_preview(path):
             check(abs(center-405)<=8,(path,top,center))
             return center
         return dict(headX=sample(145,177),bodyX=sample(190,216),sha256=sha(path))
+def party_probe(evidence):
+    rows=[json.loads(line) for line in (evidence/'observations.jsonl').read_text().splitlines()]
+    check(read(evidence/'exit.json')['exitCode']==0,'party exit')
+    check(not any(x['kind']=='problem' for x in rows),'party probe failure')
+    log=(evidence/'latest.log').read_text('utf8',errors='replace')
+    for text in ['Catastrophe cooperative camera galaxia/ability/AbilityManager 2',
+                 'Catastrophe cooperative camera galaxia/client/ClientHooks 4',
+                 'Catastrophe puppet uses Aura Farm head layer']:
+        check(text in log,text)
+    def states(step):
+        return [r for r in rows if r['kind']=='stats' and r['action']==step]
+    start=states('spawn')
+    check(len(start)==4 and len({r['id'] for r in start})==4 and all(r['chosen']=='true' for r in start),'4 appearances')
+    check(len({(r['tone'],r['hair']) for r in start})==4,'unique appearances')
+    values=[100,150,200,250]
+    for step in ('set','read'):
+        check([r['aura'] for r in states(step)[:4]]==values,'independent Aura balances')
+    frames=[r for r in rows if r['kind']=='shot']
+    look=next(r['skins'] for r in frames if r['file']=='3_read-3.png')
+    check(len(set(re.findall('aurafarm:skin/look_[0-9a-f]+',look)))==4,'4 client textures')
+    tests={}
+    for mode in ('HELIOS-2','ECLIPSE','SINGULARITY-1'):
+        check(any(r['kind']=='cast' and r['mode']==mode and r['ok'] for r in rows),mode)
+        i=int(mode.split('-')[1]) if '-' in mode else 0
+        actor=start[i]['entity']
+        shots=[r for r in frames if '_'+mode+'-' in r['file'] and r['actor']==actor]
+        invocation=[r for r in shots if r['scene'].endswith('.InvocationCinematic')]
+        main=[r for r in shots if r['scene'].lower().endswith('.'+mode.split('-')[0].lower()+'cinematic')]
+        check(invocation and len(main)>=2,(mode,'handover'))
+        hashes=[sha(evidence/r['file']) for r in (invocation[0],main[0],main[-1])]
+        check(len(set(hashes))==3,mode)
+        tests[mode]=dict(casterIndex=i,invocationFrames=len(invocation),mainFrames=len(main),samples=hashes)
+    for name in ('5_stop-2','7_stop','9_clear'):
+        exits=[r for r in frames if r['file'].startswith(name+'-')]
+        check(len(exits)>=3 and exits[-1]['actor']==-1 and exits[-1]['scene']=='null',name)
+    return dict(cancelAndDisconnect=True,connectedPlayers=4,renderedClients=1,embeddedGuests=3,steam=False,balances=values,appearances=4,casts=tests)
 def gear_probe(evidence):
     from PIL import Image
     rows=[json.loads(line) for line in (evidence/'observations.jsonl').read_text().splitlines()]
@@ -369,4 +405,6 @@ result=dict(sharedMinecraftData=sharedData,menuMixerVolume=float(mixer[1]),defau
     visualReview=visual,gameplayChecks='Located Trial Chambers, sampled ominous unique loot, automated oak log crafting with redstone and checked biomes and region data. No manual combat, harvest or flight test.')
 if (fixture/'evidence/after').exists():
     result['gear']=gear_probe(fixture/'evidence/after')
+if (fixture/'evidence/group').is_dir():
+    result['catastropheParty']=party_probe(fixture/'evidence/group')
 print(json.dumps(result,indent=2))

@@ -12,7 +12,7 @@ cp=sorted(f for f in args.libraries.rglob('*.jar') if
           ('1.20.1-47.4.29' in f.name or f.name in ('eventbus-6.2.33.jar','mergetool-1.1.5-api.jar',
           'brigadier-1.1.8.jar','guava-31.1-jre.jar','gson-2.10.jar','joml-1.10.5.jar','annotations-24.0.1.jar','fastutil-8.5.9.jar')))
 args.work.mkdir(exist_ok=True,parents=True)
-for pattern in ('mrbeast_rus.jar','xaerominimap-*.jar','NeoJenny*jar','AuraFarm*jar','geckolib*jar','borya-forge*jar','limbbylimb-*.jar','PatPat-*.jar','tenrings-forge-*.jar','rimulib-*.jar','godwand-forge-*.jar','the-illusioner-*.jar'):
+for pattern in ('Catastrophe-Mod-*.jar','mrbeast_rus.jar','xaerominimap-*.jar','NeoJenny*jar','AuraFarm*jar','geckolib*jar','borya-forge*jar','limbbylimb-*.jar','PatPat-*.jar','tenrings-forge-*.jar','rimulib-*.jar','godwand-forge-*.jar','the-illusioner-*.jar'):
     cp.append(next(args.jar.parent.glob(pattern)))
 cp.append(next(args.libraries.rglob('client-1.20.1-*-srg.jar')))
 subprocess.run([Path(os.environ['JAVA_HOME'])/'bin/javac.exe','--release','17','-encoding','UTF-8',

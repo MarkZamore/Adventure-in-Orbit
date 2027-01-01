@@ -80,7 +80,7 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
         System.out.println("[Orbit] Appearance preset applied to "+node.name);
         return out.toByteArray();
     }
-    private static boolean previewMarker, limbFrames, directMenu, veilNotice, libIPN, steve, aeroLayers, nativeSet;
+    private static boolean catastrophe, previewMarker, limbFrames, directMenu, veilNotice, libIPN, steve, aeroLayers, nativeSet;
     private static void pose(InsnList list,String action){
         String owner="com/mojang/blaze3d/vertex/PoseStack";
         list.add(new VarInsnNode(ALOAD,1));
@@ -148,6 +148,7 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
         libIPN=pinned("libIPN-forge-1.20-4.0.2.jar","cb96fa15eddc74c243677f7f5b6e3ecaa87bb33f4854ae0353646f304058add6");
         steve=pinned("grotesque_steve-1.4.2-forge-1.20.1.jar","7edde5b1506a69a725412769525ba16122b1dd4c38e35f3edc5c015eef3a6f63");
         silentPrompt=pinned("videointro-forge-1.20.1-1.0.1-orbit.jar","e4b6f2012c670bc1b32bce93fdb6c77dc8f44bbbe323ae48eb1cebb3eb32df15");
+        catastrophe=pinned("Catastrophe-Mod-1.20.1-Forge-2.3.2.jar","15a07f3ccba195b0fcbf69b41c943a5cd7e1328826f124200aa6093a00e48dca");
         previewMarker=pinned("ronova-forge-1.13.1-mc1.20.1.jar","d614af6b9414f822475a73cf1b44e1321f4b9b612c55e442de4d8f4d0f58bc60");
         limbFrames=pinned("limbbylimb-0.4.2-1.20.1-neoforge.jar","f1887967aec98f3350067b436f121ab54023e73eb46e6c328078fea16bce7ed0");
         customize=pinned("AuraFarm-1.0.0-alpha.jar","16f986f32d95a94fce50e74fc7b524fb6194b580e5470e57631da328cb9ab7b7");
@@ -483,6 +484,100 @@ public final class BackportCompat implements ClassFileTransformer, Opcodes {
     }
     public byte[] transform(ClassLoader loader,String name,Class<?> type,ProtectionDomain domain,byte[] data) {
         if(name==null)return null;
+        // Catastrophe builds its own two PlayerRenderers outside Forge's skin map.
+        // Aura replaces the vanilla head on those too, but its AddLayers event
+        // only installs the replacement on the standard wide and slim renderers.
+        if(customize && catastrophe && name.equals("galaxia/client/puppet/PuppetPlayerRenderer")){
+            ClassNode renderer=new ClassNode();
+            new ClassReader(data).accept(renderer,0);
+            for(MethodNode m:renderer.methods)if(m.name.equals("<init>") &&
+                    m.desc.equals("(Lnet/minecraft/client/renderer/entity/EntityRendererProvider$Context;Z)V")){
+                for(var op:m.instructions.toArray())if(op.getOpcode()==RETURN){
+                    String head="com/aurafarm/mod/skin/client/HeadLayer";
+                    InsnList layer=new InsnList();
+                    layer.add(new VarInsnNode(ALOAD,0));
+                    layer.add(new TypeInsnNode(NEW,head));
+                    layer.add(new InsnNode(DUP));
+                    layer.add(new VarInsnNode(ALOAD,0));
+                    layer.add(new MethodInsnNode(INVOKESPECIAL,head,"<init>",
+                            "(Lnet/minecraft/client/renderer/entity/RenderLayerParent;)V",false));
+                    layer.add(new MethodInsnNode(INVOKEVIRTUAL,name,"m_115326_",
+                            "(Lnet/minecraft/client/renderer/entity/layers/RenderLayer;)Z",false));
+                    layer.add(new InsnNode(POP));
+                    m.instructions.insertBefore(op,layer);
+                }
+                ClassWriter out=new ClassWriter(ClassWriter.COMPUTE_MAXS);
+                renderer.accept(out);
+                System.out.println("[Orbit] Catastrophe puppet uses Aura Farm head layer");
+                return out.toByteArray();
+            }
+        }
+        if(catastrophe && (name.equals("galaxia/ability/AbilityManager") || name.equals("galaxia/client/ClientHooks"))){
+            ClassNode node=new ClassNode();
+            new ClassReader(data).accept(node,0);
+            int edits=0;
+            for(MethodNode m:node.methods){
+                InsnList ins=m.instructions;
+                if(m.name.equals("startCinematic") && m.desc.equals("(IDDDJIIF)V")){
+                    LabelNode play=new LabelNode();
+                    InsnList check=new InsnList();
+                    check.add(new VarInsnNode(ILOAD,9));
+                    check.add(new VarInsnNode(LLOAD,7));
+                    check.add(new MethodInsnNode(INVOKESTATIC,"orbit/OrbitData","watchGalaxy","(IJ)Z",false));
+                    check.add(new JumpInsnNode(IFNE,play));
+                    check.add(new InsnNode(RETURN));
+                    check.add(play);
+                    check.add(new FrameNode(F_SAME,0,null,0,null));
+                    ins.insert(check);
+                    edits++;
+                }
+                if(m.name.equals("startInvocation") && m.desc.equals("(IIIDDDJFFI)V")){
+                    InsnList cancel=new InsnList();
+                    for(int i=0;i<3;i++)cancel.add(new VarInsnNode(ILOAD,i));
+                    cancel.add(new MethodInsnNode(INVOKESTATIC,"orbit/OrbitData","endGalaxy","(III)V",false));
+                    ins.insert(cancel);
+                    edits++;
+                }
+                for(var op:ins.toArray())if(op instanceof MethodInsnNode call){
+                    if(m.name.equals("startInvocation") && call.owner.equals("galaxia/client/invocation/InvocationObservers") && call.name.equals("start")){
+                        call.owner="orbit/OrbitData";
+                        call.name="observeGalaxy";
+                        edits++;
+                    }
+                    if(m.name.equals("stopCinematic") && call.owner.equals("galaxia/client/cinematic/CinematicManager") && call.name.equals("stop")){
+                        call.owner="orbit/OrbitData";
+                        call.name="stopOwnedGalaxy";
+                        edits++;
+                    }
+                    if(!call.owner.equals("galaxia/network/ModNetwork") || !call.name.equals("sendToPlayer"))continue;
+                    String tracking="(Ljava/lang/Object;Lnet/minecraft/world/entity/Entity;)V";
+                    if(m.name.equals("sendStartCinematic")){
+                        call.name="sendToTrackingAndSelf";
+                        call.desc=tracking;
+                        edits++;
+                    }
+                    if(m.name.equals("sendStop")){
+                        // The stock stop has no actor ID. Keep it private and send
+                        // a tagged cancellation to observers via the existing codec.
+                        InsnList signal=new InsnList();
+                        signal.add(new InsnNode(ICONST_M1));
+                        signal.add(new VarInsnNode(ALOAD,0));
+                        signal.add(new MethodInsnNode(INVOKEVIRTUAL,"net/minecraft/server/level/ServerPlayer","m_19879_","()I",false));
+                        signal.add(new MethodInsnNode(INVOKESTATIC,"galaxia/network/InvocationPacket","cancel","(II)Lgalaxia/network/InvocationPacket;",false));
+                        signal.add(new VarInsnNode(ALOAD,0));
+                        signal.add(new MethodInsnNode(INVOKESTATIC,call.owner,"sendToTrackingAndSelf",tracking,false));
+                        ins.insert(call,signal);
+                        edits++;
+                    }
+                }
+            }
+            if(edits!=(name.endsWith("ClientHooks")?4:2))return null;
+            ClassWriter out=new ClassWriter(ClassWriter.COMPUTE_MAXS);
+            node.accept(out);
+            System.out.println("[Orbit] Catastrophe cooperative camera "+name+" "+edits);
+            return out.toByteArray();
+        }
+
         if(name.equals("net/minecraft/server/network/ServerGamePacketListenerImpl")){
             ClassNode listener=new ClassNode();
             new ClassReader(data).accept(listener,0);

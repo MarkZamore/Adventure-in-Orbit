@@ -16,8 +16,8 @@
   },
   {
     "path": "config/lanminecraft/orbit-compat.jar",
-    "sizeBytes": 56395,
-    "sha256": "ff67017e4c8d1b83ae537f7f74e232505b6939d8af5cddcb939effd8e00f52bc"
+    "sizeBytes": 59274,
+    "sha256": "26d7b3056770d82bed6773047f0e9fb01fdc292f16b34d8d596ff19b8cbfc44f"
   },
   {
     "path": "config/log4j2.xml",
@@ -691,8 +691,8 @@
   },
   {
     "path": "mods/orbit-data-1.1.0.jar",
-    "sizeBytes": 81347778,
-    "sha256": "ed9100b11506268da0f44f5a7988c9ccd8af1c831dd05cd4592c3c5c3e225ee5"
+    "sizeBytes": 81349470,
+    "sha256": "46ffca68a062e0979a81b4a145d931431889c3c8295caf62ccefc393a21ad635"
   },
   {
     "path": "mods/orbital_railgun-1.4.2.jar",
